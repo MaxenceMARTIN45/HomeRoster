@@ -63,7 +63,7 @@ def _invite_flow(make_roster, run, vpn, join):
     db.set_grants(pid, {"jellyfin"})
     device = run(roster.add_device(pid, "phone"))
     assert device.pending and device.id.startswith("invite:julia:")
-    name, invite = run(roster.device_access(pid, device.id))
+    _name, invite = run(roster.device_access(pid, device.id))
     by_person, _ = run(roster.devices_by_person())
     assert [d.pending for d in by_person["julia"]] == [True]
     join(invite)
@@ -95,7 +95,7 @@ def test_tailscale(make_roster, homelab, run):
         homelab.ts_devices.append({"id": "d2", "hostname": "julia-pixel", "user": "JULIA@example.com",
                                    "addresses": ["100.70.0.2", "fd7a::2"], "created": NOW})
 
-    roster, _, device = _invite_flow(make_roster, run, vpn, join)
+    _roster, _, device = _invite_flow(make_roster, run, vpn, join)
     assert device.ip == "100.70.0.2"                                     # matched through the e-mail address
 
 

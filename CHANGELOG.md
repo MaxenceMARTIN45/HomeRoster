@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Dependencies updated to their latest releases: FastAPI 0.165, uvicorn 0.55, httpx 0.29, PyOTP 2.12, segno 1.6.6,
+  ruff 0.17. The Docker image runs Python 3.15; CI tests Python 3.11 to 3.15.
+
+### Fixed
+
+- Proxmox LXC: the `update` command is installed in `/usr/bin` (it was not found under `pct enter`), and the setup
+  token is printed again at the end of the install.
+
 ## [1.0.0] - 2026-11-26
 
 ### Added

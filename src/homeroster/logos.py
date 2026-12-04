@@ -14,6 +14,7 @@ A logo that cannot be loaded falls back to the pictogram, so an e-mail never fai
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import os
@@ -45,10 +46,30 @@ def source_of(setting: str) -> str:
     return ICONS_URL.format(name=setting.lower())
 
 
+def _read(path: Path) -> bytes | None:
+    """The file's bytes, None if it is missing or unreadable (blocking: run it in a thread)."""
+    try:
+        return path.read_bytes() if path.is_file() else None
+    except OSError:
+        return None
+
+
+def _store(cached: Path, data: bytes) -> None:
+    """Write the cache file atomically (blocking: run it in a thread)."""
+    try:
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cached.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, cached)
+    except OSError:
+        pass  # a read-only data directory only costs a download per e-mail
+
+
 async def _download(url: str, cache_dir: Path) -> bytes | None:
     cached = cache_dir / (hashlib.sha256(url.encode()).hexdigest()[:24] + ".img")
-    if cached.is_file():
-        return cached.read_bytes()
+    data = await asyncio.to_thread(_read, cached)
+    if data is not None:
+        return data
     try:
         async with httpx.AsyncClient(timeout=base.TIMEOUT, transport=base.TRANSPORT, follow_redirects=True) as client:
             response = await client.get(url)
@@ -59,13 +80,7 @@ async def _download(url: str, cache_dir: Path) -> bytes | None:
     if not image_type(data) or len(data) > MAX_BYTES:
         log.info("logo %s ignored (HTTP %s, not a PNG/JPEG under 1 MB)", url, response.status_code)
         return None
-    try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        tmp = cached.with_suffix(".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, cached)
-    except OSError:
-        pass  # a read-only data directory only costs a download per e-mail
+    await asyncio.to_thread(_store, cached, data)
     return data
 
 
@@ -76,13 +91,12 @@ async def load(setting: str, *, cache_dir: Path, fallback: Path | None = None) -
     if source.startswith(("http://", "https://")):
         data = await _download(source, cache_dir)
     elif source != "builtin":
-        try:
-            data = Path(source).read_bytes()
-        except OSError:
+        data = await asyncio.to_thread(_read, Path(source))
+        if data is None:
             log.warning("logo file not readable: %s", source)
-        if data is not None and (not image_type(data) or len(data) > MAX_BYTES):
+        elif not image_type(data) or len(data) > MAX_BYTES:
             log.warning("logo file ignored (not a PNG/JPEG under 1 MB): %s", source)
             data = None
-    if data is None and fallback is not None and fallback.is_file():
-        data = fallback.read_bytes()
+    if data is None and fallback is not None:
+        data = await asyncio.to_thread(_read, fallback)
     return data
