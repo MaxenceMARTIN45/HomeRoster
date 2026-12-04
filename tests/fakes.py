@@ -63,6 +63,7 @@ class FakeHomelab:
         self.jf_users = [{"Id": "jf-admin", "Name": "Alex", "Policy": {"IsAdministrator": True, "IsDisabled": False}}]
         self.seerr_users: list[dict] = []
         self.immich_users: list[dict] = []
+        self.immich_trash: list[dict] = []   # deleted without force: hidden, but the e-mail stays taken
         self.owui_users: list[dict] = []
         self.nc_users: dict[str, dict] = {}
         # wg-easy clients mirror the WGDashboard peers; Traefik serves the same hosts as NPM.
@@ -510,10 +511,18 @@ class FakeHomelab:
         if path == "/api/admin/users" and m == "GET":
             return self.j(self.immich_users)
         if path == "/api/admin/users" and m == "POST":
-            user = {"id": f"im-{len(self.immich_users)}", "email": body["email"]}
+            if any(u["email"] == body["email"] for u in self.immich_users + self.immich_trash):
+                return self.j({"message": "Failed to create user admin"}, 500)
+            user = {"id": f"im-{len(self.immich_users) + len(self.immich_trash)}", "email": body["email"]}
             self.immich_users.append(user)
             return self.j(user, 201)
-        if m in ("PUT", "DELETE"):
+        if m == "DELETE":
+            user = next(u for u in self.immich_users if u["id"] == path.rsplit("/", 1)[-1])
+            self.immich_users.remove(user)
+            if not (body or {}).get("force"):
+                self.immich_trash.append(user)
+            return self.j(user)
+        if m == "PUT":
             return self.j({})
         return None
 

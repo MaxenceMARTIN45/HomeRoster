@@ -331,6 +331,27 @@ dialog::backdrop { background: rgba(8, 10, 18, .6); backdrop-filter: blur(4px); 
 dialog.fullscreen { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; }
 dialog.fullscreen .qr-box { width: min(92vw, 78vh); }
 
+/* Permanent deletion: everything red, the button waits for the countdown (app.js) */
+dialog.erase { border: 3px solid var(--err); width: min(620px, calc(100vw - 24px)); }
+dialog.erase::backdrop { background: color-mix(in srgb, #d33a4a 55%, rgba(8, 10, 18, .85)); backdrop-filter: blur(4px); }
+.erase-head { display: flex; align-items: center; gap: 12px; color: var(--err); }
+.erase-head svg { width: 36px; height: 36px; flex: none; }
+.erase-head h2 { font-size: clamp(22px, 5vw, 28px); line-height: 1.2; margin: 0; }
+.erase-warning { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--err); color: #fff;
+                 font-size: clamp(17px, 4vw, 20px); font-weight: 800; line-height: 1.35; }
+.erase-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.erase-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radius);
+                 background: var(--err-soft); border: 1px solid color-mix(in srgb, var(--err) 30%, var(--border)); }
+.erase-list li span { color: var(--text-2); font-size: 15px; }
+.erase-list li.critical { border: 2px solid var(--err); }
+.erase-list li.critical strong, .erase-list li.critical span { color: var(--err); font-weight: 800; font-size: 17px; }
+.erase-backup { margin: 0; color: var(--err); font-weight: 700; }
+.erase-bar { height: 8px; border-radius: 99px; background: var(--err-soft); overflow: hidden; }
+.erase-bar span { display: block; height: 100%; width: 100%; background: var(--err); transform-origin: left; transform: scaleX(0); }
+dialog.erase.counting .erase-bar span { animation: erase-drain 10s linear forwards; }
+@keyframes erase-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+#erase-go:disabled { opacity: .45; cursor: not-allowed; }
+
 /* Sign-in screens ------------------------------------------------------------ */
 .auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
 .auth-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 22px; }

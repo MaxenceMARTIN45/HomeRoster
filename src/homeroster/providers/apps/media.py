@@ -27,6 +27,7 @@ from .jellyfin import Jellyfin
 class Emby(Jellyfin):
     default_label = "Emby"
     default_logo = "emby"
+    default_data_kind = "media"
     default_color = "emerald"
     supports_language = False  # Emby keeps no per-user audio preference through this API
 
@@ -147,6 +148,7 @@ class Audiobookshelf(AppConnector):
     default_color = "orange"
     default_icon = "book"
     default_logo = "audiobookshelf"
+    default_data_kind = "media"
     login_kind = "username"
     supports_disable = True
 
@@ -205,6 +207,7 @@ class Navidrome(AppConnector):
     default_color = "sky"
     default_icon = "music"
     default_logo = "navidrome"
+    default_data_kind = "media"
     login_kind = "username"
 
     def __init__(self, app_id: str, options: dict[str, Any], *, domain: str):

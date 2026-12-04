@@ -162,7 +162,7 @@
 <div class="card danger-zone">
   <details>
     <summary class="row"><span class="grow"><strong>{{ t('person.delete_title', name=p.display_name) }}</strong><br><span class="faint">{{ t('person.delete_lead') }}</span></span>{{ icon('trash') }}</summary>
-    <form method="post" action="/people/{{ p.id }}/delete" class="mt-16">
+    <form method="post" action="/people/{{ p.id }}/delete" class="mt-16" data-erase="erase-dialog">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label class="check"><input type="checkbox" name="delete_accounts" value="1" checked>{{ t('person.delete_accounts', apps=apps.values()|map(attribute='label')|join(', ')) }}</label>
       <div class="field mt-12"><label for="confirm">{{ t('person.type_to_confirm') }} <code>{{ p.display_name }}</code></label>
@@ -172,4 +172,28 @@
     </form>
   </details>
 </div>
+
+{# Shown by app.js when the accounts are deleted too: the button stays disabled for ERASE_SECONDS. #}
+{% set erased = apps.values()|selectattr('id', 'in', accounts)|list %}
+<dialog id="erase-dialog" class="erase" aria-labelledby="erase-title">
+  <div class="dialog-body">
+    <div class="erase-head">{{ icon('alert') }}<h2 id="erase-title">{{ t('person.erase_title', name=p.display_name) }}</h2></div>
+    <p class="erase-warning">{{ t('person.erase_warning') }}</p>
+    <ul class="erase-list">
+      {% for app in erased|selectattr('data_critical') %}
+      <li class="critical"><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
+      {% endfor %}
+      {% for app in erased|rejectattr('data_critical') %}
+      <li><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
+      {% endfor %}
+      <li><strong>{{ vpn.label }}</strong><span>{{ t('person.erase_vpn') }}</span></li>
+    </ul>
+    <p class="erase-backup">{{ t('person.erase_backup') }}</p>
+    <div class="erase-bar" aria-hidden="true"><span></span></div>
+    <div class="btn-row">
+      <button class="btn" type="button" data-close>{{ t('common.cancel') }}</button>
+      <button class="btn danger solid" type="button" id="erase-go" disabled>{{ icon('trash') }}<span>{{ t('person.delete_submit') }}</span></button>
+    </div>
+  </div>
+</dialog>
 {% endblock %}

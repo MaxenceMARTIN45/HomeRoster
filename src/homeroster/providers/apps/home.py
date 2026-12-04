@@ -31,6 +31,7 @@ class Vaultwarden(AppConnector):
     default_color = "indigo"
     default_icon = "key"
     default_logo = "vaultwarden"
+    default_data_kind = "vault"
     login_kind = "email"
     requires_email = True
     manages_password = False   # the master password is theirs alone

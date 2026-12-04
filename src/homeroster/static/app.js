@@ -154,6 +154,48 @@
   /* --- Simple confirmations ------------------------------------------------------------------------------------ */
   $$("form[data-confirm]").forEach((f) => f.addEventListener("submit", (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 
+  /* --- Permanent deletion: a red screen whose button only works after a 10-second countdown ---------------- */
+  const ERASE_SECONDS = 10;
+  $$("form[data-erase]").forEach((form) => {
+    const box = document.getElementById(form.dataset.erase);
+    if (!box) return;
+    const go = $("#erase-go", box);
+    const label = $("span", go);
+    const ready = label.textContent;
+    let timer = null;
+    let armed = false;
+    const stop = () => { clearInterval(timer); timer = null; };
+    form.addEventListener("submit", (e) => {
+      const withAccounts = $("[name=delete_accounts]", form);
+      if (armed || (withAccounts && !withAccounts.checked)) return;  // keeping the accounts erases no data
+      e.preventDefault();
+      let left = ERASE_SECONDS;
+      const tick = () => { label.textContent = t("erase_wait", "{s} s").replace("{s}", left); };
+      go.disabled = true;
+      tick();
+      box.classList.remove("counting");
+      void box.offsetWidth;  // restart the draining bar
+      box.classList.add("counting");
+      box.showModal();
+      stop();
+      timer = setInterval(() => {
+        left -= 1;
+        if (left > 0) return tick();
+        stop();
+        go.disabled = false;
+        label.textContent = ready;
+      }, 1000);
+    });
+    go.addEventListener("click", () => {
+      if (go.disabled) return;
+      armed = true;
+      box.close();
+      form.requestSubmit();
+    });
+    $$("[data-close]", box).forEach((b) => b.addEventListener("click", () => box.close()));
+    box.addEventListener("close", () => { stop(); box.classList.remove("counting"); });
+  });
+
   /* --- "Busy" state on submit ------------------------------------------------------------------------------------ */
   $$("form").forEach((f) => f.addEventListener("submit", (e) => {
     if (e.defaultPrevented) return;

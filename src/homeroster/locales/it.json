@@ -16,6 +16,7 @@
   },
   "common": {
     "add": "Aggiungi",
+    "cancel": "Annulla",
     "close": "Chiudi",
     "confirm": "Conferma",
     "continue": "Continua",
@@ -205,8 +206,21 @@
     "delete_accounts": "Elimina anche i suoi account in {apps}",
     "type_to_confirm": "Scrivi",
     "delete_submit": "Rimuovi definitivamente",
+    "erase_title": "Eliminare definitivamente {name}?",
+    "erase_warning": "Non si può annullare. Gli account qui sotto vengono eliminati con TUTTI i loro dati: niente cestino, nessun ritorno.",
+    "erase_vpn": "I suoi dispositivi VPN e tutti i suoi accessi",
+    "erase_backup": "Solo un backup dei tuoi server potrebbe recuperare questi dati.",
     "invitation_pending": "Invito non ancora usato",
     "invitation_ready": "invito pronto per {name}"
+  },
+  "erase": {
+    "account": "Il suo account e le sue impostazioni",
+    "media": "Il suo account, la cronologia, i preferiti e le impostazioni",
+    "requests": "Il suo account e tutte le sue richieste",
+    "chats": "Il suo account, tutte le sue conversazioni e i suoi documenti",
+    "photos": "TUTTE le sue foto e i suoi video, gli album e le condivisioni",
+    "files": "TUTTI i suoi file e documenti, i calendari e i contatti",
+    "vault": "Tutta la sua cassaforte di password"
   },
   "accounts": {
     "already_linked": "account già collegato",
@@ -404,7 +418,8 @@
     "qr_shrink": "Riduci",
     "pending": "In attesa",
     "running": "In corso…",
-    "load_error": "Impossibile caricare questa parte: ricarica la pagina."
+    "load_error": "Impossibile caricare questa parte: ricarica la pagina.",
+    "erase_wait": "Leggi bene… {s} s"
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nChiave: {secret}",

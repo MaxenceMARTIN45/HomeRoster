@@ -16,6 +16,7 @@
   },
   "common": {
     "add": "Add",
+    "cancel": "Cancel",
     "close": "Close",
     "confirm": "Confirm",
     "continue": "Continue",
@@ -205,8 +206,21 @@
     "delete_accounts": "Also delete their accounts in {apps}",
     "type_to_confirm": "Type",
     "delete_submit": "Remove for good",
+    "erase_title": "Permanently delete {name}?",
+    "erase_warning": "This cannot be undone. The accounts below are deleted with ALL their data: no trash, no way back.",
+    "erase_vpn": "Their VPN devices and all their access",
+    "erase_backup": "Only a backup of your servers could bring this data back.",
     "invitation_pending": "Invitation not used yet",
     "invitation_ready": "invitation ready for {name}"
+  },
+  "erase": {
+    "account": "Their account and its settings",
+    "media": "Their account, watch history, favourites and settings",
+    "requests": "Their account and all their requests",
+    "chats": "Their account, all their conversations and documents",
+    "photos": "ALL their photos and videos, albums and shares",
+    "files": "ALL their files and documents, calendars and contacts",
+    "vault": "Their whole password vault"
   },
   "accounts": {
     "already_linked": "account already linked",
@@ -404,7 +418,8 @@
     "qr_shrink": "Shrink",
     "pending": "Waiting",
     "running": "In progress…",
-    "load_error": "Could not load this part: reload the page."
+    "load_error": "Could not load this part: reload the page.",
+    "erase_wait": "Read carefully… {s} s"
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nKey: {secret}",

@@ -166,14 +166,17 @@ Add an entry with `connector: rest` (full syntax in `providers/apps/rest.py` and
 `config/homeroster.example.yaml`). Required endpoints: `create`, `delete`. Optional: `find` (link existing
 accounts), `set_password`, `enable` + `disable` (both, to support disabling), `health` (+ `version` path).
 Placeholders: `{slug} {name} {email} {username} {password} {id} {login}`. Use `success` when the API answers
-HTTP 200 with an error code in the body. Test it with `docker exec homeroster python -m homeroster check`.
+HTTP 200 with an error code in the body.
+Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lost. Test it with `docker exec homeroster python -m homeroster check`.
 
 ### Add an app connector in Python
 
 1. Create `src/homeroster/providers/apps/<name>.py`, subclass `AppConnector`, decorate with
    `@register_app("<name>")`. Set `default_label`, `default_description = {"en": ..., "fr": ...}`,
    `default_color`, `default_icon` (a symbol id of `static/icons.svg`), `login_kind`, `requires_email`,
-   `supports_disable`, `manages_password`, `default_parent` as needed.
+   `supports_disable`, `manages_password`, `default_parent` as needed, and `default_data_kind` (what deleting
+   the account erases, `base.DATA_KINDS`; `photos`, `files` and `vault` are shown in red before a person is deleted).
+   `delete` must delete for good (no trash in the app): a trashed account usually keeps its e-mail taken.
 2. Implement `create` and `delete`; add `find`, `set_password`, `set_enabled`, `version` when the API allows.
    Use `HttpService` for HTTP calls: it turns network and HTTP failures into translated `ServiceError`s.
    Raise `ServiceError(self.label, "errors.<key>", **params)` for your own errors.
