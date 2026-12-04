@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeroster import db
+from homeroster import db, logos
 from homeroster.naming import parse_device_name, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
 
@@ -74,7 +74,7 @@ def test_full_creation_isolates_failures(roster, homelab, run):
     assert set(db.accounts_of(pid)) == {"jellyfin", "seerr", "openwebui"}
     mail = homelab.mails[0]
     html = mail.get_body(("html",)).get_content()
-    assert mail["Subject"] == "Bienvenue sur le homelab de Alex"                # the person's language
+    assert mail["Subject"] == "Bienvenue sur le serveur de Alex"                # the person's language
     assert "Salut Riley" in html and "Open WebUI" in html and "Tiger" not in html  # never the password
     assert "cid:app-jellyfin" in html
     inline = [p for p in mail.walk() if p.get_content_maintype() == "image"]
@@ -171,3 +171,11 @@ def test_logos(make_roster, homelab, run, tmp_path):
     assert run(roster.logo()).data == PNG and run(roster.logo()).cid == "homelab"
     assert run(roster.logo("jellyfin")).data == (STATIC / "apps" / "jellyfin.png").read_bytes()   # no download
     assert not any("cdn" in c for c in homelab.calls)
+
+
+def test_logo_keeps_its_proportions():
+    wide = PNG[:16] + (1123).to_bytes(4, "big") + (512).to_bytes(4, "big") + PNG[24:]   # Nextcloud's icon
+    assert logos.dimensions(wide) == (1123, 512) and logos.fit(wide, 44) == (44, 20)
+    jpeg = b"\xff\xd8\xff\xe0\x00\x10" + bytes(14) + b"\xff\xc0\x00\x11\x08\x00\x40\x00\x80" + bytes(10)
+    assert logos.fit(jpeg, 44) == (44, 22)
+    assert logos.fit(b"not an image", 44) == (44, 44)

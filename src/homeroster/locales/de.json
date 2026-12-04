@@ -40,7 +40,7 @@
     "more_short": "Mehr"
   },
   "auth": {
-    "admin_only": "Homelab von {owner} · nur für Admins",
+    "admin_only": "Server von {owner} · nur für Admins",
     "sign_in": "Anmelden",
     "username": "Benutzername",
     "password": "Passwort",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "Personen",
-    "subtitle": "Homelab von {owner}",
+    "subtitle": "Server von {owner}",
     "admin": "Admin",
     "all_apps": "Alle Apps",
     "no_apps": "Keine App",
@@ -196,7 +196,7 @@
     "replace_password": "Passwort ersetzen",
     "profile": "Profil",
     "email_hint": "Ändert die Adresse in HomeRoster (E-Mails). In den Apps bleibt die bei der Erstellung verwendete.",
-    "admin_toggle": "Admin (Zugriff auf alle Apps des Homelabs)",
+    "admin_toggle": "Admin (Zugriff auf alle Apps des Servers)",
     "more_actions": "Weitere Aktionen",
     "resend_welcome": "Willkommens-E-Mail erneut senden",
     "preview_welcome": "Willkommens-E-Mail ansehen",
@@ -337,15 +337,15 @@
     "password_changed": "Passwort geändert. Melde dich erneut an."
   },
   "email": {
-    "server_of": "Homelab von {owner}",
+    "server_of": "Server von {owner}",
     "footer": "Gesendet von HomeRoster im Auftrag von {owner}",
     "sent_to": "gesendet an {email}",
     "welcome_sent": "Willkommens-E-Mail {detail}.",
     "welcome": {
-      "subject": "Willkommen im Homelab von {owner}",
+      "subject": "Willkommen auf dem Server von {owner}",
       "preheader": "Deine Zugänge sind bereit: {apps}.",
       "title": "Hallo {name} 👋",
-      "lead": "{owner} hat dir sein Homelab geöffnet. Hier ist alles, was du zum Start brauchst.",
+      "lead": "{owner} hat dir seinen Server geöffnet. Hier ist alles, was du zum Start brauchst.",
       "your_apps": "Deine Apps",
       "sign_in_with": "Anmeldung mit",
       "via": "deinem {app}-Konto",

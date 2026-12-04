@@ -36,6 +36,31 @@ def image_type(data: bytes) -> str | None:
     return next((kind for magic, kind in SIGNATURES.items() if data.startswith(magic)), None)
 
 
+def dimensions(data: bytes) -> tuple[int, int] | None:
+    """Width and height of a PNG or JPEG, read from its header; None when they cannot be read."""
+    kind = image_type(data)
+    if kind == "png" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if kind == "jpeg":
+        i = 2
+        while i + 9 < len(data) and data[i] == 0xFF:
+            marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], "big")
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):   # start of frame
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + length
+    return None
+
+
+def fit(data: bytes, box: int) -> tuple[int, int]:
+    """The size to show the image at inside a ``box`` x ``box`` square, keeping its proportions."""
+    size = dimensions(data)
+    if not size or not all(size):
+        return box, box
+    width, height = size
+    scale = box / max(width, height)
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
 def source_of(setting: str) -> str:
     """Normalise a logo setting to ``builtin``, a URL or a path."""
     setting = setting.strip()

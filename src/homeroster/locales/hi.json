@@ -40,7 +40,7 @@
     "more_short": "और"
   },
   "auth": {
-    "admin_only": "{owner} की होमलैब · केवल एडमिन",
+    "admin_only": "{owner} का सर्वर · केवल एडमिन",
     "sign_in": "साइन इन करें",
     "username": "यूज़रनेम",
     "password": "पासवर्ड",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "लोग",
-    "subtitle": "{owner} की होमलैब",
+    "subtitle": "{owner} का सर्वर",
     "admin": "एडमिन",
     "all_apps": "सभी ऐप",
     "no_apps": "कोई ऐप नहीं",
@@ -196,7 +196,7 @@
     "replace_password": "पासवर्ड बदलें",
     "profile": "प्रोफ़ाइल",
     "email_hint": "HomeRoster में पता बदलता है (ईमेल के लिए)। ऐप में बनाते समय वाला पता ही रहता है।",
-    "admin_toggle": "एडमिन (होमलैब के सभी ऐप का एक्सेस)",
+    "admin_toggle": "एडमिन (सर्वर के सभी ऐप का एक्सेस)",
     "more_actions": "और विकल्प",
     "resend_welcome": "स्वागत ईमेल फिर से भेजें",
     "preview_welcome": "स्वागत ईमेल देखें",
@@ -337,15 +337,15 @@
     "password_changed": "पासवर्ड बदल गया। फिर से साइन इन करें।"
   },
   "email": {
-    "server_of": "{owner} की होमलैब",
+    "server_of": "{owner} का सर्वर",
     "footer": "{owner} की ओर से HomeRoster द्वारा भेजा गया",
     "sent_to": "{email} पर भेजा गया",
     "welcome_sent": "स्वागत ईमेल {detail}।",
     "welcome": {
-      "subject": "{owner} की होमलैब में आपका स्वागत है",
+      "subject": "{owner} के सर्वर में आपका स्वागत है",
       "preheader": "आपका एक्सेस तैयार है: {apps}।",
       "title": "नमस्ते {name} 👋",
-      "lead": "{owner} ने अपनी होमलैब आपके लिए खोल दी है। शुरू करने के लिए जो कुछ चाहिए, वह सब यहाँ है।",
+      "lead": "{owner} ने अपना सर्वर आपके लिए खोल दिया है। शुरू करने के लिए जो कुछ चाहिए, वह सब यहाँ है।",
       "your_apps": "आपके ऐप",
       "sign_in_with": "साइन इन करें",
       "via": "आपके {app} खाते से",

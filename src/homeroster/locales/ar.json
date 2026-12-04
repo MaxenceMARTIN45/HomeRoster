@@ -40,7 +40,7 @@
     "more_short": "المزيد"
   },
   "auth": {
-    "admin_only": "مختبر {owner} المنزلي · للمشرف فقط",
+    "admin_only": "خادم {owner} · للمشرف فقط",
     "sign_in": "تسجيل الدخول",
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "الأشخاص",
-    "subtitle": "مختبر {owner} المنزلي",
+    "subtitle": "خادم {owner}",
     "admin": "مشرف",
     "all_apps": "كل التطبيقات",
     "no_apps": "لا تطبيقات",
@@ -196,7 +196,7 @@
     "replace_password": "استبدال كلمة المرور",
     "profile": "الملف الشخصي",
     "email_hint": "يغيّر العنوان في HomeRoster (للرسائل). في التطبيقات يبقى العنوان المستخدم عند الإنشاء.",
-    "admin_toggle": "مشرف (وصول إلى كل تطبيقات المختبر المنزلي)",
+    "admin_toggle": "مشرف (وصول إلى كل تطبيقات الخادم)",
     "more_actions": "إجراءات أخرى",
     "resend_welcome": "إعادة إرسال رسالة الترحيب",
     "preview_welcome": "معاينة رسالة الترحيب",
@@ -337,15 +337,15 @@
     "password_changed": "تم تغيير كلمة المرور. سجّل الدخول مجددًا."
   },
   "email": {
-    "server_of": "مختبر {owner} المنزلي",
+    "server_of": "خادم {owner}",
     "footer": "أُرسلت بواسطة HomeRoster نيابةً عن {owner}",
     "sent_to": "أُرسلت إلى {email}",
     "welcome_sent": "رسالة الترحيب {detail}.",
     "welcome": {
-      "subject": "أهلًا بك في مختبر {owner} المنزلي",
+      "subject": "أهلًا بك في خادم {owner}",
       "preheader": "وصولك جاهز: {apps}.",
       "title": "مرحبًا {name} 👋",
-      "lead": "فتح لك {owner} مختبره المنزلي. إليك كل ما تحتاجه للبدء.",
+      "lead": "فتح لك {owner} خادمه. إليك كل ما تحتاجه للبدء.",
       "your_apps": "تطبيقاتك",
       "sign_in_with": "سجّل الدخول باسم",
       "via": "حسابك في {app}",
