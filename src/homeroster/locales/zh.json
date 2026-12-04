@@ -208,6 +208,7 @@
     "delete_submit": "永久移除",
     "erase_title": "永久删除 {name}？",
     "erase_warning": "此操作无法撤销。下列账户将连同其全部数据一起删除：没有回收站，无法恢复。",
+    "erase_kept": "其应用账户会保留，但其 VPN 设备和所有访问权限将立即被删除。",
     "erase_vpn": "其 VPN 设备和全部访问权限",
     "erase_backup": "只有你服务器的备份才能找回这些数据。",
     "invitation_pending": "邀请尚未使用",

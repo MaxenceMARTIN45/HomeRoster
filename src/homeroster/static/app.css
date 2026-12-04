@@ -332,6 +332,7 @@ dialog.fullscreen { width: 100vw; height: 100dvh; max-width: none; max-height: n
 dialog.fullscreen .qr-box { width: min(92vw, 78vh); }
 
 /* Permanent deletion: everything red, the button waits for the countdown (app.js) */
+dialog.erase:not(.keep-accounts) [data-kept], dialog.erase.keep-accounts [data-accounts] { display: none; }
 dialog.erase { border: 3px solid var(--err); width: min(620px, calc(100vw - 24px)); }
 dialog.erase::backdrop { background: color-mix(in srgb, #d33a4a 55%, rgba(8, 10, 18, .85)); backdrop-filter: blur(4px); }
 .erase-head { display: flex; align-items: center; gap: 12px; color: var(--err); }

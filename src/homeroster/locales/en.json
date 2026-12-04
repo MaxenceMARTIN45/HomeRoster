@@ -208,6 +208,7 @@
     "delete_submit": "Remove for good",
     "erase_title": "Permanently delete {name}?",
     "erase_warning": "This cannot be undone. The accounts below are deleted with ALL their data: no trash, no way back.",
+    "erase_kept": "Their app accounts are kept, but they lose their VPN devices and every access at once.",
     "erase_vpn": "Their VPN devices and all their access",
     "erase_backup": "Only a backup of your servers could bring this data back.",
     "invitation_pending": "Invitation not used yet",

@@ -32,6 +32,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The red deletion warning also opens when the accounts are kept, and an update now reaches the browser at
+  once: `app.js` and `app.css` are loaded with a hash of their content instead of the version number.
 - Immich accounts are deleted for good instead of going to Immich's trash, which kept the e-mail taken: the
   same person could not be created again (HTTP 500).
 - Proxmox LXC: the `update` command is installed in `/usr/bin` (it was not found under `pct enter`), and the setup

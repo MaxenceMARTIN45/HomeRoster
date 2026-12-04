@@ -173,22 +173,23 @@
   </details>
 </div>
 
-{# Shown by app.js when the accounts are deleted too: the button stays disabled for ERASE_SECONDS. #}
+{# Shown by app.js before every removal: the button stays disabled for ERASE_SECONDS. #}
 {% set erased = apps.values()|selectattr('id', 'in', accounts)|list %}
 <dialog id="erase-dialog" class="erase" aria-labelledby="erase-title">
   <div class="dialog-body">
     <div class="erase-head">{{ icon('alert') }}<h2 id="erase-title">{{ t('person.erase_title', name=p.display_name) }}</h2></div>
-    <p class="erase-warning">{{ t('person.erase_warning') }}</p>
+    <p class="erase-warning" data-accounts>{{ t('person.erase_warning') }}</p>
+    <p class="erase-warning" data-kept>{{ t('person.erase_kept') }}</p>
     <ul class="erase-list">
       {% for app in erased|selectattr('data_critical') %}
-      <li class="critical"><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
+      <li class="critical" data-accounts><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
       {% endfor %}
       {% for app in erased|rejectattr('data_critical') %}
-      <li><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
+      <li data-accounts><strong>{{ app.label }}</strong><span>{{ t('erase.' ~ app.data_kind) }}</span></li>
       {% endfor %}
       <li><strong>{{ vpn.label }}</strong><span>{{ t('person.erase_vpn') }}</span></li>
     </ul>
-    <p class="erase-backup">{{ t('person.erase_backup') }}</p>
+    <p class="erase-backup" data-accounts>{{ t('person.erase_backup') }}</p>
     <div class="erase-bar" aria-hidden="true"><span></span></div>
     <div class="btn-row">
       <button class="btn" type="button" data-close>{{ t('common.cancel') }}</button>
