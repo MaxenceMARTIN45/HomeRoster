@@ -13,6 +13,13 @@ BRANCH=$(git -C "$APP" rev-parse --abbrev-ref HEAD 2>/dev/null || echo develop)
 G=$'\e[32m'; R=$'\e[31m'; N=$'\e[0m'
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
 
+# The command lives in /usr/bin (always in PATH under `pct enter`). Older installs put it in
+# /usr/local/bin: move it on every run, even when there is nothing to update.
+if [ ! -x /usr/bin/update ] || [ -e /usr/local/bin/update ]; then
+  install -m 755 "$APP/scripts/proxmox/update.sh" /usr/bin/update
+  rm -f /usr/local/bin/update
+fi
+
 healthy() {
   for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/healthz >/dev/null 2>&1 && return 0; sleep 1; done
   return 1
