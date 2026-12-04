@@ -31,10 +31,12 @@
     "status": "服务器状态",
     "status_short": "状态",
     "activity": "动态",
-    "activity_short": "动态",
     "settings": "设置",
-    "settings_short": "设置",
-    "sign_out": "退出登录"
+    "sign_out": "退出登录",
+    "accounts": "待关联账户",
+    "apps": "应用",
+    "services": "服务",
+    "more_short": "更多"
   },
   "auth": {
     "admin_only": "{owner} 的家庭实验室 · 仅限管理员",
@@ -236,7 +238,9 @@
     "kind_proxy": "反向代理",
     "kind_app": "应用",
     "kind_mail": "电子邮件",
-    "test_mail": "测试邮件"
+    "test_mail": "测试邮件",
+    "testing": "正在测试每个服务…",
+    "fix": "配置"
   },
   "sync": {
     "title": "访问同步",
@@ -285,7 +289,8 @@
     "setup": "安装",
     "sync": "访问同步",
     "welcome_sent": "欢迎邮件",
-    "services_changed": "服务已更改"
+    "services_changed": "服务已更改",
+    "account_adopted": "账户已关联"
   },
   "settings": {
     "title": "设置",
@@ -314,9 +319,7 @@
     "current_password": "当前密码",
     "current_password_wrong": "当前密码错误。",
     "change_password": "修改密码",
-    "password_changed": "密码已修改，请重新登录。",
-    "services": "服务",
-    "services_lead": "VPN、反向代理和应用：添加、修改或移除。"
+    "password_changed": "密码已修改，请重新登录。"
   },
   "email": {
     "server_of": "{owner} 的家庭实验室",
@@ -354,7 +357,7 @@
     "test_sent": "测试邮件已发送至 {email}。"
   },
   "errors": {
-    "not_configured": "未配置（homeroster.yaml 或 .env 中缺少设置）",
+    "not_configured": "尚未配置：请在“服务”或“应用”页面填写其地址和密钥",
     "unreachable": "无法访问（服务已停止或被防火墙拦截？）",
     "timeout": "无响应（超时）",
     "network": "网络错误：{kind}",
@@ -400,7 +403,8 @@
     "qr_enlarge": "放大",
     "qr_shrink": "缩小",
     "pending": "等待中",
-    "running": "进行中…"
+    "running": "进行中…",
+    "load_error": "无法加载此部分：请刷新页面。"
   },
   "vpn": {
     "invite_server_key": "服务器：{server}\n密钥：{secret}",
@@ -426,6 +430,29 @@
     "unknown": "未知服务。",
     "test_failed": "连接测试失败：{error}。未保存任何内容。",
     "saved": "已保存并生效。",
-    "saved_sync_failed": "已保存并生效，但访问同步失败：{error}"
+    "saved_sync_failed": "已保存并生效，但访问同步失败：{error}",
+    "to_complete": "待填写"
+  },
+  "apps": {
+    "title": "应用"
+  },
+  "orphans": {
+    "title": "待关联账户",
+    "lead": "存在于应用中但不是由 HomeRoster 创建的账户。将每个账户关联到一个人，以便在同一处管理其访问、应用和删除。",
+    "refresh": "重新查找",
+    "loading": "正在读取每个应用的账户…",
+    "no_listing": "你的应用都无法列出其账户。",
+    "none": "所有账户都由 HomeRoster 管理。",
+    "count": "{n} 个未关联的账户",
+    "link_to": "关联到…",
+    "new_person": "新成员",
+    "new_name": "名字",
+    "link": "关联",
+    "clean": "以下应用无需关联：{apps}。",
+    "person_has_one": "{name} 在此应用中已有账户",
+    "gone": "该账户已不存在于应用中",
+    "created_from": "来自现有的 {app} 账户",
+    "choose_person": "请选择此账户的所有者。",
+    "adopted": "{login}（{app}）现在是 {name} 的账户，由 HomeRoster 管理。"
   }
 }

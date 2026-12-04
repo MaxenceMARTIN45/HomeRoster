@@ -41,6 +41,8 @@ log = logging.getLogger("homeroster")
 
 SYNC_ALERT_AFTER = 3  # consecutive failed syncs before e-mailing the admin
 INVITATION_TTL = 7 * 24 * 3600  # an unused VPN invitation is forgotten after a week
+PROBE_TIMEOUT = 6.0  # a service that does not answer within this is reported as such (Status, Accounts pages)
+HEALTH_MAX_AGE = 60.0  # the Status page reuses a health report this recent (its Test button forces a new one)
 
 
 def _order_by_dependency(apps: dict[str, AppConnector]) -> dict[str, AppConnector]:
@@ -75,6 +77,8 @@ class Roster:
         self._hosts = {app.hostname: app.id for app in self.apps.values()}
         self.proxy.managed_sites = list(self.apps)
         self._sync_lock = asyncio.Lock()
+        self._health: tuple[float, list[dict[str, Any]]] | None = None
+        self._devices: tuple[float, list[Device]] | None = None
 
     # ================================================================== helpers
 
@@ -127,16 +131,26 @@ class Roster:
                               "created": time.time()}
         self._save_invitations(invites)
 
-    async def devices_by_person(self) -> tuple[dict[str, list[Device]], list[Device]]:
-        """``{slug: [devices]}`` (pending invitations included) plus the devices nobody owns."""
+    async def _vpn_devices(self, max_age: float) -> list[Device]:
+        """The VPN's devices, reused for ``max_age`` seconds (pages); a change made here forgets them."""
+        if self._devices and time.time() - self._devices[0] < max_age:
+            return self._devices[1]
         devices = await self.vpn.devices()
+        self._devices = (time.time(), devices)
+        return devices
+
+    async def devices_by_person(self, *, max_age: float = 0) -> tuple[dict[str, list[Device]], list[Device]]:
+        """``{slug: [devices]}`` (pending invitations included) plus the devices nobody owns.
+
+        ``max_age``: a VPN listing this recent may be reused (the pages pass a few seconds; a sync never does)."""
+        devices = await self._vpn_devices(max_age)
         invites = self._invitations()
         if invites:
             pending = [Device(id=k, name=v["name"], ip="", owner=v["slug"], pending=True,
                               extra={"created": v["created"]}) for k, v in invites.items()]
             for invite_id in await self.vpn.claim(pending):
                 invites.pop(invite_id, None)
-            devices = await self.vpn.devices() if len(invites) != len(pending) else devices
+            devices = await self._vpn_devices(0) if len(invites) != len(pending) else devices
         emails = {p["email"].lower(): p["slug"] for p in db.people() if p["email"]}
         by_person: dict[str, list[Device]] = {}
         unmatched: list[Device] = []
@@ -371,10 +385,47 @@ class Roster:
         db.audit("accounts_linked", person.slug, ", ".join(found) or "—")
         return found
 
+    async def unmanaged_accounts(self) -> list[dict[str, Any]]:
+        """Per app that can list its accounts: those linked to nobody in HomeRoster (created in the app itself)."""
+        linked = {(r["app"], str(r["external_id"])) for r in db.query("SELECT app, external_id FROM accounts")}
+
+        async def listing(app: AppConnector) -> dict[str, Any] | None:
+            try:
+                found = await asyncio.wait_for(app.accounts(), PROBE_TIMEOUT)
+            except TimeoutError:
+                return {"app": app, "error": t("errors.timeout"), "accounts": []}
+            except Exception as e:
+                return {"app": app, "error": error_message(e), "accounts": []}
+            if found is None:
+                return None
+            return {"app": app, "error": "",
+                    "accounts": sorted((a for a in found if (app.id, str(a.external_id)) not in linked),
+                                       key=lambda a: a.login.lower())}
+
+        return [r for r in await asyncio.gather(*(listing(a) for a in self.apps.values())) if r]
+
+    async def adopt_account(self, app_id: str, external_id: str, pid: int) -> str:
+        """Link an account found in the app to a person, grant them the app, then look for their other accounts.
+
+        Returns the account's login. Raises ServiceError when the account is gone or the person has one already."""
+        app = self.app(app_id)
+        person = self.person(pid)
+        if app_id in db.accounts_of(pid):
+            raise ServiceError(app.label, "orphans.person_has_one", name=person.name)
+        account = next((a for a in await app.accounts() or [] if str(a.external_id) == external_id), None)
+        if account is None:
+            raise ServiceError(app.label, "orphans.gone")
+        db.link_account(pid, app_id, str(account.external_id), account.login)
+        db.set_grants(pid, db.grants_of(pid) | {app_id})
+        db.audit("account_adopted", person.slug, f"{app.label}: {account.login}")
+        await self.link_existing(pid)  # the apps signing in through this one (Seerr through Jellyfin)
+        return account.login
+
     # ================================================================== devices
 
     async def add_device(self, pid: int, device: str) -> Device:
         person = self.person(pid)
+        self._devices = None
         created = await self.vpn.create_device(device_name(person.slug, device), person)
         if created.pending:
             self._remember(created, person.slug)
@@ -409,6 +460,7 @@ class Roster:
         for device in devices:
             invites.pop(device.id, None)
         self._save_invitations(invites)
+        self._devices = None
         await self.vpn.delete_devices([d.id for d in devices])
 
     # ================================================================== full creation (live job)
@@ -441,6 +493,7 @@ class Roster:
                 mark(key, "error", error_message(e))
 
         async def do_vpn() -> str:
+            self._devices = None
             created = await self.vpn.create_device(device_name(person.slug, device), person)
             if created.pending:
                 self._remember(created, person.slug)
@@ -582,17 +635,32 @@ class Roster:
 
     # ================================================================== status
 
-    async def health_all(self) -> list[dict[str, Any]]:
-        async def check(kind: str, label: str, probe: Callable[[], Awaitable[Health]]) -> dict[str, Any]:
+    def recent_health(self, max_age: float = HEALTH_MAX_AGE) -> list[dict[str, Any]] | None:
+        """The last health report if it is younger than ``max_age`` seconds (no network)."""
+        return self._health[1] if self._health and time.time() - self._health[0] < max_age else None
+
+    async def health_all(self, *, max_age: float = 0) -> list[dict[str, Any]]:
+        """Test every service at once. Each answer is waited for PROBE_TIMEOUT seconds at most; a report younger
+        than ``max_age`` seconds is reused, so the Status page opens instantly."""
+        recent = self.recent_health(max_age)
+        if recent is not None:
+            return recent
+
+        async def check(kind: str, target: str, label: str, probe: Callable[[], Awaitable[Health]]) -> dict[str, Any]:
             try:
-                health = await probe()
+                health = await asyncio.wait_for(probe(), PROBE_TIMEOUT)
+            except TimeoutError:
+                health = Health(ok=False, message=t("errors.timeout"))
             except Exception as e:
                 health = Health(ok=False, message=error_message(e))
-            return {"kind": kind, "label": label, "ok": health.ok, "version": health.version,
+            return {"kind": kind, "target": target, "label": label, "ok": health.ok, "version": health.version,
                     "message": health.message or (t("status.connected") if health.ok else "")}
 
-        probes = [check("vpn", self.vpn.label, self.vpn.health), check("proxy", self.proxy.label, self.proxy.health)]
-        probes += [check("app", app.label, app.health) for app in self.apps.values()]
+        probes = [check("vpn", "vpn", self.vpn.label, self.vpn.health),
+                  check("proxy", "proxy", self.proxy.label, self.proxy.health)]
+        probes += [check("app", f"app-{app.id}", app.label, app.health) for app in self.apps.values()]
         if self.mail:
-            probes.append(check("mail", self.mail.label, self.mail.health))
-        return list(await asyncio.gather(*probes))
+            probes.append(check("mail", "mail", self.mail.label, self.mail.health))
+        report = list(await asyncio.gather(*probes))
+        self._health = (time.time(), report)
+        return report

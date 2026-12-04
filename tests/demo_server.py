@@ -69,6 +69,9 @@ lab.peers = [
     {"id": "PK-jb", "name": "jb - tablet", "allowed_ip": "10.8.0.9/32", "status": "stopped"},
 ]
 lab.jf_users[0]["Name"] = "Maxence"
+# Accounts created in the apps themselves, before HomeRoster: the "Accounts to link" page lists them.
+lab.jf_users.append({"Id": "jf-lucie", "Name": "Lucie", "Policy": {"IsAdministrator": False, "IsDisabled": False}})
+lab.immich_users.append({"id": "im-lucie", "email": "lucie@example.com"})
 
 
 def handler(request: httpx2.Request) -> httpx2.Response:

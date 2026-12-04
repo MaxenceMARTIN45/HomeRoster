@@ -17,10 +17,10 @@ import yaml
 
 ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 DEFAULT_CONFIG_PATH = "/config/homeroster.yaml"
-#: VPN, proxy and apps edited in Settings > Services. When present it replaces those three sections of
+#: VPN, proxy, mail and apps edited in the Services and Apps pages. When present it replaces those sections of
 #: homeroster.yaml (which is mounted read-only). Lives in the data directory, mode 600: it may hold secrets.
 SERVICES_FILE = "services.yaml"
-SERVICE_SECTIONS = ("vpn", "proxy", "apps")
+SERVICE_SECTIONS = ("vpn", "proxy", "mail", "apps")
 
 
 class ConfigError(Exception):
@@ -172,9 +172,9 @@ def load_services() -> dict[str, Any]:
 
 
 def save_services(sections: dict[str, Any]) -> None:
-    """Write the VPN, proxy and apps sections atomically, readable by HomeRoster only."""
+    """Write the VPN, proxy, mail and apps sections atomically, readable by HomeRoster only."""
     path = services_path()
-    text = ("# Written by HomeRoster (Settings > Services). It replaces the vpn, proxy and apps sections of\n"
+    text = ("# Written by HomeRoster (Services and Apps pages). It replaces the vpn, proxy, mail and apps sections of\n"
             "# homeroster.yaml. Delete it to go back to the YAML file.\n"
             + yaml.safe_dump({k: sections[k] for k in SERVICE_SECTIONS if k in sections}, sort_keys=False,
                              allow_unicode=True))

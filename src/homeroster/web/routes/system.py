@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from ... import db
 from ... import security as sec
+from ...core.roster import HEALTH_MAX_AGE
 from ...i18n import languages, set_language, t
 from ...providers.base import ServiceError, error_message
 from ...templating import render
@@ -18,10 +19,19 @@ router = APIRouter()
 
 
 @router.get("/status", response_class=HTMLResponse)
-async def status_page(request: Request):
+async def status_page(request: Request, fresh: bool = False):
+    """Opens at once: the service cards come from a recent test, or load right after (``/status/health``)."""
     s = require_admin(request)
-    health = await roster(request).health_all()
-    return page(request, "status.html", s, health=health, last_sync=db.kv_get("last_sync"))
+    health = None if fresh else roster(request).recent_health()
+    return page(request, "status.html", s, health=health, fresh=fresh, last_sync=db.kv_get("last_sync"))
+
+
+@router.get("/status/health", response_class=HTMLResponse)
+async def status_health(request: Request, fresh: bool = False):
+    """The service cards alone (each service is waited for a few seconds at most)."""
+    require_admin(request)
+    health = await roster(request).health_all(max_age=0 if fresh else HEALTH_MAX_AGE)
+    return HTMLResponse(render("_health.html", health=health))
 
 
 @router.post("/status/sync")

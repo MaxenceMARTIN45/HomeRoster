@@ -1,0 +1,12 @@
+{# The service cards of the Status page; loaded after the page so it opens at once. #}
+{% from "_ui.html" import icon %}
+<div class="health">
+  {% for h in health %}
+  <a class="health-item {{ 'ok' if h.ok }}" href="{{ '/apps#' ~ h.target if h.kind == 'app' else '/services#' ~ h.target }}">
+    <span class="status-dot"></span>
+    <div class="meta"><strong>{{ h.label }}</strong> <span class="faint">· {{ t('status.kind_' ~ h.kind) }}</span>
+      <p class="faint">{{ h.message }}{% if h.version %} · {{ h.version }}{% endif %}</p></div>
+    {% if not h.ok %}<span class="chip warn">{{ icon('edit') }}{{ t('status.fix') }}</span>{% else %}{{ icon('chevron-right', 'sm') }}{% endif %}
+  </a>
+  {% endfor %}
+</div>

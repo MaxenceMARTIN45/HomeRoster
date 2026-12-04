@@ -31,10 +31,12 @@
     "status": "Stato del server",
     "status_short": "Stato",
     "activity": "Attività",
-    "activity_short": "Attività",
     "settings": "Impostazioni",
-    "settings_short": "Opzioni",
-    "sign_out": "Esci"
+    "sign_out": "Esci",
+    "accounts": "Account da collegare",
+    "apps": "App",
+    "services": "Servizi",
+    "more_short": "Altro"
   },
   "auth": {
     "admin_only": "Homelab di {owner} · solo amministratore",
@@ -236,7 +238,9 @@
     "kind_proxy": "Reverse proxy",
     "kind_app": "App",
     "kind_mail": "E-mail",
-    "test_mail": "E-mail di prova"
+    "test_mail": "E-mail di prova",
+    "testing": "Test di ogni servizio…",
+    "fix": "Configura"
   },
   "sync": {
     "title": "Sincronizzazione degli accessi",
@@ -285,7 +289,8 @@
     "setup": "Installazione",
     "sync": "Sincronizzazione degli accessi",
     "welcome_sent": "E-mail di benvenuto",
-    "services_changed": "Servizi modificati"
+    "services_changed": "Servizi modificati",
+    "account_adopted": "Account collegato"
   },
   "settings": {
     "title": "Impostazioni",
@@ -314,9 +319,7 @@
     "current_password": "Password attuale",
     "current_password_wrong": "Password attuale errata.",
     "change_password": "Cambia la password",
-    "password_changed": "Password cambiata. Accedi di nuovo.",
-    "services": "Servizi",
-    "services_lead": "VPN, reverse proxy e app: aggiungili, modificali o rimuovili."
+    "password_changed": "Password cambiata. Accedi di nuovo."
   },
   "email": {
     "server_of": "Homelab di {owner}",
@@ -354,7 +357,7 @@
     "test_sent": "E-mail di prova inviata a {email}."
   },
   "errors": {
-    "not_configured": "non configurato (impostazioni mancanti in homeroster.yaml o .env)",
+    "not_configured": "non ancora configurato: inserisci indirizzo e chiave nella pagina Servizi o App",
     "unreachable": "irraggiungibile (servizio fermo o firewall?)",
     "timeout": "non risponde (tempo scaduto)",
     "network": "errore di rete: {kind}",
@@ -400,7 +403,8 @@
     "qr_enlarge": "Ingrandisci",
     "qr_shrink": "Riduci",
     "pending": "In attesa",
-    "running": "In corso…"
+    "running": "In corso…",
+    "load_error": "Impossibile caricare questa parte: ricarica la pagina."
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nChiave: {secret}",
@@ -426,6 +430,29 @@
     "unknown": "Servizio sconosciuto.",
     "test_failed": "Test di connessione fallito: {error}. Non è stato salvato nulla.",
     "saved": "Salvato e applicato.",
-    "saved_sync_failed": "Salvato e applicato, ma la sincronizzazione degli accessi non è riuscita: {error}"
+    "saved_sync_failed": "Salvato e applicato, ma la sincronizzazione degli accessi non è riuscita: {error}",
+    "to_complete": "da completare"
+  },
+  "apps": {
+    "title": "App"
+  },
+  "orphans": {
+    "title": "Account da collegare",
+    "lead": "Account presenti nelle tue app ma non creati da HomeRoster. Collega ciascuno a una persona per gestire accessi, app e rimozione in un solo posto.",
+    "refresh": "Cerca di nuovo",
+    "loading": "Lettura degli account di ogni app…",
+    "no_listing": "Nessuna delle tue app può elencare i propri account.",
+    "none": "Tutti gli account sono gestiti da HomeRoster.",
+    "count": "{n} account senza persona",
+    "link_to": "Collega a…",
+    "new_person": "Una nuova persona",
+    "new_name": "Nome",
+    "link": "Collega",
+    "clean": "Niente da collegare in: {apps}.",
+    "person_has_one": "{name} ha già un account in questa app",
+    "gone": "questo account non esiste più nell'app",
+    "created_from": "da un account {app} esistente",
+    "choose_person": "Scegli a chi appartiene questo account.",
+    "adopted": "{login} ({app}) è ora l'account di {name}, gestito da HomeRoster."
   }
 }

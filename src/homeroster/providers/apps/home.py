@@ -61,6 +61,10 @@ class Vaultwarden(AppConnector):
         user = await self._admin("GET", f"/users/by-mail/{person.email}", expect=(200, 404))
         return Account(str(user["id"]), person.email) if isinstance(user, dict) and user.get("id") else None
 
+    async def accounts(self) -> list[Account] | None:
+        users = await self._admin("GET", "/users")
+        return [Account(str(u["id"]), u.get("email", ""), u.get("email", "")) for u in users or [] if isinstance(u, dict)]
+
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         existing = await self.find(person)
         if existing:
@@ -151,6 +155,11 @@ class HomeAssistant(AppConnector):
         wanted = {person.slug, person.name.lower()}
         user = next((u for u in users or [] if str(u.get("username") or "").lower() in wanted), None)
         return Account(user["id"], user["username"]) if user else None
+
+    async def accounts(self) -> list[Account] | None:
+        (users,) = await self._run({"type": "config/auth/list"})
+        return [Account(u["id"], str(u.get("username") or u.get("name") or "")) for u in users or []
+                if not u.get("system_generated")]
 
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self.find(person):

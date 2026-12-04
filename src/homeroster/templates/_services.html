@@ -1,0 +1,24 @@
+{# Form pieces shared by the Services and Apps pages. #}
+{% from "_ui.html" import code_field %}
+
+{# prefix: the form field names ("<provider>__<option>"); id_prefix keeps the ids unique when the same
+   provider appears twice on a page (an app and the "add an app" form). #}
+{% macro option_fields(prefix, fields, id_prefix='') -%}
+{% for f in fields %}
+<div class="field">
+  <label for="{{ id_prefix }}{{ prefix }}{{ f.name }}"><code>{{ f.name }}</code>{% if f.required %} *{% endif %}</label>
+  <input type="{{ 'password' if f.secret else 'text' }}" id="{{ id_prefix }}{{ prefix }}{{ f.name }}" name="{{ prefix }}{{ f.name }}"
+         value="{{ f.value }}" autocomplete="off" spellcheck="false"
+         {% if f.secret and f.is_set %}placeholder="{{ t('services.secret_keep') }}"{% elif f.required and not f.secret %}required{% endif %}>
+</div>
+{% endfor %}
+{%- endmacro %}
+
+{% macro confirm(id) -%}
+{{ code_field(id, t('auth.your_code')) }}
+<label class="check mt-8"><input type="checkbox" name="force" value="1"> {{ t('services.force') }}</label>
+{%- endmacro %}
+
+{% macro missing_chip(missing) -%}
+{% if missing %}<span class="chip warn" title="{{ missing|join(', ') }}">{{ t('services.to_complete') }}</span>{% endif %}
+{%- endmacro %}

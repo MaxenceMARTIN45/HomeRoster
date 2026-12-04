@@ -45,12 +45,13 @@ fi
 if [ ! -f "$ETC/.env" ]; then
   umask 077
   {
-    echo "# HomeRoster secrets. Fill them here, or type them in Settings > Services."
+    echo "# HomeRoster secrets. Fill them here, or type them in the Services and Apps pages."
     echo "HOMEROSTER_SETUP_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
     echo "TZ=$(cat /etc/timezone 2>/dev/null || echo UTC)"
     grep -v '^\s*#' "$ETC/homeroster.yaml" | grep -oE '\$\{[A-Za-z_][A-Za-z0-9_]*\}' | tr -d '${}' | sort -u | sed 's/$/=/'
   } > "$ETC/.env"
 fi
+mkdir -p "$DATA/proxy" "$DATA/traefik"  # file-based proxies (nginx, Caddy, SWAG, HAProxy, Traefik) write here
 chown -R homeroster:homeroster "$DATA"
 chown root:homeroster "$ETC" "$ETC/homeroster.yaml" "$ETC/.env"
 chmod 750 "$ETC"; chmod 640 "$ETC/homeroster.yaml" "$ETC/.env"; chmod 700 "$DATA"

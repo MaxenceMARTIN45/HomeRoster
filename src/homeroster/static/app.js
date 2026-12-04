@@ -173,8 +173,57 @@
   $$(".flash .close").forEach((b) => b.addEventListener("click", () => b.closest(".flash").remove()));
   if (window.history && location.search.includes("flash=")) {
     const u = new URL(location.href); u.searchParams.delete("flash"); u.searchParams.delete("kind");
-    history.replaceState(null, "", u.pathname + (u.search || ""));
+    history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
   }
+
+  /* --- Parts loaded after the page (they wait for the services): the page itself opens at once ------------------ */
+  const wireOrphans = (root) => $$("[data-orphan]", root).forEach((box) => {
+    const select = $("[data-orphan-select]", box), name = $("[data-orphan-name]", box);
+    const update = () => { const on = select.value === "new"; name.hidden = !on; name.disabled = !on; name.required = on; };
+    select.addEventListener("change", update);
+    update();
+  });
+  const load = async (box, url) => {
+    box.setAttribute("aria-busy", "true");
+    try {
+      const r = await fetch(url, { credentials: "same-origin" });
+      if (r.redirected || !r.ok) { location.reload(); return; }
+      box.innerHTML = await r.text();
+      wireOrphans(box);
+      $$("form", box).forEach((f) => f.addEventListener("submit", () => {
+        const b = f.querySelector("button[type=submit]");
+        if (b) { b.setAttribute("aria-busy", "true"); setTimeout(() => { b.disabled = true; }, 0); }
+      }));
+    } catch (e) {
+      box.innerHTML = `<p class="hint">${t("load_error", "Could not load this part: reload the page.")}</p>`;
+    } finally {
+      box.removeAttribute("aria-busy");
+    }
+  };
+  $$("[data-load]").forEach((box) => { if (!box.querySelector(".health-item:not(.loading)")) load(box, box.dataset.load); });
+  $$("[data-reload]").forEach((btn) => btn.addEventListener("click", (e) => {
+    const box = $(btn.dataset.reload);
+    if (!box) return;
+    e.preventDefault();
+    const url = new URL(box.dataset.load, location.href);
+    url.searchParams.set("fresh", "1");
+    load(box, url.pathname + url.search);
+  }));
+
+  /* --- A link to "#app-jellyfin" opens that item (Status page -> Apps or Services page) -------------------------------- */
+  const openTarget = () => {
+    if (!location.hash) return;
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains("target")) return;
+    if (el.tagName === "DETAILS") el.open = true;
+    $$(".target.highlight").forEach((other) => other.classList.remove("highlight"));
+    el.classList.add("highlight");
+    el.scrollIntoView({ block: "start" });
+    const first = el.querySelector("input:not([type=hidden]):not([disabled]), select");
+    if (first) first.focus({ preventScroll: true });
+  };
+  openTarget();
+  window.addEventListener("hashchange", openTarget);
 
   /* --- Live creation: follow the steps --------------------------------------------------------------------------------- */
   const job = $("#job");

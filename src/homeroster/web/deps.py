@@ -70,7 +70,8 @@ def check_csrf(s: dict, token: str) -> None:
 
 def back(url: str, message: str | None = None, kind: str = "ok") -> RedirectResponse:
     if message:
-        url += ("&" if "?" in url else "?") + flash_qs(message, kind)
+        url, hash_, fragment = url.partition("#")
+        url += ("&" if "?" in url else "?") + flash_qs(message, kind) + hash_ + fragment
     return RedirectResponse(url, status_code=303)
 
 

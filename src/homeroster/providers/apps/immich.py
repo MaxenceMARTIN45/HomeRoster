@@ -49,6 +49,11 @@ class Immich(AppConnector):
                 return Account(user["id"], user["email"])
         return None
 
+    async def accounts(self) -> list[Account] | None:
+        self.require("url", "api_key")
+        return [Account(u["id"], u.get("email", ""), u.get("email", ""))
+                for u in await self.http.request("GET", "/api/admin/users") or []]
+
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self.find(person):
             raise ServiceError(self.label, "errors.account_exists", login=person.email)

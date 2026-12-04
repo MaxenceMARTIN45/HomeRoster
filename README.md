@@ -57,7 +57,7 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
   <tr><td width="230">🎬 <b>Your apps</b></td><td><b>Jellyfin</b>, <b>Seerr</b>, <b>Immich</b>, <b>Open WebUI</b>, <b>Vaultwarden</b>, <b>Home Assistant</b>, <b>Nextcloud</b>, and also <b>Plex</b>, <b>Emby</b>, <b>Audiobookshelf</b>, <b>Navidrome</b>. Any other app with a user API fits in a few lines of YAML (Nextcloud is set up this way).</td></tr>
   <tr><td>⚡ <b>One-tap onboarding</b></td><td>Name, e-mail, password, apps → VPN access (QR code or invitation), proxy rights, app accounts and welcome e-mail, with live progress.</td></tr>
   <tr><td>🔐 <b>Access rights in sync</b></td><td>Proxy allow-lists are rebuilt from HomeRoster's database every 5 minutes. A device added by hand in the VPN gets its owner's rights automatically.</td></tr>
-  <tr><td>🧩 <b>Bring your own stack</b></td><td>8 VPNs: <b>WGDashboard</b>, <b>wg-easy</b>, plain <b>WireGuard</b>, <b>PiVPN</b>, <b>Tailscale</b>, <b>Headscale</b>, <b>NetBird</b>, <b>ZeroTier</b>. 7 reverse proxies: <b>Nginx Proxy Manager</b>, <b>Traefik</b>, <b>Caddy</b>, <b>nginx</b>, <b>SWAG</b>, <b>HAProxy</b>, <b>Zoraxy</b>. The installer asks which ones you use, and <i>Settings → Services</i> changes them later. Everything is a plugin.</td></tr>
+  <tr><td>🧩 <b>Bring your own stack</b></td><td>8 VPNs: <b>WGDashboard</b>, <b>wg-easy</b>, plain <b>WireGuard</b>, <b>PiVPN</b>, <b>Tailscale</b>, <b>Headscale</b>, <b>NetBird</b>, <b>ZeroTier</b>. 7 reverse proxies: <b>Nginx Proxy Manager</b>, <b>Traefik</b>, <b>Caddy</b>, <b>nginx</b>, <b>SWAG</b>, <b>HAProxy</b>, <b>Zoraxy</b>. The installer asks which ones you use, and the <i>Services</i> and <i>Apps</i> pages change them later. Everything is a plugin.</td></tr>
   <tr><td>📱 <b>Mobile first</b></td><td>Built for your phone, next to a relative or a friend: QR code full screen, <code>.conf</code> download, installable as a web app. Light and dark themes.</td></tr>
   <tr><td>🌍 <b>10 languages</b></td><td>English, 中文, हिन्दी, Español, Français, العربية (right to left), Português, Русский, Deutsch, Italiano. Picked at setup, changed anytime from the sidebar; each person gets e-mails in their own language.</td></tr>
   <tr><td>✉️ <b>Beautiful welcome e-mail</b></td><td>Your homelab's logo, the official icon of each app, sign-in ids and step-by-step VPN instructions. Never the password.</td></tr>
@@ -147,7 +147,7 @@ The script asks a few questions in dialog boxes, with a sensible default for eac
 | Storage, disk, CPU, memory | first storage, 4 GB, 1 core, 512 MB | plenty: HomeRoster uses about 80 MB of RAM |
 | Bridge and IP | `vmbr0`, DHCP | prefer a fixed IP (e.g. `192.168.1.30/24`): your reverse proxy points to it |
 | Language | English | the interface and the e-mails; each person can get their own later |
-| VPN, reverse proxy, apps | wg-easy, NPM, Jellyfin + Seerr + Immich | anything can be changed later in *Settings → Services* |
+| VPN, reverse proxy, apps | wg-easy, NPM, Jellyfin + Seerr + Immich | anything can be changed later in the *Services* and *Apps* pages |
 | Your name, domain, proxy IP | | the proxy IP is the only one allowed to tell HomeRoster a visitor's real IP |
 
 It creates an **unprivileged Debian 12 container** (started on boot), installs HomeRoster natively (Python and
@@ -156,7 +156,7 @@ systemd, no Docker), and prints the container's address and a **setup token**. T
 1. **Expose it**: in your reverse proxy, create a host such as `roster.example.com` → `http://<container IP>:8000`,
    restricted to your own VPN devices.
 2. **Create your admin account**: open it, choose the language, enter the setup token, scan the 2FA QR code.
-3. **Connect your services**: *Settings → Services*, type the URL and API key of your VPN, reverse proxy and each
+3. **Connect your services**: on *Server status*, click each red service and type its URL and API key (VPN, reverse proxy and each
    app. Every one is tested before it is saved; *Server status* shows them all.
 4. **Add your first person**, a relative or a friend: **+**, their name, e-mail, a password and their apps.
 
@@ -202,7 +202,7 @@ The installer asks for the language, **which VPN, reverse proxy and apps you use
 your reverse proxy IP. It creates `config/homeroster.yaml` with only the blocks you need, lets you adjust the
 service URLs, then asks for every secret the file references and stores them in `.env` (mode 600). It builds
 the image, starts it and tests every connection. URLs and keys can also be entered or changed later in
-*Settings → Services*.
+the *Services* and *Apps* pages.
 
 Then create a proxy host such as `roster.example.com → http://<docker host>:8000`, open it from your phone,
 pick your language, create the admin account and scan the two-factor QR code. That's it.
@@ -271,7 +271,7 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 
 ## 🧩 Add any service
 
-**From the interface:** *Settings → Services* lists your VPN, reverse proxy and apps. Add an app, change a key,
+**From the interface:** *Services* (VPN, reverse proxy, e-mail) and *Apps*, in the sidebar. Add an app, change a key,
 or switch to another VPN or proxy: each change is tested, saved (in the data directory, `services.yaml`, which
 then replaces those sections of `homeroster.yaml`) and applied at once, after your 2FA code.
 
@@ -279,7 +279,7 @@ then replaces those sections of `homeroster.yaml`) and applied at once, after yo
 (`photoprism users add`), not through its API.
 
 HomeRoster is a set of small, replaceable parts. Each one is a plugin registered under a name used in
-`homeroster.yaml` (or picked in *Settings → Services*):
+`homeroster.yaml` (or picked in the *Services* page):
 
 | Part | Included | Replace it by implementing |
 |---|---|---|
@@ -291,7 +291,7 @@ HomeRoster is a set of small, replaceable parts. Each one is a plugin registered
 ### With YAML only
 
 Most apps expose a user-management REST API. Describe it in `homeroster.yaml` and the generic `rest` connector
-does the rest (such apps are edited in the file, not in *Settings → Services*). Here is Nextcloud:
+does the rest (such apps are edited in the file, not in the *Apps* page). Here is Nextcloud:
 
 ```yaml
 apps:
@@ -376,7 +376,7 @@ HomeRoster's own pictogram (nothing is downloaded then). The app names and logos
 * Every form carries a CSRF token; destructive actions also require a fresh 2FA code.
 * Strict Content-Security-Policy (no inline script or style), `X-Frame-Options: DENY`, no third-party resource.
 * Secrets live in `.env` (mode 600), or in `services.yaml` (mode 600, data directory) once entered in
-  *Settings → Services*; never in the database, the logs or a page. User passwords are never stored.
+  the *Services* and *Apps* pages; never in the database, the logs or a page. User passwords are never stored.
 * Docker: an unprivileged user on a read-only filesystem with every capability dropped. Proxmox LXC: an
   unprivileged container and a dedicated system user with a hardened systemd unit.
 

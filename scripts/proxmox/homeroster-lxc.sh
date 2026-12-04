@@ -50,13 +50,55 @@ VPN=$(menu "Your VPN" "wg-easy" \
   pivpn "PiVPN (same host)")
 PROXY=$(menu "Your reverse proxy" "npm" \
   npm "Nginx Proxy Manager" traefik "Traefik" caddy "Caddy" nginx "nginx" swag "SWAG" haproxy "HAProxy" zoraxy "Zoraxy")
-APPS=$(checks "Apps you run (more can be added later in Settings > Services)" \
+APPS=$(checks "Apps you run (more can be added later in the Apps page)" \
   jellyfin "Jellyfin" ON plex "Plex" OFF emby "Emby" OFF seerr "Seerr (Jellyfin or Emby)" ON \
   immich "Immich" ON openwebui "Open WebUI" OFF audiobookshelf "Audiobookshelf" OFF navidrome "Navidrome" OFF \
   vaultwarden "Vaultwarden" OFF homeassistant "Home Assistant" OFF nextcloud "Nextcloud" OFF | tr '\n' ' ')
+
+# ------------------------------------------------------------------------------------- find the services
+# A running container of this node whose name matches a service, and which answers on that service's usual
+# port, gives its URL. Anything not found stays empty: the Services and Apps pages ask for it later.
+echo; echo "${B}Looking for your services on this node${N}"
+mapfile -t RUNNING < <(pct list | awk 'NR>1 && $2 == "running" {print $1 " " $NF}')
+find_url() {  # find_url <name pattern (extended regex)> <port or https:port>...
+  local pattern=$1 entry id name ip port scheme; shift
+  for entry in "${RUNNING[@]}"; do
+    id=${entry%% *}; name=${entry#* }
+    [[ ${name,,} =~ $pattern ]] || continue
+    ip=$(pct exec "$id" -- hostname -I 2>/dev/null | awk '{print $1}') || continue
+    [ -n "$ip" ] || continue
+    for port in "$@"; do
+      scheme=http; [[ $port == https:* ]] && { scheme=https; port=${port#https:}; }
+      if curl -sk -o /dev/null --max-time 3 "$scheme://$ip:$port/"; then echo "$scheme://$ip:$port"; return 0; fi
+    done
+  done
+  return 0
+}
+declare -A SEARCH=(
+  [wg-easy]="wg-?easy|wireguard 51821"  [wgdashboard]="wgdashboard|wireguard 10086"  [headscale]="headscale 8080"
+  [npm]="nginx-?proxy-?manager|^npm 81"  [traefik]="traefik 8080"  [zoraxy]="zoraxy 8000"
+  [jellyfin]="jellyfin 8096"  [emby]="emby 8096"  [plex]="plex 32400"  [seerr]="seerr 5055"  [immich]="immich 2283"
+  [openwebui]="open-?webui 8080 3000"  [audiobookshelf]="audiobookshelf 13378 80"  [navidrome]="navidrome 4533"
+  [vaultwarden]="vaultwarden https:8000 8000 80"  [homeassistant]="home-?assistant|hass|haos 8123"
+  [nextcloud]="nextcloud 80 https:443"
+)
+URL_ENV=()
+detect() {  # detect <variable> <service name> <page where it is filled in otherwise>
+  local search=${SEARCH[$2]:-} url words
+  [ -n "$search" ] || return 0
+  read -ra words <<< "$search"  # the name pattern, then the ports (read does not expand the ? of the pattern)
+  url=$(find_url "${words[@]}")
+  if [ -n "$url" ]; then ok "$2: $url"; URL_ENV+=("$1=$url")
+  else printf '  %s· %s: not found on this node, to fill in on the %s page%s\n' "$D" "$2" "$3" "$N"; fi
+}
+detect URL_VPN "$VPN" Services
+detect URL_PROXY "$PROXY" Services
+for app in $APPS; do detect "URL_$(echo "$app" | tr 'a-z-' 'A-Z_')" "$app" Apps; done
+FOUND_PROXY_IP=$(printf '%s\n' "${URL_ENV[@]}" | awk -F'[/:]' '/^URL_PROXY=/ {print $4; exit}')
+
 OWNER=$(ask "Your first name (shown in the interface and the e-mails)" "Alex")
 DOMAIN=$(ask "Domain of your apps (jellyfin.example.com -> example.com)" "example.com")
-PROXY_IP=$(ask "LAN IP of your reverse proxy (the only one trusted for X-Real-IP)" "192.168.1.10")
+PROXY_IP=$(ask "LAN IP of your reverse proxy (the only one trusted for X-Real-IP)" "${FOUND_PROXY_IP:-192.168.1.10}")
 
 # ------------------------------------------------------------------------------------- template
 echo; echo "${B}Creating container $CTID${N}"
@@ -81,7 +123,7 @@ curl -fsSL "$RAW/scripts/proxmox/install.sh" -o /tmp/homeroster-install.sh
 pct push "$CTID" /tmp/homeroster-install.sh /root/homeroster-install.sh
 rm -f /tmp/homeroster-install.sh
 pct exec "$CTID" -- env LC_ALL=C.UTF-8 LANG=C.UTF-8 REPO="$REPO" BRANCH="$BRANCH" LANGUAGE="$LANGUAGE" VPN="$VPN" PROXY="$PROXY" APPS="$APPS" \
-  OWNER="$OWNER" DOMAIN="$DOMAIN" PROXY_IP="$PROXY_IP" bash /root/homeroster-install.sh
+  OWNER="$OWNER" DOMAIN="$DOMAIN" PROXY_IP="$PROXY_IP" "${URL_ENV[@]}" bash /root/homeroster-install.sh
 
 IP=$(pct exec "$CTID" -- hostname -I | awk '{print $1}')
 TOKEN=$(pct exec "$CTID" -- sh -c "grep '^HOMEROSTER_SETUP_TOKEN=' /etc/homeroster/.env | cut -d= -f2")
@@ -90,5 +132,5 @@ echo "${B}${G}HomeRoster is running in container $CTID.${N}"
 echo "  1. Point a proxy host of your reverse proxy (e.g. roster.$DOMAIN) to ${B}http://$IP:8000${N},"
 echo "     restricted to your own VPN devices."
 echo "  2. Open it, create the admin account with the setup token: ${B}$TOKEN${N}"
-echo "  3. Settings > Services: enter the URLs and keys of your VPN, proxy and apps (each one is tested)."
+echo "  3. Server status: click each red service to enter its URL and API key (each one is tested)."
 echo "  ${D}Update later: run 'update' in the container (pct enter $CTID).${N}"

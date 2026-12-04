@@ -52,6 +52,10 @@ class Jellyfin(AppConnector):
         user = await self._find_user(person.name, person.slug)
         return Account(user["Id"], user["Name"]) if user else None
 
+    async def accounts(self) -> list[Account] | None:
+        self.require("url", "api_key")
+        return [Account(u["Id"], u.get("Name", "")) for u in await self.http.request("GET", "/Users") or []]
+
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self._find_user(person.name):
             raise ServiceError(self.label, "errors.account_exists", login=person.name)
