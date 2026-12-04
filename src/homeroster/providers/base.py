@@ -9,13 +9,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-import httpx
+import httpx2
 
 from ..i18n import t
 
-# The tests replace this with an ``httpx.MockTransport`` that simulates every service.
-TRANSPORT: httpx.AsyncBaseTransport | None = None
-TIMEOUT = httpx.Timeout(20.0, connect=5.0)
+# The tests replace this with an ``httpx2.MockTransport`` that simulates every service.
+TRANSPORT: httpx2.AsyncBaseTransport | None = None
+TIMEOUT = httpx2.Timeout(20.0, connect=5.0)
 
 
 class ServiceError(Exception):
@@ -62,14 +62,14 @@ class HttpService:
     """A small JSON-over-HTTP client with consistent, translated error messages."""
 
     def __init__(self, label: str, base_url: str, *, headers: dict[str, str] | None = None,
-                 auth: httpx.Auth | tuple[str, str] | None = None):
+                 auth: httpx2.Auth | tuple[str, str] | None = None):
         self.label = label
         self.base_url = (base_url or "").rstrip("/")
         self.headers = headers or {}
         self.auth = auth
 
-    def client(self, extra_headers: dict[str, str] | None = None) -> httpx.AsyncClient:
-        return httpx.AsyncClient(base_url=self.base_url, timeout=TIMEOUT, transport=TRANSPORT, auth=self.auth,
+    def client(self, extra_headers: dict[str, str] | None = None) -> httpx2.AsyncClient:
+        return httpx2.AsyncClient(base_url=self.base_url, timeout=TIMEOUT, transport=TRANSPORT, auth=self.auth,
                                  headers={"Accept": "application/json", **self.headers, **(extra_headers or {})})
 
     async def request(self, method: str, path: str, *, expect: tuple[int, ...] = (200,), json: Any = None,
@@ -79,11 +79,11 @@ class HttpService:
         try:
             async with self.client(headers) as client:
                 response = await client.request(method, path, json=json, params=params, data=data)
-        except httpx.ConnectError as e:
+        except httpx2.ConnectError as e:
             raise ServiceError(self.label, "errors.unreachable") from e
-        except httpx.TimeoutException as e:
+        except httpx2.TimeoutException as e:
             raise ServiceError(self.label, "errors.timeout") from e
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             raise ServiceError(self.label, "errors.network", kind=e.__class__.__name__) from e
         if response.status_code not in expect:
             raise ServiceError(self.label, "errors.http", detail=self.explain(response))
@@ -94,7 +94,7 @@ class HttpService:
         return response.text
 
     @staticmethod
-    def explain(response: httpx.Response) -> str:
+    def explain(response: httpx2.Response) -> str:
         detail = ""
         try:
             body = response.json()

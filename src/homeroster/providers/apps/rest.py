@@ -38,7 +38,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ..base import HttpService, ServiceError
 from ..registry import register_app
@@ -96,9 +96,9 @@ class RestConnector(AppConnector):
         headers = {str(k): str(v) for k, v in (options.get("headers") or {}).items()}
         auth_options = options.get("auth") or {}
         auth_type = str(auth_options.get("type") or "none")
-        auth: httpx.Auth | None = None
+        auth: httpx2.Auth | None = None
         if auth_type == "basic":
-            auth = httpx.BasicAuth(str(auth_options.get("username") or ""), str(auth_options.get("password") or ""))
+            auth = httpx2.BasicAuth(str(auth_options.get("username") or ""), str(auth_options.get("password") or ""))
         elif auth_type == "bearer":
             headers["Authorization"] = f"Bearer {auth_options.get('token') or ''}"
         elif auth_type == "header":

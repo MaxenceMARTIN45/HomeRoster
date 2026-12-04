@@ -21,7 +21,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import httpx
+import httpx2
 
 from ..base import TIMEOUT, HttpService, NotConfigured, ServiceError
 from ..registry import register_proxy
@@ -33,7 +33,7 @@ TOKEN = re.compile(r'name="zoraxy\.csrf\.Token"\s+content="([^"]+)"|content="([^
 class ZoraxySession:
     def __init__(self, proxy: Zoraxy):
         self.proxy = proxy
-        self.client = httpx.AsyncClient(base_url=proxy.url, timeout=TIMEOUT, transport=_transport(),
+        self.client = httpx2.AsyncClient(base_url=proxy.url, timeout=TIMEOUT, transport=_transport(),
                                         follow_redirects=True)
         self.token = ""
 
@@ -55,9 +55,9 @@ class ZoraxySession:
     async def _send(self, method: str, path: str, **kwargs: Any) -> Any:
         try:
             response = await self.client.request(method, path, headers={"X-CSRF-Token": self.token}, **kwargs)
-        except httpx.ConnectError as e:
+        except httpx2.ConnectError as e:
             raise ServiceError(self.proxy.label, "errors.unreachable") from e
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             raise ServiceError(self.proxy.label, "errors.network", kind=e.__class__.__name__) from e
         if response.status_code != 200:
             raise ServiceError(self.proxy.label, "errors.http", detail=HttpService.explain(response))
@@ -81,7 +81,7 @@ class ZoraxySession:
         return await self._send("GET", path, params=params)
 
 
-def _transport() -> httpx.AsyncBaseTransport | None:
+def _transport() -> httpx2.AsyncBaseTransport | None:
     from .. import base  # read at call time: the tests swap it
 
     return base.TRANSPORT
