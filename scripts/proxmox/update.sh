@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =====================================================================================================
 #  `update`: install the latest HomeRoster from GitHub, keep every setting, roll back if it fails.
-#  Installed as /usr/local/bin/update by scripts/proxmox/install.sh.
+#  Installed as /usr/bin/update by scripts/proxmox/install.sh.
 #
 #  Untouched: /etc/homeroster (homeroster.yaml, .env) and /var/lib/homeroster (database, services.yaml).
 #  The database schema is upgraded by HomeRoster itself when it starts.
@@ -20,7 +20,8 @@ healthy() {
 install_version() {
   git -C "$APP" reset -q --hard "$1"
   "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
-  install -m 755 "$APP/scripts/proxmox/update.sh" /usr/local/bin/update
+  install -m 755 "$APP/scripts/proxmox/update.sh" /usr/bin/update
+  rm -f /usr/local/bin/update
   systemctl restart homeroster
 }
 

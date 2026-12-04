@@ -80,11 +80,11 @@ ok "container $CTID started"
 curl -fsSL "$RAW/scripts/proxmox/install.sh" -o /tmp/homeroster-install.sh
 pct push "$CTID" /tmp/homeroster-install.sh /root/homeroster-install.sh
 rm -f /tmp/homeroster-install.sh
-pct exec "$CTID" -- env REPO="$REPO" BRANCH="$BRANCH" LANGUAGE="$LANGUAGE" VPN="$VPN" PROXY="$PROXY" APPS="$APPS" \
+pct exec "$CTID" -- env LC_ALL=C.UTF-8 LANG=C.UTF-8 REPO="$REPO" BRANCH="$BRANCH" LANGUAGE="$LANGUAGE" VPN="$VPN" PROXY="$PROXY" APPS="$APPS" \
   OWNER="$OWNER" DOMAIN="$DOMAIN" PROXY_IP="$PROXY_IP" bash /root/homeroster-install.sh
 
 IP=$(pct exec "$CTID" -- hostname -I | awk '{print $1}')
-TOKEN=$(pct exec "$CTID" -- sh -c "grep '^HOMEROSTER_SETUP_TOKEN=' /opt/homeroster/.env | cut -d= -f2")
+TOKEN=$(pct exec "$CTID" -- sh -c "grep '^HOMEROSTER_SETUP_TOKEN=' /etc/homeroster/.env | cut -d= -f2")
 echo
 echo "${B}${G}HomeRoster is running in container $CTID.${N}"
 echo "  1. Point a proxy host of your reverse proxy (e.g. roster.$DOMAIN) to ${B}http://$IP:8000${N},"
