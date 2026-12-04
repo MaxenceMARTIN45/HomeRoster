@@ -20,6 +20,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- "Homelab" becomes "server" in every language ("Maxence's server", "Serveur de Maxence").
+- Welcome e-mail: one colour identity, violet to cyan; the banner frames the server's logo, and every app's
+  "Open" button has the same colour.
 - Navigation: Services, Apps and Accounts to link are in the sidebar (no more Settings > Services).
 - Server status opens at once: the services are tested right after, each for 6 seconds at most, and a test from
   the last minute is reused. The people pages reuse the VPN's device list for 10 seconds.
@@ -32,6 +35,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Wide logos (Nextcloud's) keep their proportions in the welcome e-mail instead of being squashed into a square.
+- The deletion warning's scrollbar sits exactly halfway between the app cards and the red border.
 - Nextcloud (and ownCloud) is shown in red in the deletion warning without `data_kind`: an app saved from the
   Apps page has none. Only the list of apps scrolls in that warning, with a thin red scrollbar.
 - The red deletion warning also opens when the accounts are kept, and an update now reaches the browser at

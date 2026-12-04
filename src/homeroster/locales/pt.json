@@ -40,7 +40,7 @@
     "more_short": "Mais"
   },
   "auth": {
-    "admin_only": "Homelab de {owner} · só administrador",
+    "admin_only": "Servidor de {owner} · só administrador",
     "sign_in": "Entrar",
     "username": "Usuário",
     "password": "Senha",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "Pessoas",
-    "subtitle": "Homelab de {owner}",
+    "subtitle": "Servidor de {owner}",
     "admin": "Admin",
     "all_apps": "Todos os apps",
     "no_apps": "Nenhum app",
@@ -196,7 +196,7 @@
     "replace_password": "Substituir a senha",
     "profile": "Perfil",
     "email_hint": "Muda o endereço no HomeRoster (e-mails). Nos apps, continua o usado na criação.",
-    "admin_toggle": "Admin (acesso a todos os apps do homelab)",
+    "admin_toggle": "Admin (acesso a todos os apps do servidor)",
     "more_actions": "Mais ações",
     "resend_welcome": "Reenviar o e-mail de boas-vindas",
     "preview_welcome": "Ver o e-mail de boas-vindas",
@@ -337,15 +337,15 @@
     "password_changed": "Senha trocada. Entre novamente."
   },
   "email": {
-    "server_of": "Homelab de {owner}",
+    "server_of": "Servidor de {owner}",
     "footer": "Enviado pelo HomeRoster em nome de {owner}",
     "sent_to": "enviado para {email}",
     "welcome_sent": "E-mail de boas-vindas {detail}.",
     "welcome": {
-      "subject": "Bem-vindo ao homelab de {owner}",
+      "subject": "Bem-vindo ao servidor de {owner}",
       "preheader": "Seus acessos estão prontos: {apps}.",
       "title": "Olá, {name} 👋",
-      "lead": "{owner} abriu o homelab para você. Aqui está tudo o que você precisa para começar.",
+      "lead": "{owner} abriu o servidor para você. Aqui está tudo o que você precisa para começar.",
       "your_apps": "Seus apps",
       "sign_in_with": "Entre com",
       "via": "sua conta {app}",

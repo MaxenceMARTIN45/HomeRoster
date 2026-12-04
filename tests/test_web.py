@@ -71,7 +71,7 @@ def test_full_web_journey(roster, homelab):
             time.sleep(0.05)
         assert data["status"] == "done", data
         assert [s["key"] for s in data["steps"]] == ["vpn", "access", "jellyfin", "seerr", "email"]   # parent added
-        assert homelab.mails[-1]["Subject"] == "Welcome to Alex's homelab"                          # person's language
+        assert homelab.mails[-1]["Subject"] == "Welcome to Alex's server"                          # person's language
 
         pid = data["result"]["person_id"]
         person_page = client.get(f"/people/{pid}").text

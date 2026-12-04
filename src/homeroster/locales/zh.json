@@ -40,7 +40,7 @@
     "more_short": "更多"
   },
   "auth": {
-    "admin_only": "{owner} 的家庭实验室 · 仅限管理员",
+    "admin_only": "{owner} 的服务器 · 仅限管理员",
     "sign_in": "登录",
     "username": "用户名",
     "password": "密码",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "成员",
-    "subtitle": "{owner} 的家庭实验室",
+    "subtitle": "{owner} 的服务器",
     "admin": "管理员",
     "all_apps": "所有应用",
     "no_apps": "无应用",
@@ -196,7 +196,7 @@
     "replace_password": "替换密码",
     "profile": "资料",
     "email_hint": "修改 HomeRoster 中的地址（用于邮件）。在各应用中，仍保留创建时使用的地址。",
-    "admin_toggle": "管理员（可访问家庭实验室的所有应用）",
+    "admin_toggle": "管理员（可访问服务器的所有应用）",
     "more_actions": "更多操作",
     "resend_welcome": "重新发送欢迎邮件",
     "preview_welcome": "预览欢迎邮件",
@@ -337,15 +337,15 @@
     "password_changed": "密码已修改，请重新登录。"
   },
   "email": {
-    "server_of": "{owner} 的家庭实验室",
+    "server_of": "{owner} 的服务器",
     "footer": "由 HomeRoster 代表 {owner} 发送",
     "sent_to": "已发送至 {email}",
     "welcome_sent": "欢迎邮件{detail}。",
     "welcome": {
-      "subject": "欢迎来到 {owner} 的家庭实验室",
+      "subject": "欢迎来到 {owner} 的服务器",
       "preheader": "你的访问权限已就绪：{apps}。",
       "title": "你好，{name} 👋",
-      "lead": "{owner} 向你开放了家庭实验室。开始使用所需的一切都在这里。",
+      "lead": "{owner} 向你开放了服务器。开始使用所需的一切都在这里。",
       "your_apps": "你的应用",
       "sign_in_with": "登录账号",
       "via": "你的 {app} 账户",

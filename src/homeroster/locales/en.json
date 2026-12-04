@@ -40,7 +40,7 @@
     "more_short": "More"
   },
   "auth": {
-    "admin_only": "{owner}'s homelab · admin only",
+    "admin_only": "{owner}'s server · admin only",
     "sign_in": "Sign in",
     "username": "Username",
     "password": "Password",
@@ -84,7 +84,7 @@
   },
   "people": {
     "title": "People",
-    "subtitle": "{owner}'s homelab",
+    "subtitle": "{owner}'s server",
     "admin": "Admin",
     "all_apps": "Every app",
     "no_apps": "No app",
@@ -196,7 +196,7 @@
     "replace_password": "Replace the password",
     "profile": "Profile",
     "email_hint": "Changes the address in HomeRoster (e-mails). In the apps, it stays the one used at creation.",
-    "admin_toggle": "Admin (access to every app of the homelab)",
+    "admin_toggle": "Admin (access to every app of the server)",
     "more_actions": "More actions",
     "resend_welcome": "Send the welcome e-mail again",
     "preview_welcome": "Preview the welcome e-mail",
@@ -337,15 +337,15 @@
     "password_changed": "Password changed. Sign in again."
   },
   "email": {
-    "server_of": "{owner}'s homelab",
+    "server_of": "{owner}'s server",
     "footer": "Sent by HomeRoster on behalf of {owner}",
     "sent_to": "sent to {email}",
     "welcome_sent": "Welcome e-mail {detail}.",
     "welcome": {
-      "subject": "Welcome to {owner}'s homelab",
+      "subject": "Welcome to {owner}'s server",
       "preheader": "Your access is ready: {apps}.",
       "title": "Hi {name} 👋",
-      "lead": "{owner} has opened their homelab to you. Here is everything you need to get started.",
+      "lead": "{owner} has opened their server to you. Here is everything you need to get started.",
       "your_apps": "Your apps",
       "sign_in_with": "Sign in with",
       "via": "your {app} account",
