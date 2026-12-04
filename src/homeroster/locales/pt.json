@@ -16,6 +16,7 @@
   },
   "common": {
     "add": "Adicionar",
+    "cancel": "Cancelar",
     "close": "Fechar",
     "confirm": "Confirmar",
     "continue": "Continuar",
@@ -205,8 +206,21 @@
     "delete_accounts": "Excluir também as contas em {apps}",
     "type_to_confirm": "Digite",
     "delete_submit": "Remover definitivamente",
+    "erase_title": "Excluir {name} definitivamente?",
+    "erase_warning": "Não dá para desfazer. As contas abaixo são excluídas com TODOS os dados: sem lixeira, sem volta.",
+    "erase_vpn": "Os dispositivos VPN e todos os acessos",
+    "erase_backup": "Só um backup dos seus servidores poderia recuperar esses dados.",
     "invitation_pending": "Convite ainda não usado",
     "invitation_ready": "convite pronto para {name}"
+  },
+  "erase": {
+    "account": "A conta e as configurações",
+    "media": "A conta, o histórico, os favoritos e as configurações",
+    "requests": "A conta e todos os pedidos",
+    "chats": "A conta, todas as conversas e documentos",
+    "photos": "TODAS as fotos e vídeos, álbuns e compartilhamentos",
+    "files": "TODOS os arquivos e documentos, agendas e contatos",
+    "vault": "O cofre de senhas inteiro"
   },
   "accounts": {
     "already_linked": "conta já vinculada",
@@ -404,7 +418,8 @@
     "qr_shrink": "Reduzir",
     "pending": "Aguardando",
     "running": "Em andamento…",
-    "load_error": "Não foi possível carregar esta parte: recarregue a página."
+    "load_error": "Não foi possível carregar esta parte: recarregue a página.",
+    "erase_wait": "Leia com atenção… {s} s"
   },
   "vpn": {
     "invite_server_key": "Servidor: {server}\nChave: {secret}",

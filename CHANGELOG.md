@@ -14,6 +14,9 @@ All notable changes to this project are documented here. The format follows
 - The e-mail (SMTP) settings can be changed from the Services page.
 - Proxmox LXC installer: finds the VPN, the reverse proxy and the apps running in the node's containers and fills in
   their URLs; anything not found is left empty for the interface.
+- Deleting a person with their accounts opens a red warning that lists every app and what it erases (photos,
+  files, passwords first); the delete button stays disabled for 10 seconds. A `rest` app sets what it erases
+  with `data_kind` (`files` for Nextcloud).
 
 ### Changed
 
@@ -29,6 +32,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Immich accounts are deleted for good instead of going to Immich's trash, which kept the e-mail taken: the
+  same person could not be created again (HTTP 500).
 - Proxmox LXC: the `update` command is installed in `/usr/bin` (it was not found under `pct enter`), and the setup
   token is printed again at the end of the install.
 

@@ -16,6 +16,7 @@
   },
   "common": {
     "add": "Ajouter",
+    "cancel": "Annuler",
     "close": "Fermer",
     "confirm": "Valider",
     "continue": "Continuer",
@@ -205,8 +206,21 @@
     "delete_accounts": "Supprimer aussi ses comptes {apps}",
     "type_to_confirm": "Tape",
     "delete_submit": "Supprimer définitivement",
+    "erase_title": "Supprimer définitivement {name} ?",
+    "erase_warning": "Action irréversible. Les comptes ci-dessous sont supprimés avec TOUTES leurs données : pas de corbeille, aucun retour en arrière.",
+    "erase_vpn": "Ses appareils VPN et tous ses accès",
+    "erase_backup": "Seule une sauvegarde de tes serveurs permettrait de retrouver ces données.",
     "invitation_pending": "Invitation pas encore utilisée",
     "invitation_ready": "invitation prête pour {name}"
+  },
+  "erase": {
+    "account": "Son compte et ses réglages",
+    "media": "Son compte, son historique, ses favoris et ses réglages",
+    "requests": "Son compte et toutes ses demandes",
+    "chats": "Son compte, toutes ses conversations et ses documents",
+    "photos": "TOUTES ses photos et vidéos, ses albums et ses partages",
+    "files": "TOUS ses fichiers et documents, ses agendas et ses contacts",
+    "vault": "Tout son coffre de mots de passe"
   },
   "accounts": {
     "already_linked": "compte déjà relié",
@@ -404,7 +418,8 @@
     "qr_shrink": "Réduire",
     "pending": "En attente",
     "running": "En cours…",
-    "load_error": "Impossible de charger cette partie : rechargez la page."
+    "load_error": "Impossible de charger cette partie : rechargez la page.",
+    "erase_wait": "Lis bien… {s} s"
   },
   "vpn": {
     "invite_server_key": "Serveur : {server}\nClé : {secret}",

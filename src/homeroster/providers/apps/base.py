@@ -24,6 +24,10 @@ from ..base import Health, ServiceError
 
 STATIC_APPS_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "apps"
 COLORS = ("violet", "indigo", "sky", "emerald", "amber", "rose", "teal", "orange")
+#: What deleting an account erases (``erase.<kind>`` in the locales), shown before a person is deleted.
+DATA_KINDS = ("account", "media", "requests", "chats", "photos", "files", "vault")
+#: Kinds whose loss cannot be undone by recreating the account: the person's own photos, files or passwords.
+CRITICAL_DATA = ("photos", "files", "vault")
 
 
 @dataclass(frozen=True)
@@ -55,6 +59,8 @@ class AppConnector(ABC):
     default_icon: ClassVar[str] = "app"
     #: Logo of the e-mails: a dashboard-icons name, a URL or a path (see homeroster.logos). "builtin" = pictogram.
     default_logo: ClassVar[str] = "builtin"
+    #: What deleting an account erases: one of ``DATA_KINDS`` (YAML option ``data_kind`` overrides it).
+    default_data_kind: ClassVar[str] = "account"
 
     # ---- behaviour
     #: "username" or "email": what the person types to sign in.
@@ -83,6 +89,13 @@ class AppConnector(ABC):
         self.parent: str | None = options.get("uses", self.default_parent) or None
         self.logo = str(options.get("logo") or self.default_logo)
         self.fallback_logo = self._pictogram()
+        kind = str(options.get("data_kind") or self.default_data_kind)
+        self.data_kind = kind if kind in DATA_KINDS else "account"
+
+    @property
+    def data_critical(self) -> bool:
+        """Deleting the account destroys the person's own photos, files or passwords."""
+        return self.data_kind in CRITICAL_DATA
 
     def _pictogram(self) -> Path:
         """HomeRoster's own PNG for this connector (``static/apps/<connector>.png``), else the generic one."""

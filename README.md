@@ -301,6 +301,7 @@ apps:
     description: {en: Files and calendar, fr: Fichiers et agenda}
     icon: cloud
     logo: nextcloud                 # its official icon in the welcome e-mail
+    data_kind: files                # deleting the account erases their files: shown in red before a deletion
     url: http://nextcloud.lan
     auth: {type: basic, username: "${NEXTCLOUD_ADMIN_USER}", password: "${NEXTCLOUD_ADMIN_PASSWORD}"}
     headers: {OCS-APIRequest: "true"}

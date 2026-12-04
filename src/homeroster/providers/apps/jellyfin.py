@@ -28,6 +28,7 @@ class Jellyfin(AppConnector):
     default_icon = "movie"
     supports_language = True
     default_logo = "jellyfin"
+    default_data_kind = "media"
     login_kind = "username"
     supports_disable = True
 

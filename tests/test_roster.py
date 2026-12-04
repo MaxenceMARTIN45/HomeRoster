@@ -128,6 +128,26 @@ def test_delete_person_removes_everything(roster, homelab, run):
     assert db.person_by_slug("sam") is None
 
 
+def test_deleted_immich_account_is_gone_for_good(roster, homelab, run):
+    """Immich's trash keeps the e-mail taken: HomeRoster must delete with force, so the person can come back."""
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("sam", "Sam", "sam@example.com")
+    run(roster.ensure_account(pid, "immich", "Correct-Horse-12"))
+    results = run(roster.delete_person(pid, delete_accounts=True))
+    assert all(r["ok"] for r in results), results
+    assert homelab.immich_users == [] and homelab.immich_trash == []
+    pid = db.create_person("sam", "Sam", "sam@example.com")
+    run(roster.ensure_account(pid, "immich", "Correct-Horse-12"))
+
+
+def test_connectors_say_what_deleting_erases(roster, make_roster):
+    assert roster.apps["immich"].data_kind == "photos" and roster.apps["immich"].data_critical
+    assert roster.apps["jellyfin"].data_kind == "media" and not roster.apps["jellyfin"].data_critical
+    nextcloud = {"connector": "rest", "url": "http://nc.test", "data_kind": "files",
+                 "endpoints": {"create": {"method": "POST", "path": "/u"}, "delete": {"method": "DELETE", "path": "/u"}}}
+    other = make_roster(apps={"nextcloud": nextcloud, "wiki": {**nextcloud, "data_kind": "nonsense"}})
+    assert other.apps["nextcloud"].data_critical and other.apps["wiki"].data_kind == "account"
+
 def test_health_reports_every_service(roster, homelab, run):
     homelab.fail.add("immich.test")
     health = {h["label"]: h for h in run(roster.health_all())}

@@ -4,7 +4,7 @@ The API key must belong to an admin and have the permissions
 ``adminUser.create``, ``adminUser.read``, ``adminUser.update`` and ``adminUser.delete``.
   POST /api/admin/users        {email, name, password, shouldChangePassword: false, notify: false}
   PUT  /api/admin/users/{id}   {password}
-  DELETE /api/admin/users/{id} {force: false}     (Immich trash, restorable for a few days)
+  DELETE /api/admin/users/{id} {force: true}      (deleted at once with their photos: no Immich trash)
   GET  /api/admin/users · GET /api/server/version
 People sign in to Immich with their e-mail address.
 """
@@ -25,6 +25,7 @@ class Immich(AppConnector):
     default_color = "sky"
     default_icon = "photo"
     default_logo = "immich"
+    default_data_kind = "photos"
     login_kind = "email"
     requires_email = True
 
@@ -68,5 +69,5 @@ class Immich(AppConnector):
         await self.http.request("PUT", f"/api/admin/users/{account.external_id}", json={"password": password})
 
     async def delete(self, account: Account) -> None:
-        await self.http.request("DELETE", f"/api/admin/users/{account.external_id}", json={"force": False},
+        await self.http.request("DELETE", f"/api/admin/users/{account.external_id}", json={"force": True},
                                 expect=(200, 204, 404))

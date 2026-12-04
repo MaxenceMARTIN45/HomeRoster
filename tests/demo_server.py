@@ -54,7 +54,7 @@ raw["homeroster"].update(owner="Maxence", cookie_secure=False, language=LANGUAGE
 if LOGO.is_file():
     raw["homeroster"]["logo"] = str(LOGO)
 raw["apps"]["nextcloud"] = {**copy.deepcopy(NEXTCLOUD), "description": {"en": "Files and calendar", "fr": "Fichiers et agenda"},
-                            "icon": "cloud", "color": "teal", "logo": "nextcloud"}
+                            "icon": "cloud", "color": "teal", "logo": "nextcloud", "data_kind": "files"}
 config = Config.from_dict(raw)
 
 lab = FakeHomelab()

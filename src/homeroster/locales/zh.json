@@ -16,6 +16,7 @@
   },
   "common": {
     "add": "添加",
+    "cancel": "取消",
     "close": "关闭",
     "confirm": "确认",
     "continue": "继续",
@@ -205,8 +206,21 @@
     "delete_accounts": "同时删除其在 {apps} 中的账户",
     "type_to_confirm": "输入",
     "delete_submit": "永久移除",
+    "erase_title": "永久删除 {name}？",
+    "erase_warning": "此操作无法撤销。下列账户将连同其全部数据一起删除：没有回收站，无法恢复。",
+    "erase_vpn": "其 VPN 设备和全部访问权限",
+    "erase_backup": "只有你服务器的备份才能找回这些数据。",
     "invitation_pending": "邀请尚未使用",
     "invitation_ready": "{name} 的邀请已就绪"
+  },
+  "erase": {
+    "account": "其账户和设置",
+    "media": "其账户、观看记录、收藏和设置",
+    "requests": "其账户和全部请求",
+    "chats": "其账户、全部对话和文档",
+    "photos": "其全部照片和视频、相册和分享",
+    "files": "其全部文件和文档、日历和联系人",
+    "vault": "其整个密码库"
   },
   "accounts": {
     "already_linked": "账户已关联",
@@ -404,7 +418,8 @@
     "qr_shrink": "缩小",
     "pending": "等待中",
     "running": "进行中…",
-    "load_error": "无法加载此部分：请刷新页面。"
+    "load_error": "无法加载此部分：请刷新页面。",
+    "erase_wait": "请仔细阅读… {s} 秒"
   },
   "vpn": {
     "invite_server_key": "服务器：{server}\n密钥：{secret}",

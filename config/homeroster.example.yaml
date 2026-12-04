@@ -231,6 +231,7 @@ apps:
 #     icon: cloud
 #     color: sky
 #     logo: nextcloud
+#     data_kind: files                        # deleting the account erases the person's files (red warning)
 #     languages: {pt: pt_BR, zh: zh_CN}       # HomeRoster language -> Nextcloud language
 #     url: http://192.168.1.24
 #     login: username

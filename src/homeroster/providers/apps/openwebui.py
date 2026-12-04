@@ -24,6 +24,7 @@ class OpenWebUI(AppConnector):
     default_color = "emerald"
     default_icon = "chat"
     default_logo = "open-webui"
+    default_data_kind = "chats"
     login_kind = "email"
     requires_email = True
     supports_disable = True

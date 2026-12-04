@@ -26,6 +26,7 @@ class Seerr(AppConnector):
     default_icon = "ticket"
     supports_language = True
     default_logo = "seerr"
+    default_data_kind = "requests"
     login_kind = "username"
     manages_password = False
     default_parent = "jellyfin"
