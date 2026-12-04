@@ -145,8 +145,14 @@ def test_connectors_say_what_deleting_erases(roster, make_roster):
     assert roster.apps["jellyfin"].data_kind == "media" and not roster.apps["jellyfin"].data_critical
     nextcloud = {"connector": "rest", "url": "http://nc.test", "data_kind": "files",
                  "endpoints": {"create": {"method": "POST", "path": "/u"}, "delete": {"method": "DELETE", "path": "/u"}}}
-    other = make_roster(apps={"nextcloud": nextcloud, "wiki": {**nextcloud, "data_kind": "nonsense"}})
+    plain = {k: v for k, v in nextcloud.items() if k != "data_kind"}
+    other = make_roster(apps={"nextcloud": nextcloud, "wiki": {**nextcloud, "data_kind": "nonsense"},
+                              "files": {**plain, "logo": "nextcloud"}, "cloud": {**plain, "label": "Nextcloud"},
+                              "notes": plain})
     assert other.apps["nextcloud"].data_critical and other.apps["wiki"].data_kind == "account"
+    # Nextcloud is recognised without data_kind (an app saved from the Apps page has none)
+    assert other.apps["files"].data_kind == other.apps["cloud"].data_kind == "files"
+    assert other.apps["notes"].data_kind == "account"
 
 def test_health_reports_every_service(roster, homelab, run):
     homelab.fail.add("immich.test")
