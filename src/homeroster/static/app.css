@@ -338,10 +338,9 @@ dialog.erase { border: 3px solid var(--err); width: min(620px, calc(100vw - 24px
 dialog.erase { overflow: hidden; }
 dialog.erase .dialog-body { max-height: calc(100vh - 30px); }
 .erase-list { flex: 0 1 auto; min-height: 72px; overflow-y: auto; overscroll-behavior: contain; }
-.erase-list { margin-right: -12px; padding-right: 12px; }   /* the scrollbar sits in the margin, the items stay aligned */
-.erase-list::-webkit-scrollbar { width: 6px; }
+.erase-list::-webkit-scrollbar { width: 14px; }
 .erase-list::-webkit-scrollbar-track { background: transparent; }
-.erase-list::-webkit-scrollbar-thumb { background: var(--err); border-radius: 99px; }
+.erase-list::-webkit-scrollbar-thumb { background: var(--err) padding-box; border: 4px solid transparent; border-radius: 99px; }
 .erase-list::-webkit-scrollbar-button { display: none; }
 @supports not selector(::-webkit-scrollbar) { .erase-list { scrollbar-width: thin; scrollbar-color: var(--err) transparent; } }
 dialog.erase::backdrop { background: color-mix(in srgb, #d33a4a 55%, rgba(8, 10, 18, .85)); backdrop-filter: blur(4px); }
@@ -350,7 +349,10 @@ dialog.erase::backdrop { background: color-mix(in srgb, #d33a4a 55%, rgba(8, 10,
 .erase-head h2 { font-size: clamp(22px, 5vw, 28px); line-height: 1.2; margin: 0; }
 .erase-warning { margin: 0; padding: 14px 16px; border-radius: var(--radius); background: var(--err); color: #fff;
                  font-size: clamp(17px, 4vw, 20px); font-weight: 800; line-height: 1.35; }
-.erase-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+/* The gutter is always kept and pushed into the dialog's padding: the cards line up with the warning, a 6 px red
+   bar runs 8 px to their right, clear of the rounded border */
+.erase-list { list-style: none; margin: 0 -18px 0 0; padding: 0 4px 0 0; scrollbar-gutter: stable;
+              display: flex; flex-direction: column; gap: 8px; }
 .erase-list li { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radius);
                  background: var(--err-soft); border: 1px solid color-mix(in srgb, var(--err) 30%, var(--border)); }
 .erase-list li span { color: var(--text-2); font-size: 15px; }
