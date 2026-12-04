@@ -146,6 +146,7 @@ async def person_page(request: Request, pid: int):
     devices, vpn_error = await _devices_safe(request)
     return page(request, "person.html", s, p=person, grants=db.grants_of(pid), accounts=db.accounts_of(pid),
                 devices=devices.get(person["slug"], []), vpn_error=vpn_error, suggestion=sec.generate_password(),
+                tv_apps=[roster(request).app(a).label for a in roster(request).tv_apps(person)],
                 open_qr=request.query_params.get("qr", ""))
 
 

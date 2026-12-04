@@ -108,6 +108,8 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
 </p>
 
 * Every device is named **`<person> - <device>`** (`julia - phone`). That convention links a VPN IP to a person.
+* A device named `tv…` (`julia - tv`, `julia - tv salon`) only ever opens **Jellyfin**, and only if its owner may:
+  a TV in a living room never reaches the photos or files of its owner, even an admin's.
 * HomeRoster's database says which person may open which app. From it, each site of the reverse proxy gets an
   allow-list: the VPN IPs of the people granted that app, plus the admins, then *deny all*. Sites that are not
   managed apps (dashboards, \*arr apps, HomeRoster itself) stay **admin-only**.

@@ -182,7 +182,7 @@
     "grant_app": "Donner {app}",
     "new_account_password": "Mot de passe du nouveau compte",
     "devices": "Appareils VPN",
-    "devices_lead": "Tous ses appareils ont les mêmes droits.",
+    "devices_lead": "Tous ses appareils ont les mêmes droits, sauf un appareil nommé « tv… » : Jellyfin uniquement.",
     "device_delete": "Supprimer l'appareil",
     "device_delete_confirm": "Supprimer l'appareil « {name} » ? Il perdra l'accès au VPN.",
     "no_devices": "Aucun appareil.",
@@ -212,6 +212,8 @@
     "erase_vpn": "Ses appareils VPN et tous ses accès",
     "erase_backup": "Seule une sauvegarde de tes serveurs permettrait de retrouver ces données.",
     "invitation_pending": "Invitation pas encore utilisée",
+    "tv_only": "TV · {apps} uniquement",
+    "tv_none": "TV · aucun accès",
     "invitation_ready": "invitation prête pour {name}"
   },
   "erase": {

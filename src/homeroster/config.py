@@ -83,6 +83,8 @@ class Config:
     language: str = "en"
     logo: str = ""
     default_device: str = "phone"
+    #: The only apps a TV device may open (see naming.is_tv), and only when its owner may open them too.
+    tv_apps: list[str] = field(default_factory=lambda: ["jellyfin"])
     trusted_proxies: list[str] = field(default_factory=list)
     cookie_secure: bool = True
     session_idle_minutes: int = 30
@@ -125,6 +127,7 @@ class Config:
             language=str(core.get("language") or "en"),
             logo=str(core.get("logo") or ""),
             default_device=str(core.get("default_device") or "phone"),
+            tv_apps=[str(a) for a in core.get("tv_apps", ["jellyfin"]) or []],
             trusted_proxies=[str(p) for p in proxies],
             cookie_secure=as_bool(core.get("cookie_secure"), True),
             session_idle_minutes=as_int(session.get("idle_minutes"), 30),

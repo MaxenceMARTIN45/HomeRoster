@@ -21,7 +21,7 @@ from typing import Any
 from .. import db, logos
 from ..config import Config
 from ..i18n import localized, t
-from ..naming import device_name, parse_device_name
+from ..naming import device_name, is_tv, parse_device_name
 from ..providers.apps.base import Account, AppConnector, Person
 from ..providers.base import Health, ServiceError, error_message
 from ..providers.mail.base import InlineImage, Mailer
@@ -157,6 +157,7 @@ class Roster:
         for device in devices:
             owner = emails.get(device.owner.lower(), device.owner) if device.owner else ""
             parsed = parse_device_name(device.name)
+            device.extra["tv"] = is_tv(parsed[1] if parsed else device.name)
             if owner:
                 device.extra["device"] = parsed[1] if parsed and parsed[0] == owner else device.name
                 by_person.setdefault(owner, []).append(device)
@@ -178,6 +179,11 @@ class Roster:
             self._save_invitations(invites)
         return by_person, unmatched
 
+    def tv_apps(self, person: Any) -> list[str]:
+        """The apps this person's TV devices may open: the TV apps the person may open (an admin: all of them)."""
+        rights = set(self.apps) if person["is_admin"] else set(db.grants_of(person["id"]))
+        return [app_id for app_id in self.config.tv_apps if app_id in self.apps and app_id in rights]
+
     async def sync_access(self, *, dry_run: bool = False, reason: str = "auto") -> dict[str, Any]:
         """Rebuild the proxy allow-lists from the database. Returns a report (also stored for the Status page)."""
         async with self._sync_lock:
@@ -195,7 +201,12 @@ class Roster:
                 admin_ips: set[str] = set()
                 allowed: dict[str, set[str]] = {}
                 for person in people:
-                    ips = {d.ip for d in by_person.get(person["slug"], []) if d.ip}
+                    devices = [d for d in by_person.get(person["slug"], []) if d.ip]
+                    tvs = {d.ip for d in devices if d.extra.get("tv")}
+                    ips = {d.ip for d in devices} - tvs
+                    # A TV opens the TV apps its owner may open, nothing else, even an admin's TV
+                    for app_id in self.tv_apps(person):
+                        allowed.setdefault(app_id, set()).update(tvs)
                     if person["is_admin"]:
                         admin_ips |= ips
                         continue

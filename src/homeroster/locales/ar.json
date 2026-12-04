@@ -182,7 +182,7 @@
     "grant_app": "منح {app}",
     "new_account_password": "كلمة مرور الحساب الجديد",
     "devices": "أجهزة VPN",
-    "devices_lead": "كل أجهزته تتشارك الصلاحيات نفسها.",
+    "devices_lead": "كل أجهزته تتشارك الصلاحيات نفسها، باستثناء جهاز اسمه «tv…»: Jellyfin فقط.",
     "device_delete": "حذف الجهاز",
     "device_delete_confirm": "حذف الجهاز «{name}»؟ سيفقد وصول VPN.",
     "no_devices": "لا أجهزة.",
@@ -212,6 +212,8 @@
     "erase_vpn": "أجهزته في VPN وكل صلاحياته",
     "erase_backup": "وحدها نسخة احتياطية من خوادمك تستطيع استعادة هذه البيانات.",
     "invitation_pending": "لم تُستخدم الدعوة بعد",
+    "tv_only": "تلفاز · {apps} فقط",
+    "tv_none": "تلفاز · لا وصول",
     "invitation_ready": "الدعوة جاهزة لـ {name}"
   },
   "erase": {

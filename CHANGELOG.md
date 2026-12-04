@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- TV devices: a VPN device named `<person> - tv…` only opens Jellyfin (`homeroster.tv_apps`), and only if
+  its owner may, whatever the owner's other rights, an admin's included. The person page shows a TV badge.
 - Accounts to link: the accounts found in the apps that HomeRoster did not create, each linked in one click to an
   existing person or to a new one (who is granted the app). Jellyfin, Emby, Plex, Immich, Open WebUI,
   Audiobookshelf, Navidrome, Vaultwarden and Home Assistant can list their accounts.

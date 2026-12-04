@@ -182,7 +182,7 @@
     "grant_app": "{app} दें",
     "new_account_password": "नए खाते का पासवर्ड",
     "devices": "VPN डिवाइस",
-    "devices_lead": "उनके सभी डिवाइस के अधिकार एक जैसे होते हैं।",
+    "devices_lead": "उनके सभी डिवाइस के अधिकार एक जैसे होते हैं, “tv…” नाम वाले डिवाइस को छोड़कर: केवल Jellyfin।",
     "device_delete": "डिवाइस हटाएँ",
     "device_delete_confirm": "डिवाइस \"{name}\" हटाएँ? इसका VPN एक्सेस चला जाएगा।",
     "no_devices": "कोई डिवाइस नहीं।",
@@ -212,6 +212,8 @@
     "erase_vpn": "उनके VPN डिवाइस और उनकी सारी पहुँच",
     "erase_backup": "यह डेटा सिर्फ़ आपके सर्वरों के बैकअप से ही वापस मिल सकता है।",
     "invitation_pending": "आमंत्रण अभी इस्तेमाल नहीं हुआ",
+    "tv_only": "TV · केवल {apps}",
+    "tv_none": "TV · कोई एक्सेस नहीं",
     "invitation_ready": "{name} के लिए आमंत्रण तैयार"
   },
   "erase": {
