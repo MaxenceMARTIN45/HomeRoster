@@ -11,6 +11,7 @@
 #  systemd unit "homeroster" on port 8000, user "homeroster"; the command `update` upgrades in place.
 # =====================================================================================================
 set -euo pipefail
+umask 022  # the service user ("homeroster") must be able to read the code and the virtualenv
 REPO=${REPO:-MaxenceMARTIN45/HomeRoster}
 BRANCH=${BRANCH:-develop}
 APP=/opt/homeroster; ETC=/etc/homeroster; DATA=/var/lib/homeroster
@@ -32,6 +33,7 @@ fi
 python3 -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -q --upgrade pip
 "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
+chmod -R a+rX "$APP"
 
 if [ ! -f "$ETC/homeroster.yaml" ]; then
   : "${VPN:=wg-easy}" "${PROXY:=npm}"
@@ -43,13 +45,15 @@ if [ ! -f "$ETC/homeroster.yaml" ]; then
          -e "s#/traefik/homeroster.yml#$DATA/traefik/homeroster.yml#" "$ETC/homeroster.yaml"
 fi
 if [ ! -f "$ETC/.env" ]; then
-  umask 077
+  (
+  umask 077  # in a subshell: only the secrets file is private
   {
     echo "# HomeRoster secrets. Fill them here, or type them in the Services and Apps pages."
     echo "HOMEROSTER_SETUP_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
     echo "TZ=$(cat /etc/timezone 2>/dev/null || echo UTC)"
     grep -v '^\s*#' "$ETC/homeroster.yaml" | grep -oE '\$\{[A-Za-z_][A-Za-z0-9_]*\}' | tr -d '${}' | sort -u | sed 's/$/=/'
   } > "$ETC/.env"
+  )
 fi
 mkdir -p "$DATA/proxy" "$DATA/traefik"  # file-based proxies (nginx, Caddy, SWAG, HAProxy, Traefik) write here
 chown -R homeroster:homeroster "$DATA"

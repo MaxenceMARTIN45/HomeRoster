@@ -8,3 +8,5 @@ argon2-cffi==25.1.0
 pyotp==2.12.4
 segno==1.6.6
 pyyaml==6.0.4
+# Pulled by FastAPI. 1.46.0 changed get_logger() and breaks every request with FastAPI 0.165.1.
+opentelemetry-api==1.45.3
