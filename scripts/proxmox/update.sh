@@ -7,6 +7,9 @@
 #  The database schema is upgraded by HomeRoster itself when it starts.
 # =====================================================================================================
 set -euo pipefail
+# The service runs as the "homeroster" user: the code and the virtualenv must stay readable by it, whatever
+# umask the root shell has (git and pip create files with it).
+umask 022
 APP=/opt/homeroster
 BRANCH=$(git -C "$APP" rev-parse --abbrev-ref HEAD 2>/dev/null || echo develop)
 [ "$BRANCH" = HEAD ] && BRANCH=develop
@@ -27,15 +30,19 @@ healthy() {
 install_version() {
   git -C "$APP" reset -q --hard "$1"
   "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
+  chmod -R a+rX "$APP"  # also repairs files written by an older update under a strict umask
   install -m 755 "$APP/scripts/proxmox/update.sh" /usr/bin/update
   rm -f /usr/local/bin/update
   systemctl restart homeroster
 }
 
+chmod -R a+rX "$APP"  # repairs an install left unreadable by an older update (strict umask)
 OLD=$(git -C "$APP" rev-parse HEAD)
 git -C "$APP" fetch -q --depth 1 origin "$BRANCH"
 NEW=$(git -C "$APP" rev-parse FETCH_HEAD)
 if [ "$OLD" = "$NEW" ]; then
+  systemctl is-active -q homeroster || { systemctl reset-failed homeroster 2>/dev/null || true; systemctl restart homeroster; }
+  healthy || { echo "${R}✗${N} HomeRoster does not start: see journalctl -u homeroster." >&2; exit 1; }
   echo "${G}✓${N} HomeRoster is up to date ($(git -C "$APP" rev-parse --short HEAD))."
   exit 0
 fi
@@ -50,6 +57,7 @@ else
   journalctl -u homeroster -n 30 --no-pager >&2 || true
   git -C "$APP" fetch -q --depth 1 origin "$OLD" 2>/dev/null || true
   systemctl stop homeroster
+  systemctl reset-failed homeroster 2>/dev/null || true  # after 5 quick failures systemd refuses to start it
   cp -a /var/lib/homeroster/homeroster.db.before-update /var/lib/homeroster/homeroster.db 2>/dev/null || true
   install_version "$OLD"
   healthy && echo "Restored ${OLD:0:7}." || echo "Could not restore: see journalctl -u homeroster." >&2
