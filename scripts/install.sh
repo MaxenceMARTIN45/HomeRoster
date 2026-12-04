@@ -82,7 +82,7 @@ if [ "${1:-}" != "--update" ]; then
     ALL_APPS="jellyfin plex emby seerr immich openwebui audiobookshelf navidrome vaultwarden homeassistant nextcloud"
     say "  Which apps run on your server? (space-separated, Enter = jellyfin seerr immich openwebui)"
     say "    ${D}$ALL_APPS${N}"
-    say "    ${D}More can be added later in HomeRoster: Settings > Services.${N}"
+    say "    ${D}More can be added later in HomeRoster: Apps page.${N}"
     while true; do
       read -rp "  Apps: " APPS; APPS=${APPS:-jellyfin seerr immich openwebui}
       bad=""; for a in $APPS; do [[ " $ALL_APPS " == *" $a "* ]] || bad="$bad $a"; done

@@ -1,4 +1,4 @@
-"""What the Services page offers: every built-in provider and connector, with the options it asks for.
+"""What the Services and Apps pages offer: every built-in provider and connector, with the options it asks for.
 
 An option ending in ``*`` is required. Options whose name contains key, token, password or secret are
 secrets: the page never shows their value, and an empty field keeps the current one.
@@ -27,6 +27,10 @@ PROXY: dict[str, list[str]] = {
     "swag": ["dir*"],
     "haproxy": ["dir*", "runtime_api", "haproxy_dir"],
     "zoraxy": ["url*", "username*", "password*"],
+}
+
+MAIL: dict[str, list[str]] = {
+    "smtp": ["host*", "port", "username", "password", "from_name", "from_address", "admin_email"],
 }
 
 APPS: dict[str, list[str]] = {

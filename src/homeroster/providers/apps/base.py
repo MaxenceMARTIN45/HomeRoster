@@ -41,6 +41,8 @@ class Person:
 class Account:
     external_id: str
     login: str
+    #: Only filled by ``accounts()`` (the Accounts page shows it); never stored.
+    email: str = ""
 
 
 class AppConnector(ABC):
@@ -117,6 +119,10 @@ class AppConnector(ABC):
 
     async def find(self, person: Person, parent: Account | None = None) -> Account | None:
         """Find an existing account for this person (used to link accounts created before HomeRoster)."""
+        return None
+
+    async def accounts(self) -> list[Account] | None:
+        """Every account of the app (Accounts page: those HomeRoster did not create). None: cannot list them."""
         return None
 
     async def set_password(self, account: Account, password: str) -> None:

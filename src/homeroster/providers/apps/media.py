@@ -112,6 +112,10 @@ class Plex(AppConnector):
         share = next((s for s in await self._shares() if s.get("email", "").lower() == email and email), None)
         return Account(share.get("id", ""), person.email) if share is not None else None
 
+    async def accounts(self) -> list[Account] | None:
+        return [Account(s.get("id", ""), s.get("email") or s.get("username", ""), s.get("email", ""))
+                for s in await self._shares()]
+
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         existing = await self.find(person)
         if existing:
@@ -165,6 +169,9 @@ class Audiobookshelf(AppConnector):
         wanted = {person.slug, person.name.lower()}
         user = next((u for u in await self._users() if str(u.get("username", "")).lower() in wanted), None)
         return Account(user["id"], user["username"]) if user else None
+
+    async def accounts(self) -> list[Account] | None:
+        return [Account(u["id"], u.get("username", ""), u.get("email") or "") for u in await self._users()]
 
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self.find(person):
@@ -224,6 +231,9 @@ class Navidrome(AppConnector):
         user = next((u for u in await self._api("GET", "/api/user") or []
                      if str(u.get("userName", "")).lower() in wanted), None)
         return Account(user["id"], user["userName"]) if user else None
+
+    async def accounts(self) -> list[Account] | None:
+        return [Account(u["id"], u.get("userName", ""), u.get("email") or "") for u in await self._api("GET", "/api/user") or []]
 
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self.find(person):

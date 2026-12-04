@@ -31,10 +31,12 @@
     "status": "État du serveur",
     "status_short": "État",
     "activity": "Journal",
-    "activity_short": "Journal",
     "settings": "Réglages",
-    "settings_short": "Réglages",
-    "sign_out": "Se déconnecter"
+    "sign_out": "Se déconnecter",
+    "accounts": "Comptes à rattacher",
+    "apps": "Applis",
+    "services": "Services",
+    "more_short": "Plus"
   },
   "auth": {
     "admin_only": "Homelab de {owner} · accès réservé à l'administrateur",
@@ -236,7 +238,9 @@
     "kind_proxy": "Reverse proxy",
     "kind_app": "Appli",
     "kind_mail": "E-mail",
-    "test_mail": "E-mail de test"
+    "test_mail": "E-mail de test",
+    "testing": "Test de chaque service…",
+    "fix": "Configurer"
   },
   "sync": {
     "title": "Synchronisation des droits",
@@ -285,7 +289,8 @@
     "setup": "Installation",
     "sync": "Synchro des droits",
     "welcome_sent": "E-mail de bienvenue",
-    "services_changed": "Services modifiés"
+    "services_changed": "Services modifiés",
+    "account_adopted": "Compte rattaché"
   },
   "settings": {
     "title": "Réglages",
@@ -314,9 +319,7 @@
     "current_password": "Mot de passe actuel",
     "current_password_wrong": "Mot de passe actuel incorrect.",
     "change_password": "Changer le mot de passe",
-    "password_changed": "Mot de passe changé. Reconnecte-toi.",
-    "services": "Services",
-    "services_lead": "VPN, reverse proxy et applis : ajoute, modifie ou retire-les."
+    "password_changed": "Mot de passe changé. Reconnecte-toi."
   },
   "email": {
     "server_of": "Homelab de {owner}",
@@ -354,7 +357,7 @@
     "test_sent": "E-mail de test envoyé à {email}."
   },
   "errors": {
-    "not_configured": "non configuré (réglage manquant dans homeroster.yaml ou .env)",
+    "not_configured": "pas encore configuré : renseignez son adresse et sa clé dans la page Services ou Applis",
     "unreachable": "injoignable (service arrêté ou pare-feu ?)",
     "timeout": "ne répond pas (délai dépassé)",
     "network": "erreur réseau : {kind}",
@@ -400,7 +403,8 @@
     "qr_enlarge": "Agrandir",
     "qr_shrink": "Réduire",
     "pending": "En attente",
-    "running": "En cours…"
+    "running": "En cours…",
+    "load_error": "Impossible de charger cette partie : rechargez la page."
   },
   "vpn": {
     "invite_server_key": "Serveur : {server}\nClé : {secret}",
@@ -426,6 +430,29 @@
     "unknown": "Service inconnu.",
     "test_failed": "Échec du test de connexion : {error}. Rien n'a été enregistré.",
     "saved": "Enregistré et appliqué.",
-    "saved_sync_failed": "Enregistré et appliqué, mais la synchronisation des accès a échoué : {error}"
+    "saved_sync_failed": "Enregistré et appliqué, mais la synchronisation des accès a échoué : {error}",
+    "to_complete": "à compléter"
+  },
+  "apps": {
+    "title": "Applis"
+  },
+  "orphans": {
+    "title": "Comptes à rattacher",
+    "lead": "Comptes présents dans vos applis mais pas créés par HomeRoster. Rattachez chacun à une personne pour que sa suppression, ses accès et ses applis restent gérés au même endroit.",
+    "refresh": "Relancer la recherche",
+    "loading": "Lecture des comptes de chaque appli…",
+    "no_listing": "Aucune de vos applis ne permet de lister ses comptes.",
+    "none": "Tous les comptes sont gérés par HomeRoster.",
+    "count": "{n} compte(s) rattaché(s) à personne",
+    "link_to": "Rattacher à…",
+    "new_person": "Une nouvelle personne",
+    "new_name": "Prénom",
+    "link": "Rattacher",
+    "clean": "Rien à rattacher dans : {apps}.",
+    "person_has_one": "{name} a déjà un compte dans cette appli",
+    "gone": "ce compte n'existe plus dans l'appli",
+    "created_from": "depuis un compte {app} existant",
+    "choose_person": "Choisissez à qui appartient ce compte.",
+    "adopted": "{login} ({app}) est maintenant le compte de {name}, géré par HomeRoster."
   }
 }

@@ -50,6 +50,12 @@ class OpenWebUI(AppConnector):
                 return Account(user["id"], user["email"])
         return None
 
+    async def accounts(self) -> list[Account] | None:
+        self.require("url", "api_key")
+        body = await self.http.request("GET", "/api/v1/users/all") or {}
+        users = body.get("users", []) if isinstance(body, dict) else body
+        return [Account(u["id"], u.get("email", ""), u.get("email", "")) for u in users]
+
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
         if await self.find(person):
             raise ServiceError(self.label, "errors.account_exists", login=person.email)

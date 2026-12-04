@@ -48,8 +48,11 @@ src/homeroster/
     apps/media.py        Emby, Plex (plex.tv server sharing), Audiobookshelf, Navidrome
     apps/home.py         Vaultwarden (admin invitations), Home Assistant (WebSocket API)
     apps/rest.py         declarative connector driven by YAML endpoints
-  catalog.py             options the Settings > Services page offers for every provider and connector
-  web/routes/services.py Settings > Services: test, save to <data>/services.yaml, swap the Roster live
+  catalog.py             options the Services and Apps pages offer for every provider and connector
+  web/routes/services.py Services (VPN, proxy, mail) and Apps pages: test, save to <data>/services.yaml,
+                         swap the Roster live
+  web/routes/accounts.py Accounts to link: app accounts HomeRoster did not create (AppConnector.accounts),
+                         linked to an existing or new person (Roster.adopt_account)
   web/app.py             create_app() factory, security headers, language middleware
   web/deps.py            require_admin, CSRF, flash messages, page rendering
   web/routes/            auth.py (setup, login), people.py, system.py (status, activity, settings)
@@ -175,7 +178,7 @@ HTTP 200 with an error code in the body. Test it with `docker exec homeroster py
    Use `HttpService` for HTTP calls: it turns network and HTTP failures into translated `ServiceError`s.
    Raise `ServiceError(self.label, "errors.<key>", **params)` for your own errors.
 3. Add the module to `BUILTIN_MODULES` in `providers/registry.py` (or load it with `homeroster.plugins`), its
-   options to `catalog.APPS` (Settings > Services) and a `# >>> app: <name>` block to the example config.
+   options to `catalog.APPS` (Apps page), `accounts()` if the API can list users (Accounts to link page) and a `# >>> app: <name>` block to the example config.
 4. E-mail logo: set `default_logo` to the app's icon name in the dashboard-icons collection
    (https://dashboard-icons.homarr.dev). The offline fallback pictogram comes from `APP_ICONS` in
    `scripts/render_assets.py` (`static/apps/<name>.png`); without one the generic pictogram is used.

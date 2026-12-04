@@ -21,7 +21,7 @@ from ..config import Config, load_config
 from ..core.roster import Roster
 from ..i18n import set_language
 from .deps import Redirect, ui_language
-from .routes import auth, people, services, system
+from .routes import accounts, auth, people, services, system
 
 log = logging.getLogger("homeroster")
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -77,6 +77,6 @@ def create_app(config: Config | None = None, *, roster: Roster | None = None, ba
     async def redirect_handler(request: Request, exc: Redirect):
         return RedirectResponse(exc.url, status_code=303)
 
-    for module in (auth, people, services, system):
+    for module in (auth, people, accounts, services, system):
         app.include_router(module.router)
     return app

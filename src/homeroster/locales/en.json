@@ -31,10 +31,12 @@
     "status": "Server status",
     "status_short": "Status",
     "activity": "Activity",
-    "activity_short": "Activity",
     "settings": "Settings",
-    "settings_short": "Settings",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "accounts": "Accounts to link",
+    "apps": "Apps",
+    "services": "Services",
+    "more_short": "More"
   },
   "auth": {
     "admin_only": "{owner}'s homelab · admin only",
@@ -236,7 +238,9 @@
     "kind_proxy": "Reverse proxy",
     "kind_app": "App",
     "kind_mail": "E-mail",
-    "test_mail": "Test e-mail"
+    "test_mail": "Test e-mail",
+    "testing": "Testing every service…",
+    "fix": "Configure"
   },
   "sync": {
     "title": "Access sync",
@@ -285,7 +289,8 @@
     "setup": "Setup",
     "sync": "Access sync",
     "welcome_sent": "Welcome e-mail",
-    "services_changed": "Services changed"
+    "services_changed": "Services changed",
+    "account_adopted": "Account linked"
   },
   "settings": {
     "title": "Settings",
@@ -314,9 +319,7 @@
     "current_password": "Current password",
     "current_password_wrong": "Wrong current password.",
     "change_password": "Change the password",
-    "password_changed": "Password changed. Sign in again.",
-    "services": "Services",
-    "services_lead": "VPN, reverse proxy and apps: add, change or remove them."
+    "password_changed": "Password changed. Sign in again."
   },
   "email": {
     "server_of": "{owner}'s homelab",
@@ -354,7 +357,7 @@
     "test_sent": "Test e-mail sent to {email}."
   },
   "errors": {
-    "not_configured": "not configured (missing settings in homeroster.yaml or .env)",
+    "not_configured": "not configured yet: fill in its address and key on the Services or Apps page",
     "unreachable": "unreachable (service stopped or firewall?)",
     "timeout": "not responding (timed out)",
     "network": "network error: {kind}",
@@ -400,7 +403,8 @@
     "qr_enlarge": "Enlarge",
     "qr_shrink": "Shrink",
     "pending": "Waiting",
-    "running": "In progress…"
+    "running": "In progress…",
+    "load_error": "Could not load this part: reload the page."
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nKey: {secret}",
@@ -426,6 +430,29 @@
     "unknown": "Unknown service.",
     "test_failed": "Connection test failed: {error}. Nothing was saved.",
     "saved": "Saved and applied.",
-    "saved_sync_failed": "Saved and applied, but the access sync failed: {error}"
+    "saved_sync_failed": "Saved and applied, but the access sync failed: {error}",
+    "to_complete": "to complete"
+  },
+  "apps": {
+    "title": "Apps"
+  },
+  "orphans": {
+    "title": "Accounts to link",
+    "lead": "Accounts that exist in your apps but were not created by HomeRoster. Link each one to a person so that removing them, their access and their apps stay managed in one place.",
+    "refresh": "Look again",
+    "loading": "Reading the accounts of every app…",
+    "no_listing": "None of your apps can list its accounts.",
+    "none": "Every account is managed by HomeRoster.",
+    "count": "{n} account(s) linked to nobody",
+    "link_to": "Link to…",
+    "new_person": "A new person",
+    "new_name": "First name",
+    "link": "Link",
+    "clean": "Nothing to link in: {apps}.",
+    "person_has_one": "{name} already has an account in this app",
+    "gone": "this account no longer exists in the app",
+    "created_from": "from an existing {app} account",
+    "choose_person": "Choose who this account belongs to.",
+    "adopted": "{login} ({app}) is now {name}'s account, managed by HomeRoster."
   }
 }

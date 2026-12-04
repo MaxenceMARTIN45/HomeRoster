@@ -4,6 +4,12 @@
 {% block content %}
 <div class="topbar"><div class="title"><h1>{{ t('settings.title') }}</h1><p class="muted small">{{ t('settings.signed_in_as') }} <strong>{{ admin.username }}</strong></p></div></div>
 
+<nav class="card nav-list mobile-only" aria-label="{{ t('nav.label') }}">
+  <a href="/services">{{ icon('shield') }}{{ t('nav.services') }}{{ icon('chevron-right', 'sm') }}</a>
+  <a href="/accounts">{{ icon('link') }}{{ t('nav.accounts') }}{{ icon('chevron-right', 'sm') }}</a>
+  <a href="/activity">{{ icon('list') }}{{ t('nav.activity') }}{{ icon('chevron-right', 'sm') }}</a>
+</nav>
+
 <div class="grid two">
   <div class="card">
     <div class="card-head"><div><h2>{{ t('settings.language') }}</h2><p class="faint sub">{{ t('settings.language_lead') }}</p></div></div>
@@ -14,9 +20,6 @@
     </form>
   </div>
 
-  <a class="card link-card" href="/settings/services">
-    <div class="card-head"><div><h2>{{ icon('settings') }} {{ t('settings.services') }}</h2><p class="faint sub">{{ t('settings.services_lead') }}</p></div>{{ icon('chevron-right') }}</div>
-  </a>
 
   <div class="card">
     <div class="card-head"><h2>{{ t('settings.about') }}</h2></div>
@@ -36,7 +39,7 @@
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <div class="field">
         <label for="toml">{{ t('settings.import_content') }}</label>
-        <textarea id="toml" name="toml" required spellcheck="false" placeholder='admins = ["alex"]&#10;&#10;[users]&#10;sam = ["jellyfin", "seerr", "immich"]'></textarea>
+        <textarea id="toml" name="toml" required spellcheck="false" placeholder='admins = ["admin"]&#10;&#10;[users]&#10;maxence = ["jellyfin", "seerr", "immich"]'></textarea>
         <span class="hint">{{ t('settings.import_hint') }}</span>
       </div>
       <button class="btn primary block mt-16" type="submit">{{ icon('upload') }}{{ t('settings.import') }}</button>

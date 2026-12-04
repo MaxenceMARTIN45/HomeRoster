@@ -1,0 +1,38 @@
+{# The accounts found in the apps that are linked to nobody (loaded after the Accounts page). #}
+{% from "_ui.html" import icon, app_chip %}
+{% set total = found|map(attribute='accounts')|map('length')|sum %}
+{% if not found %}
+<div class="card empty"><span class="icon-wrap">{{ icon('link') }}</span><p class="muted">{{ t('orphans.no_listing') }}</p></div>
+{% else %}
+{% if not total and not found|selectattr('error')|list %}
+<div class="card empty"><span class="icon-wrap">{{ icon('check') }}</span><p class="muted">{{ t('orphans.none') }}</p></div>
+{% endif %}
+{% for f in found if f.error or f.accounts %}
+<div class="card mt-16">
+  <div class="card-head"><div><h2>{{ app_chip(f.app) }}</h2>
+    <p class="faint sub">{{ f.error if f.error else t('orphans.count', n=f.accounts|length) }}</p></div></div>
+  <div class="list">
+    {% for a in f.accounts %}
+    <form class="orphan" method="post" action="/accounts/adopt">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="app_id" value="{{ f.app.id }}"><input type="hidden" name="external_id" value="{{ a.external_id }}">
+      <input type="hidden" name="email" value="{{ a.email }}">
+      <div class="orphan-who"><strong>{{ a.login or a.external_id }}</strong>{% if a.email and a.email != a.login %} <span class="faint">{{ a.email }}</span>{% endif %}</div>
+      <div class="orphan-to" data-orphan>
+        <select name="person" aria-label="{{ t('orphans.link_to') }}" data-orphan-select required>
+          <option value="" selected disabled>{{ t('orphans.link_to') }}</option>
+          <option value="new">{{ t('orphans.new_person') }}</option>
+          {% for p in people %}<option value="{{ p.id }}">{{ p.display_name }} ({{ p.slug }})</option>{% endfor %}
+        </select>
+        <input type="text" name="name" value="{{ (a.login.split('@')[0] if '@' in a.login else a.login)|title }}" maxlength="40"
+               aria-label="{{ t('orphans.new_name') }}" placeholder="{{ t('orphans.new_name') }}" data-orphan-name hidden disabled>
+        <button class="btn primary sm" type="submit">{{ icon('link') }}{{ t('orphans.link') }}</button>
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+{% set silent = found|rejectattr('error')|rejectattr('accounts')|map(attribute='app.label')|list %}
+{% if total and silent %}<p class="hint mt-12">{{ t('orphans.clean', apps=silent|join(', ')) }}</p>{% endif %}
+{% endif %}

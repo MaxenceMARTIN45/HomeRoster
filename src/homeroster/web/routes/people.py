@@ -20,6 +20,7 @@ from ...providers.vpn.base import INVITE_PREFIX
 from ..deps import EMAIL_RE, back, check_csrf, config, page, person_or_404, qr_svg, require_admin, roster
 
 router = APIRouter()
+PAGE_DEVICES_MAX_AGE = 10.0  # seconds: moving between people pages does not list the VPN each time
 
 # Keep a reference to background jobs so they are not garbage-collected mid-run.
 _jobs: set[asyncio.Task] = set()
@@ -27,7 +28,7 @@ _jobs: set[asyncio.Task] = set()
 
 async def _devices_safe(request: Request) -> tuple[dict, str | None]:
     try:
-        by_person, _ = await roster(request).devices_by_person()
+        by_person, _ = await roster(request).devices_by_person(max_age=PAGE_DEVICES_MAX_AGE)
         return by_person, None
     except ServiceError as e:
         return {}, e.message

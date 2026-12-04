@@ -24,6 +24,9 @@
     <a class="btn primary block cta" href="/people/new">{{ icon('user-plus') }}{{ t('nav.new_person') }}</a>
     <nav>
       <a href="/people" class="{{ 'active' if people_active }}">{{ icon('users') }}{{ t('nav.people') }}</a>
+      <a href="/accounts" class="{{ 'active' if path.startswith('/accounts') }}">{{ icon('link') }}{{ t('nav.accounts') }}</a>
+      <a href="/apps" class="{{ 'active' if path.startswith('/apps') }}">{{ icon('app') }}{{ t('nav.apps') }}</a>
+      <a href="/services" class="{{ 'active' if path.startswith('/services') }}">{{ icon('shield') }}{{ t('nav.services') }}</a>
       <a href="/status" class="{{ 'active' if path.startswith('/status') }}">{{ icon('heartbeat') }}{{ t('nav.status') }}</a>
       <a href="/activity" class="{{ 'active' if path.startswith('/activity') }}">{{ icon('list') }}{{ t('nav.activity') }}</a>
       <a href="/settings" class="{{ 'active' if path.startswith('/settings') }}">{{ icon('settings') }}{{ t('nav.settings') }}</a>
@@ -55,8 +58,8 @@
     <a href="/people" class="{{ 'active' if people_active }}">{{ icon('users') }}{{ t('nav.people_short') }}</a>
     <a href="/status" class="{{ 'active' if path.startswith('/status') }}">{{ icon('heartbeat') }}{{ t('nav.status_short') }}</a>
     <a href="/people/new" class="fab" aria-label="{{ t('nav.new_person') }}"><span class="bubble">{{ icon('plus') }}</span></a>
-    <a href="/activity" class="{{ 'active' if path.startswith('/activity') }}">{{ icon('list') }}{{ t('nav.activity_short') }}</a>
-    <a href="/settings" class="{{ 'active' if path.startswith('/settings') }}">{{ icon('settings') }}{{ t('nav.settings_short') }}</a>
+    <a href="/apps" class="{{ 'active' if path.startswith('/apps') }}">{{ icon('app') }}{{ t('nav.apps') }}</a>
+    <a href="/settings" class="{{ 'active' if path.startswith(('/settings', '/services', '/accounts', '/activity')) }}">{{ icon('settings') }}{{ t('nav.more_short') }}</a>
   </nav>
 </div>
 {% endblock %}

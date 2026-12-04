@@ -5,8 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Accounts to link: the accounts found in the apps that HomeRoster did not create, each linked in one click to an
+  existing person or to a new one (who is granted the app). Jellyfin, Emby, Plex, Immich, Open WebUI,
+  Audiobookshelf, Navidrome, Vaultwarden and Home Assistant can list their accounts.
+- Server status: click a service to open its settings; one that is not configured says what to fill in.
+- The e-mail (SMTP) settings can be changed from the Services page.
+- Proxmox LXC installer: finds the VPN, the reverse proxy and the apps running in the node's containers and fills in
+  their URLs; anything not found is left empty for the interface.
+
 ### Changed
 
+- Navigation: Services, Apps and Accounts to link are in the sidebar (no more Settings > Services).
+- Server status opens at once: the services are tested right after, each for 6 seconds at most, and a test from
+  the last minute is reused. The people pages reuse the VPN's device list for 10 seconds.
+- The generated configuration no longer contains example LAN addresses: an address is either found or empty.
 - Dependencies updated to their latest releases: FastAPI 0.165, uvicorn 0.55, httpx 0.29, PyOTP 2.12, segno 1.6.6,
   ruff 0.17. The Docker image runs Python 3.15; CI tests Python 3.11 to 3.15.
 - HTTP client switched from `httpx` to its maintained fork `httpx2` 2.18 (same API; Starlette's test client now
