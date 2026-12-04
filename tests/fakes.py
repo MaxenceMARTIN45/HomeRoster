@@ -1,6 +1,6 @@
 """An in-memory homelab: fake WGDashboard, wg-easy, Nginx Proxy Manager, Traefik, Jellyfin, Seerr, Immich, Open WebUI and Nextcloud.
 
-Served through ``httpx.MockTransport``, so the tests (and the local demo) never touch the network.
+Served through ``httpx2.MockTransport``, so the tests (and the local demo) never touch the network.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any
 
-import httpx
+import httpx2
 
 DOMAIN = "example.com"
 # The smallest valid PNG (1x1, transparent).
@@ -97,21 +97,21 @@ class FakeHomelab:
         acl = next(a for a in self.acls if a["name"] == prefix + site)
         return [c["address"] for c in acl["clients"]]
 
-    def handler(self, req: httpx.Request) -> httpx.Response:
+    def handler(self, req: httpx2.Request) -> httpx2.Response:
         self.calls.append(f"{req.method} {req.url.host}{req.url.path}")
         if req.url.host in self.fail:
-            return httpx.Response(404, json={"message": "simulated outage"})
+            return httpx2.Response(404, json={"message": "simulated outage"})
         body: Any = None
         if req.content:
             ctype = req.headers.get("content-type", "")
-            body = json.loads(req.content) if "json" in ctype else dict(httpx.QueryParams(req.content.decode()))
+            body = json.loads(req.content) if "json" in ctype else dict(httpx2.QueryParams(req.content.decode()))
         route = getattr(self, "_" + req.url.host.split(".")[0], None)
         response = route(req, req.url.path, req.method, body) if route else None
-        return response or httpx.Response(404, json={"message": f"route not simulated: {req.method} {req.url.path}"})
+        return response or httpx2.Response(404, json={"message": f"route not simulated: {req.method} {req.url.path}"})
 
     @staticmethod
-    def j(data: Any, code: int = 200) -> httpx.Response:
-        return httpx.Response(code, json=data)
+    def j(data: Any, code: int = 200) -> httpx2.Response:
+        return httpx2.Response(code, json=data)
 
     # ------------------------------------------------------------------ WGDashboard
     def _wg(self, req, path, m, body):
@@ -148,7 +148,7 @@ class FakeHomelab:
             return self.j({"success": True, "clientId": n})
         match = re.fullmatch(r"/api/client/(\d+)(/configuration)?", path)
         if match and m == "GET" and match.group(2):
-            return httpx.Response(200, text=f"[Interface]\nPrivateKey = test-{match.group(1)}\n",
+            return httpx2.Response(200, text=f"[Interface]\nPrivateKey = test-{match.group(1)}\n",
                                   headers={"content-type": "application/octet-stream"})
         if match and m == "DELETE":
             self.wge_clients = [c for c in self.wge_clients if c["id"] != int(match.group(1))]
@@ -158,7 +158,7 @@ class FakeHomelab:
     # ------------------------------------------------------------------ dashboard-icons CDN (only Jellyfin's logo)
     def _cdn(self, req, path, m, body):
         if path.endswith("/png/jellyfin.png"):
-            return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
+            return httpx2.Response(200, content=PNG, headers={"content-type": "image/png"})
         return None
 
     # ------------------------------------------------------------------ Traefik (read-only API)
@@ -262,16 +262,16 @@ class FakeHomelab:
     # ------------------------------------------------------------------ Zoraxy
     def _zoraxy(self, req, path, m, body):
         if path == "/login.html":
-            return httpx.Response(200, text='<meta name="zoraxy.csrf.Token" content="csrf-123">',
+            return httpx2.Response(200, text='<meta name="zoraxy.csrf.Token" content="csrf-123">',
                                   headers={"set-cookie": "zoraxy_csrf=1; Path=/"})
         if m == "POST" and req.headers.get("x-csrf-token") != "csrf-123":
-            return httpx.Response(403, text="Forbidden - CSRF token invalid")
+            return httpx2.Response(403, text="Forbidden - CSRF token invalid")
         if path == "/api/auth/login":
             if body != {"username": "bot", "password": "zx-pass"}:
                 return self.j({"error": "Invalid username or password"})
-            return httpx.Response(200, json="OK", headers={"set-cookie": "Zoraxy=session; Path=/"})
+            return httpx2.Response(200, json="OK", headers={"set-cookie": "Zoraxy=session; Path=/"})
         if "zoraxy=session" not in req.headers.get("cookie", "").lower():
-            return httpx.Response(401, text="Unauthorized")
+            return httpx2.Response(401, text="Unauthorized")
         if path == "/api/proxy/list":
             return self.j(self.zx_hosts)
         if path == "/api/access/list":
@@ -312,15 +312,15 @@ class FakeHomelab:
             user = next(u for u in self.emby_users if u["Id"] == match.group(1))
             if match.group(2) == "/Password":
                 user["password"] = body["NewPw"]
-                return httpx.Response(204)
+                return httpx2.Response(204)
             if match.group(2) == "/Policy":
                 user["Policy"] = body
-                return httpx.Response(204)
+                return httpx2.Response(204)
             if m == "GET":
                 return self.j(user)
             if m == "DELETE":
                 self.emby_users.remove(user)
-                return httpx.Response(204)
+                return httpx2.Response(204)
         return None
 
     # ------------------------------------------------------------------ Plex (server + plex.tv)
@@ -330,20 +330,20 @@ class FakeHomelab:
         if path == "/identity":
             return self.j({"MediaContainer": {"machineIdentifier": "machine-1", "version": "1.41"}})
         if path == "/api/servers/machine-1":
-            return httpx.Response(200, text='<MediaContainer><Server><Section id="11" title="Movies"/>'
+            return httpx2.Response(200, text='<MediaContainer><Server><Section id="11" title="Movies"/>'
                                             '<Section id="12" title="Shows"/></Server></MediaContainer>',
                                   headers={"content-type": "application/xml"})
         if path == "/api/servers/machine-1/shared_servers" and m == "GET":
             items = "".join(f'<SharedServer id="{x["id"]}" email="{x["email"]}"/>' for x in self.plex_shares)
-            return httpx.Response(200, text=f"<MediaContainer>{items}</MediaContainer>",
+            return httpx2.Response(200, text=f"<MediaContainer>{items}</MediaContainer>",
                                   headers={"content-type": "application/xml"})
         if path == "/api/servers/machine-1/shared_servers" and m == "POST":
             self.plex_shares.append({"id": str(100 + len(self.plex_shares)), "email": body["shared_server"]["invited_email"],
                                      "sections": body["shared_server"]["library_section_ids"]})
-            return httpx.Response(201, text="<MediaContainer/>", headers={"content-type": "application/xml"})
+            return httpx2.Response(201, text="<MediaContainer/>", headers={"content-type": "application/xml"})
         if path.startswith("/api/servers/machine-1/shared_servers/") and m == "DELETE":
             self.plex_shares = [x for x in self.plex_shares if x["id"] != path.rsplit("/", 1)[1]]
-            return httpx.Response(200, text="")
+            return httpx2.Response(200, text="")
         return None
 
     # ------------------------------------------------------------------ Audiobookshelf
@@ -395,8 +395,8 @@ class FakeHomelab:
     def _vaultwarden(self, req, path, m, body):
         if path == "/admin" and m == "POST":
             if body != {"token": "vw-admin-token"}:
-                return httpx.Response(200, text="<html>login</html>")
-            return httpx.Response(303, headers={"set-cookie": "VW_ADMIN=jwt-1; Path=/admin; Secure; HttpOnly"})
+                return httpx2.Response(200, text="<html>login</html>")
+            return httpx2.Response(303, headers={"set-cookie": "VW_ADMIN=jwt-1; Path=/admin; Secure; HttpOnly"})
         if req.headers.get("cookie") != "VW_ADMIN=jwt-1":
             return self.j({"message": "Unauthorized"}, 401)
         if path == "/admin/users":
@@ -415,7 +415,7 @@ class FakeHomelab:
                 self.vw_users.remove(user)
             else:
                 user["userEnabled"] = match.group(2) == "enable"
-            return httpx.Response(200)
+            return httpx2.Response(200)
         return None
 
     # ------------------------------------------------------------------ Home Assistant (REST part)
@@ -463,9 +463,9 @@ class FakeHomelab:
             return self.j(user)
         if path == "/Users/Configuration" and m == "POST":
             next(u for u in self.jf_users if u["Id"] == req.url.params["userId"])["Configuration"] = body
-            return httpx.Response(204)
+            return httpx2.Response(204)
         if path == "/Users/Password":
-            return httpx.Response(204)
+            return httpx2.Response(204)
         match = re.fullmatch(r"/Users/([^/]+)(/Policy)?", path)
         if match:
             user = next((u for u in self.jf_users if u["Id"] == match.group(1)), None)
@@ -473,10 +473,10 @@ class FakeHomelab:
                 return self.j(user)
             if m == "POST" and match.group(2):
                 user["Policy"] = body
-                return httpx.Response(204)
+                return httpx2.Response(204)
             if m == "DELETE":
                 self.jf_users.remove(user)
-                return httpx.Response(204)
+                return httpx2.Response(204)
         return None
 
     # ------------------------------------------------------------------ Seerr

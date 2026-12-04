@@ -20,7 +20,7 @@ import logging
 import os
 from pathlib import Path
 
-import httpx
+import httpx2
 
 from .providers import base
 
@@ -71,9 +71,9 @@ async def _download(url: str, cache_dir: Path) -> bytes | None:
     if data is not None:
         return data
     try:
-        async with httpx.AsyncClient(timeout=base.TIMEOUT, transport=base.TRANSPORT, follow_redirects=True) as client:
+        async with httpx2.AsyncClient(timeout=base.TIMEOUT, transport=base.TRANSPORT, follow_redirects=True) as client:
             response = await client.get(url)
-    except httpx.HTTPError as e:
+    except httpx2.HTTPError as e:
         log.info("logo %s not downloaded: %s", url, e.__class__.__name__)
         return None
     data = response.content if response.status_code == 200 else b""

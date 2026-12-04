@@ -29,7 +29,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "src"), HERE]
 os.environ.update({"HOMEROSTER_DATA": tempfile.mkdtemp(prefix="homeroster-demo-"),
                    "HOMEROSTER_SETUP_TOKEN": "demo-setup-token"})
 
-import httpx  # noqa: E402
+import httpx2  # noqa: E402
 import pyotp  # noqa: E402
 import uvicorn  # noqa: E402
 from fastapi import Request  # noqa: E402
@@ -71,18 +71,18 @@ lab.peers = [
 lab.jf_users[0]["Name"] = "Maxence"
 
 
-def handler(request: httpx.Request) -> httpx.Response:
+def handler(request: httpx2.Request) -> httpx2.Response:
     """Simulated homelab, except the real dashboard-icons CDN so the e-mail shows the official icons."""
     if request.url.host == "cdn.jsdelivr.net":
         try:
-            real = httpx.get(str(request.url), timeout=10, follow_redirects=True)
-            return httpx.Response(real.status_code, content=real.content, headers={"content-type": "image/png"})
-        except httpx.HTTPError:
-            return httpx.Response(404)
+            real = httpx2.get(str(request.url), timeout=10, follow_redirects=True)
+            return httpx2.Response(real.status_code, content=real.content, headers={"content-type": "image/png"})
+        except httpx2.HTTPError:
+            return httpx2.Response(404)
     return lab.handler(request)
 
 
-base.TRANSPORT = httpx.MockTransport(handler)
+base.TRANSPORT = httpx2.MockTransport(handler)
 smtp.SENDER = lambda message: print("[simulated e-mail]", message["To"], message["Subject"])
 
 roster = Roster(config)

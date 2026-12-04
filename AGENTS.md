@@ -6,7 +6,7 @@ e-mails. Read this file entirely before changing anything. Humans: see [README.m
 
 ## TL;DR for agents
 
-* Python 3.11+, FastAPI, Jinja2, SQLite, httpx. No frontend build step, no JS framework, no CDN.
+* Python 3.11+, FastAPI, Jinja2, SQLite, httpx2. No frontend build step, no JS framework, no CDN.
 * Structure in `config/homeroster.yaml`, secrets in `.env` referenced as `${VAR}`. Both are gitignored.
 * Every external system is a **plugin** registered by name (`providers/registry.py`). Never hard-code an app
   in the core: the core (`core/roster.py`) only talks to the four interfaces below.
@@ -29,7 +29,7 @@ src/homeroster/
   logos.py               e-mail logos: dashboard-icons name, URL or file, cached in <data>/logos
   core/roster.py         Roster: the business logic (create, grant, revoke, sync, delete, e-mail)
   providers/
-    base.py              ServiceError (translated), Health, HttpService (httpx wrapper)
+    base.py              ServiceError (translated), Health, HttpService (httpx2 wrapper)
     registry.py          register_vpn / register_proxy / register_mail / register_app, load_plugins
     vpn/base.py          VpnProvider interface, Device
     vpn/wgdashboard.py   WireGuard through WGDashboard v4 (API key)

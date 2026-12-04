@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import copy
 
-import httpx
+import httpx2
 import pytest
 
 from homeroster import db
@@ -25,7 +25,7 @@ def homelab(monkeypatch, tmp_path):
     monkeypatch.setenv("HOMEROSTER_SETUP_TOKEN", SETUP_TOKEN)
     lab = FakeHomelab()
     lab.mails = []
-    monkeypatch.setattr(base, "TRANSPORT", httpx.MockTransport(lab.handler))
+    monkeypatch.setattr(base, "TRANSPORT", httpx2.MockTransport(lab.handler))
     monkeypatch.setattr(smtp, "SENDER", lab.mails.append)
     set_language("en")
     yield lab

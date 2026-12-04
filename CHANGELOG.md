@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows
 
 - Dependencies updated to their latest releases: FastAPI 0.165, uvicorn 0.55, httpx 0.29, PyOTP 2.12, segno 1.6.6,
   ruff 0.17. The Docker image runs Python 3.15; CI tests Python 3.11 to 3.15.
+- HTTP client switched from `httpx` to its maintained fork `httpx2` 2.18 (same API; Starlette's test client now
+  prefers it). TLS certificates are checked against the operating system's trust store instead of `certifi`'s
+  bundle, so an internal CA installed on the host is now trusted.
 
 ### Fixed
 
