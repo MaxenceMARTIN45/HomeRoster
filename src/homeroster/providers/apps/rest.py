@@ -75,12 +75,18 @@ def render(template: Any, context: dict[str, str], *, url: bool = False) -> Any:
     return template
 
 
+#: File clouds recognised by their app id, label or logo: deleting an account there erases the person's files.
+FILE_CLOUDS = ("nextcloud", "owncloud")
+
+
 @register_app("rest")
 class RestConnector(AppConnector):
     default_icon = "app"
 
     def __init__(self, app_id: str, options: dict[str, Any], *, domain: str):
         super().__init__(app_id, options, domain=domain)
+        if not options.get("data_kind") and {app_id, self.label.lower(), self.logo.lower()} & set(FILE_CLOUDS):
+            self.data_kind = "files"
         self.endpoints: dict[str, dict[str, Any]] = options.get("endpoints") or {}
         for required in ("create", "delete"):
             if required not in self.endpoints:

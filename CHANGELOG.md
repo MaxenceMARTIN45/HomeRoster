@@ -32,6 +32,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Nextcloud (and ownCloud) is shown in red in the deletion warning without `data_kind`: an app saved from the
+  Apps page has none. Only the list of apps scrolls in that warning, with a thin red scrollbar.
 - The red deletion warning also opens when the accounts are kept, and an update now reaches the browser at
   once: `app.js` and `app.css` are loaded with a hash of their content instead of the version number.
 - Immich accounts are deleted for good instead of going to Immich's trash, which kept the e-mail taken: the
