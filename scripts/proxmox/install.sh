@@ -78,7 +78,9 @@ ReadWritePaths=$DATA
 [Install]
 WantedBy=multi-user.target
 EOF
-install -m 755 "$APP/scripts/proxmox/update.sh" /usr/local/bin/update
+# /usr/bin, not /usr/local/bin: `pct enter` does not always put /usr/local/bin in PATH.
+install -m 755 "$APP/scripts/proxmox/update.sh" /usr/bin/update
+rm -f /usr/local/bin/update
 systemctl daemon-reload
 systemctl enable -q --now homeroster
 systemctl restart homeroster

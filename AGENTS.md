@@ -125,7 +125,7 @@ This is the most important part. Get it wrong and people either lose access or g
 **Proxmox VE (preferred when available):** on the node, as root,
 `bash -c "$(curl -fsSL https://raw.githubusercontent.com/MaxenceMARTIN45/HomeRoster/develop/scripts/proxmox/homeroster-lxc.sh)"`
 (interactive dialogs). It installs natively in a Debian 12 LXC: code `/opt/homeroster`, config `/etc/homeroster`,
-data `/var/lib/homeroster`, systemd unit `homeroster`, and `/usr/local/bin/update` (upgrade with rollback).
+data `/var/lib/homeroster`, systemd unit `homeroster`, and `/usr/bin/update` (upgrade with rollback).
 Non-interactive on any Debian/Ubuntu host: `VPN=… PROXY=… APPS="…" bash scripts/proxmox/install.sh`.
 
 **Docker:**
