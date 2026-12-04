@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from . import __version__
 from .i18n import current_language, languages, localized, t
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+STATIC_DIR = Path(__file__).parent / "static"
 
 env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "xml"]),
                   trim_blocks=True, lstrip_blocks=True)
@@ -49,7 +51,15 @@ def _tint(name: str) -> str:
 
 
 env.filters.update(date=_date, relative=_relative, initials=_initials, tint=_tint, localized=localized)
-env.globals.update(t=t, version=__version__, LANGUAGES=languages)
+def _assets_hash() -> str:
+    """Changes with app.css and app.js, so an update reaches the browsers that cached the previous files."""
+    digest = hashlib.sha256()
+    for name in ("app.css", "app.js"):
+        digest.update((STATIC_DIR / name).read_bytes())
+    return digest.hexdigest()[:12]
+
+
+env.globals.update(t=t, version=__version__, assets=_assets_hash(), LANGUAGES=languages)
 
 
 def render(name: str, *, lang: str | None = None, **ctx: Any) -> str:

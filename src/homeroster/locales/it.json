@@ -208,6 +208,7 @@
     "delete_submit": "Rimuovi definitivamente",
     "erase_title": "Eliminare definitivamente {name}?",
     "erase_warning": "Non si può annullare. Gli account qui sotto vengono eliminati con TUTTI i loro dati: niente cestino, nessun ritorno.",
+    "erase_kept": "I suoi account nelle app restano, ma perde subito i dispositivi VPN e tutti gli accessi.",
     "erase_vpn": "I suoi dispositivi VPN e tutti i suoi accessi",
     "erase_backup": "Solo un backup dei tuoi server potrebbe recuperare questi dati.",
     "invitation_pending": "Invito non ancora usato",

@@ -208,6 +208,7 @@
     "delete_submit": "Endgültig entfernen",
     "erase_title": "{name} endgültig löschen?",
     "erase_warning": "Das lässt sich nicht rückgängig machen. Die Konten unten werden mit ALLEN Daten gelöscht: kein Papierkorb, kein Zurück.",
+    "erase_kept": "Die App-Konten bleiben erhalten, aber VPN-Geräte und alle Zugänge gehen sofort verloren.",
     "erase_vpn": "Die VPN-Geräte und alle Zugriffe",
     "erase_backup": "Nur eine Sicherung deiner Server könnte diese Daten zurückholen.",
     "invitation_pending": "Einladung noch nicht genutzt",

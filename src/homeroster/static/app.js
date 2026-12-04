@@ -167,8 +167,9 @@
     const stop = () => { clearInterval(timer); timer = null; };
     form.addEventListener("submit", (e) => {
       const withAccounts = $("[name=delete_accounts]", form);
-      if (armed || (withAccounts && !withAccounts.checked)) return;  // keeping the accounts erases no data
+      if (armed) return;
       e.preventDefault();
+      box.classList.toggle("keep-accounts", !!withAccounts && !withAccounts.checked);
       let left = ERASE_SECONDS;
       const tick = () => { label.textContent = t("erase_wait", "{s} s").replace("{s}", left); };
       go.disabled = true;

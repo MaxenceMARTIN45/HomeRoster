@@ -208,6 +208,7 @@
     "delete_submit": "Eliminar definitivamente",
     "erase_title": "¿Eliminar definitivamente a {name}?",
     "erase_warning": "No se puede deshacer. Las cuentas de abajo se eliminan con TODOS sus datos: sin papelera, sin vuelta atrás.",
+    "erase_kept": "Sus cuentas en las aplicaciones se conservan, pero pierde al instante sus dispositivos VPN y todos sus accesos.",
     "erase_vpn": "Sus dispositivos VPN y todos sus accesos",
     "erase_backup": "Solo una copia de seguridad de tus servidores podría recuperar estos datos.",
     "invitation_pending": "Invitación aún sin usar",

@@ -208,6 +208,7 @@
     "delete_submit": "Remover definitivamente",
     "erase_title": "Excluir {name} definitivamente?",
     "erase_warning": "Não dá para desfazer. As contas abaixo são excluídas com TODOS os dados: sem lixeira, sem volta.",
+    "erase_kept": "As contas nas aplicações são mantidas, mas perde de imediato os dispositivos VPN e todos os acessos.",
     "erase_vpn": "Os dispositivos VPN e todos os acessos",
     "erase_backup": "Só um backup dos seus servidores poderia recuperar esses dados.",
     "invitation_pending": "Convite ainda não usado",

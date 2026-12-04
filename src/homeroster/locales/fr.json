@@ -208,6 +208,7 @@
     "delete_submit": "Supprimer définitivement",
     "erase_title": "Supprimer définitivement {name} ?",
     "erase_warning": "Action irréversible. Les comptes ci-dessous sont supprimés avec TOUTES leurs données : pas de corbeille, aucun retour en arrière.",
+    "erase_kept": "Ses comptes dans les applications sont conservés, mais il perd aussitôt ses appareils VPN et tous ses accès.",
     "erase_vpn": "Ses appareils VPN et tous ses accès",
     "erase_backup": "Seule une sauvegarde de tes serveurs permettrait de retrouver ces données.",
     "invitation_pending": "Invitation pas encore utilisée",
