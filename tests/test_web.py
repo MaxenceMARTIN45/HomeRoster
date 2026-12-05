@@ -105,6 +105,28 @@ def test_full_web_journey(roster, homelab):
         assert client.get("/people", follow_redirects=False).headers["location"] == "/login"
 
 
+def test_bulk_import_shows_the_changes_before_writing(roster):
+    toml = 'admins = ["alex"]\n[users]\nsam = ["seerr"]\n'
+    with _client(roster) as client:
+        _setup(client)
+        page = client.get("/settings").text
+        assert 'id="state-dialog"' in page and "homeroster.db" in page and "First import" in page
+        assert "<title>Settings · HomeRoster</title>" in page and page.count('id="state-dialog"') == 1
+        csrf = _csrf(page)
+        r = client.post("/settings/import/preview", data={"csrf": csrf, "toml": toml})
+        assert r.status_code == 200 and "2 person(s) will change" in r.text and "Seerr" in r.text
+        assert not db.people()                                                    # preview: nothing written
+        assert 'name="toml" value="admins = [&#34;alex&#34;]' in r.text           # the confirmation carries the text
+        r = client.post("/settings/import/preview", data={"csrf": csrf, "toml": "admins = ["})
+        assert r.status_code == 400 and "Unreadable content" in r.text
+        client.post("/settings/import", data={"csrf": csrf, "toml": toml})
+        export = client.get("/settings/export.toml")
+        assert export.text == 'admins = ["alex"]\n\n[users]\nsam = ["seerr"]\n'
+        assert "attachment" in export.headers["content-disposition"]
+        page = client.get("/settings").text
+        assert "sam = [&#34;seerr&#34;]" in page and "Import or update" in page
+
+
 def test_login_requires_both_factors(roster):
     with _client(roster) as client:
         secret = _setup(client)

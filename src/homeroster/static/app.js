@@ -226,6 +226,38 @@
     if (b) { b.setAttribute("aria-busy", "true"); setTimeout(() => { b.disabled = true; }, 0); }
   }));
 
+  /* --- Dialogs opened by a button (data-dialog="<id>"), text copied or reused --------------------------------------- */
+  $$("[data-fill]").forEach((btn) => btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.fill), source = document.getElementById(btn.dataset.from);
+    if (target && source) { target.value = source.textContent; target.focus(); }
+  }));
+  $$("[data-dialog]").forEach((btn) => btn.addEventListener("click", () => {
+    const box = document.getElementById(btn.dataset.dialog);
+    if (!box) return;
+    const current = btn.closest("dialog");
+    if (current && current !== box) current.close();
+    box.showModal();
+  }));
+  $$("dialog[data-modal]").forEach((box) => {
+    $$("[data-close]", box).forEach((b) => b.addEventListener("click", () => box.close()));
+    box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  });
+  $$("[data-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+    const source = document.getElementById(btn.dataset.copy), label = btn.querySelector("span");
+    if (!source) return;
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+    } catch (e) {  // no clipboard over plain HTTP: select the text so Ctrl+C copies it
+      const range = document.createRange(); range.selectNodeContents(source);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      return;
+    }
+    if (label) {
+      const before = label.textContent; label.textContent = t("copied", "Copied");
+      setTimeout(() => { label.textContent = before; }, 2000);
+    }
+  }));
+
   /* --- 6-digit code: submit automatically ------------------------------------------------------------------------- */
   $$("input[data-autosubmit]").forEach((input) => {  // not the language selects: this would empty them
     input.addEventListener("input", () => {

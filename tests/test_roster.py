@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from homeroster import db, logos
 from homeroster.naming import is_tv, parse_device_name, person_slug, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
@@ -38,6 +40,28 @@ def test_import_and_sync(roster, homelab, run):
     assert any("Media Server" in w for w in report["warnings"])
     again = run(roster.sync_access(reason="test"))
     assert again["ok"] and again["changed"] == []                            # idempotent
+
+
+def test_import_preview_writes_nothing_and_export_round_trips(roster):
+    """The preview lists each change before anything is written; the export imports back without a change."""
+    roster.import_toml('admins = ["alex"]\n[users]\nsam = ["jellyfin", "seerr"]\nlea = ["immich"]\n')
+    text = roster.export_toml()
+    assert text == 'admins = ["alex"]\n\n[users]\nlea = ["immich"]\nsam = ["jellyfin", "seerr"]\n'
+    plan = roster.plan_import(text)
+    assert plan["changes"] == [] and plan["unchanged"] == ["alex", "lea", "sam"]          # round trip: no change
+
+    plan = roster.plan_import('admins = ["sam"]\n[users]\nsam = ["jellyfin", "immich"]\nzoe = ["radarr"]\n')
+    sam, zoe = plan["changes"]
+    assert (sam["slug"], sam["new"], sam["admin"], sam["was_admin"]) == ("sam", False, True, False)
+    assert sam["added"] == ["immich"] and sam["removed"] == ["seerr"]
+    assert zoe["new"] and zoe["apps"] == [] and plan["ignored"] == ["zoe:radarr"]
+    assert plan["unchanged"] == [] and db.person_by_slug("zoe") is None                   # nothing written
+    assert db.grants_of(db.person_by_slug("sam")["id"]) == {"jellyfin", "seerr"}
+
+    with pytest.raises(ValueError):
+        roster.plan_import('[users]\n"Bad Name" = ["jellyfin"]\n')
+    with pytest.raises(ValueError):
+        roster.plan_import('[users]\nsam = "jellyfin"\n')
 
 
 def test_sync_refuses_without_admin_device(roster, homelab, run):

@@ -325,6 +325,12 @@ details.more[open] > summary { margin-bottom: 12px; }
 .qr-caption { text-align: center; margin-top: 12px; }
 dialog { border: 0; padding: 0; border-radius: 24px; background: var(--bg-elev); color: var(--text); box-shadow: var(--shadow-lg);
          width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+dialog.wide { width: min(720px, calc(100vw - 24px)); }
+dialog[data-modal] .dialog-body { max-height: calc(100vh - 24px); overflow-y: auto; }
+pre.toml { margin: 0; padding: 14px 16px; max-height: 45vh; overflow: auto; border-radius: 14px; background: var(--bg);
+           border: 1px solid var(--border); font-family: var(--mono); font-size: 13px; line-height: 1.6; white-space: pre; }
+code.path { display: block; margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
 dialog::backdrop { background: rgba(8, 10, 18, .6); backdrop-filter: blur(4px); }
 .dialog-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

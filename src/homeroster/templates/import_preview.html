@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}{{ t('settings.preview_title') }}{% endblock %}
+{% block content %}
+{% macro app_label(app_id) %}{{ apps[app_id].label if app_id in apps else app_id }}{% endmacro %}
+<div class="topbar">
+  <div class="title"><h1>{{ t('settings.preview_title') }}</h1><p class="muted small">{{ t('settings.preview_lead') }}</p></div>
+  <a class="btn" href="/settings">{{ icon('chevron-left') }}{{ t('nav.settings') }}</a>
+</div>
+
+{% if error %}
+<div class="card"><p class="error-text">{{ error }}</p></div>
+{% endif %}
+
+{% if plan %}
+<div class="card">
+  <div class="card-head"><h2>{{ t('settings.preview_changes', n=plan.changes|length) }}</h2></div>
+  {% if plan.changes %}
+  <div class="list">
+    {% for c in plan.changes %}
+    <div class="list-row">
+      <div class="meta">
+        <div class="title">{{ c.name }} <span class="faint mono">{{ c.slug }}</span></div>
+        <div class="chips mt-8">
+          {% if c.new %}<span class="chip accent">{{ icon('user-plus') }}{{ t('settings.preview_new') }}</span>{% endif %}
+          {% if c.admin and not c.was_admin %}<span class="chip warn">{{ icon('crown') }}{{ t('settings.preview_becomes_admin') }}</span>{% endif %}
+          {% if c.was_admin and not c.admin %}<span class="chip err">{{ icon('crown') }}{{ t('settings.preview_loses_admin') }}</span>{% endif %}
+          {% for a in c.added %}<span class="chip ok">{{ icon('plus') }}{{ app_label(a) }}</span>{% endfor %}
+          {% for a in c.removed %}<span class="chip err">{{ icon('x') }}{{ app_label(a) }}</span>{% endfor %}
+          {% if c.new and not c.apps and not c.admin %}<span class="chip">{{ t('settings.preview_no_app') }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ t('settings.preview_nothing') }}</p>
+  {% endif %}
+  {% if plan.unchanged %}<p class="hint mt-12">{{ t('settings.preview_unchanged', names=plan.unchanged|join(', ')) }}</p>{% endif %}
+  {% if plan.ignored %}<p class="hint mt-8">{{ t('settings.import_ignored', items=plan.ignored|join(', ')) }}</p>{% endif %}
+  {% if plan.changes|selectattr('removed')|list %}<p class="hint mt-8">{{ t('settings.preview_removed_hint') }}</p>{% endif %}
+  {% if plan.changes %}
+  <form method="post" action="/settings/import" class="btn-row end mt-16">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="toml" value="{{ toml }}">
+    <a class="btn" href="/settings">{{ t('common.cancel') }}</a>
+    <button class="btn primary" type="submit">{{ icon('check') }}{{ t('settings.preview_confirm') }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><div><h2>{{ t('settings.import_content') }}</h2><p class="faint sub">{{ t('settings.preview_edit') }}</p></div></div>
+  <form method="post" action="/settings/import/preview">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field"><textarea name="toml" required spellcheck="false" rows="10" aria-label="{{ t('settings.import_content') }}">{{ toml }}</textarea></div>
+    <button class="btn mt-12" type="submit">{{ icon('refresh') }}{{ t('settings.import_preview') }}</button>
+  </form>
+</div>
+{% endblock %}

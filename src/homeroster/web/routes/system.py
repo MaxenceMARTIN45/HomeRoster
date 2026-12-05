@@ -75,8 +75,31 @@ async def settings_page(request: Request):
     admin = db.one("SELECT username, created_at FROM admin WHERE id = 1")
     r = roster(request)
     mail = r.mail if r.mail and r.mail.configured() else None
-    return page(request, "settings.html", s, admin=admin, people_count=len(db.people()), current=ui_language(request),
-                proxy_label=r.proxy.label, mail_address=getattr(mail, "from_address", ""))
+    people = db.people()
+    return page(request, "settings.html", s, admin=admin, people_count=len(people), current=ui_language(request),
+                admins_count=sum(1 for p in people if p["is_admin"]), roster_toml=r.export_toml(),
+                db_path=r.config.db_path, proxy_label=r.proxy.label, mail_address=getattr(mail, "from_address", ""))
+
+
+@router.get("/settings/export.toml")
+async def settings_export(request: Request):
+    """Everybody and their apps, as a file to keep or to edit and import back."""
+    require_admin(request)
+    return Response(roster(request).export_toml(), media_type="application/toml; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="homeroster-people.toml"'})
+
+
+@router.post("/settings/import/preview", response_class=HTMLResponse)
+async def settings_import_preview(request: Request, csrf: str = Form(""), toml: str = Form("")):
+    """What the import would change, person by person: nothing is written until it is confirmed."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    plan, error = None, ""
+    try:
+        plan = roster(request).plan_import(toml)
+    except Exception as e:  # invalid TOML or structure: shown to the admin as is
+        error = t("settings.import_invalid", error=error_message(e) if isinstance(e, ServiceError) else str(e))
+    return page(request, "import_preview.html", s, status=400 if error else 200, toml=toml, plan=plan, error=error)
 
 
 @router.post("/settings/language")

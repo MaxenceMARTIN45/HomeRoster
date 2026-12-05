@@ -159,7 +159,10 @@ Non-interactive on any Debian/Ubuntu host: `VPN=… PROXY=… APPS="…" bash sc
    open it, choose the language, create the admin account with the setup token and scan the TOTP QR code.
    **Do not** do the 2FA enrolment yourself.
 9. Migrating from an existing setup: Settings → *Bulk import* takes TOML (`admins = [...]` plus a `[users]`
-   table of `slug = ["app", ...]`), then *Link their existing accounts* on each person page. Set
+   table of `slug = ["app", ...]`; each person listed gets exactly these apps, the others are untouched; a
+   preview, `Roster.plan_import`, lists the changes before anything is written; *Current state* shows the same
+   format, `Roster.export_toml`, which imports back without a change), then *Link their existing accounts* on
+   each person page. Set
    `proxy.acl_prefix` to the existing access-list prefix to reuse the lists already attached in NPM.
 
 Updating: `git pull && bash scripts/install.sh --update`. The database schema is created on start
