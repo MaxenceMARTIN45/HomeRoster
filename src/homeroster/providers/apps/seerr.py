@@ -1,4 +1,5 @@
-"""Seerr (Jellyseerr / Overseerr successor). Options: url, api_key (Settings > General), uses (jellyfin), permissions.
+"""Seerr (Jellyseerr / Overseerr successor). Options: url, api_key (Settings > General), uses (jellyfin), permissions,
+regions.
 
 Accounts are imported from Jellyfin, so people sign in with their Jellyfin user name and password:
   POST /api/v1/user/import-from-jellyfin   {jellyfinUserIds: [id]}  -> [User]
@@ -11,6 +12,10 @@ Permissions: every account HomeRoster creates gets ``permissions`` (names of PER
 separated, or a list), by default MEMBER: request movies and shows, approved at once (Radarr and Sonarr start
 the download), see the recently added media, report an issue. Nothing that shows other people's requests,
 issues or watchlists, nor who requested a media. ``permissions: seerr`` keeps Seerr's own default permissions.
+
+Language: the person's language sets the interface language (``locale``) and the streaming country
+(``streamingRegion``: which platforms Seerr shows a media is streaming on), at creation and when it changes.
+REGIONS gives the country of each language; ``regions`` overrides it ("en=GB fr=BE", or a mapping in YAML).
 """
 
 from __future__ import annotations
@@ -26,6 +31,9 @@ from .base import Account, AppConnector, Person
 log = logging.getLogger(__name__)
 
 SEERR_LOCALES = {"zh": "zh-CN", "pt": "pt-BR"}  # the others use the same code as HomeRoster
+#: The streaming country of each HomeRoster language (ISO 3166-1, as Seerr's "Streaming Region").
+REGIONS = {"en": "US", "fr": "FR", "es": "ES", "de": "DE", "it": "IT", "pt": "BR", "ru": "RU", "zh": "CN",
+           "hi": "IN", "ar": "SA"}
 
 #: Seerr's permission bits (server/lib/permissions.ts).
 PERMISSIONS = {
@@ -126,8 +134,18 @@ class Seerr(AppConnector):
         settings.update(changes)
         await self.http.request("POST", path, json=settings, expect=(200, 204))
 
+    def regions(self) -> dict[str, str]:
+        """REGIONS, with the ``regions`` option on top ("en=GB fr=BE" or a mapping)."""
+        value = self.option("regions") or {}
+        if isinstance(value, str):
+            value = dict(pair.split("=", 1) for pair in re.split(r"[\s,]+", value.strip()) if "=" in pair)
+        return {**REGIONS, **{str(k).strip().lower(): str(v).strip().upper() for k, v in value.items()}}
+
     async def set_language(self, account: Account, language: str) -> None:
-        await self._save_main(account.external_id, locale=SEERR_LOCALES.get(language, language))
+        changes = {"locale": SEERR_LOCALES.get(language, language)}
+        if region := self.regions().get(language):
+            changes["streamingRegion"] = region
+        await self._save_main(account.external_id, **changes)
 
     async def delete(self, account: Account) -> None:
         await self.http.request("DELETE", f"/api/v1/user/{account.external_id}", expect=(200, 204, 404))
