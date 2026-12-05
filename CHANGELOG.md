@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
 
 - Apps are listed in the same order on every page and in the e-mails: films (Seerr right after Jellyfin), photos,
   files, passwords, AI chats, home.
+- New-app e-mail reworded in French and English ("Julia, une nouvelle appli t'attend"). The emoji of the e-mail
+  titles is added by the template, slightly smaller and raised to sit on the text instead of below it.
 - Deleting a person checks the two-factor code before the red warning, so the countdown cannot let it expire.
 - E-mail footer: "Sent by HomeRoster".
 - "Homelab" becomes "server" in every language ("Maxence's server", "Serveur de Maxence").

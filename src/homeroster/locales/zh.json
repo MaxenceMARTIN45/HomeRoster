@@ -353,7 +353,7 @@
     "welcome": {
       "subject": "欢迎来到 {owner} 的服务器",
       "preheader": "你的访问权限已就绪：{apps}。",
-      "title": "你好，{name} 👋",
+      "title": "你好，{name}",
       "lead": "{owner} 向你开放了服务器。开始使用所需的一切都在这里。",
       "your_apps": "你的应用",
       "sign_in_with": "登录账号",
@@ -375,7 +375,7 @@
     "new_app": {
       "subject": "{owner} 的服务器上新增：{app}",
       "preheader": "{app} 已为你准备好。",
-      "title": "好消息，{name} 🎉",
+      "title": "好消息，{name}",
       "lead": "{owner} 刚刚为你开通了 {app}。已经可以使用：用下面的账号登录。",
       "new_section": "你的新应用",
       "others": "你的其他应用",

@@ -353,7 +353,7 @@
     "welcome": {
       "subject": "Bienvenue sur le serveur de {owner}",
       "preheader": "Ton accès est prêt : {apps}.",
-      "title": "Salut {name} 👋",
+      "title": "Salut {name}",
       "lead": "{owner} t'a ouvert l'accès à son serveur. Voici tout ce qu'il te faut pour en profiter.",
       "your_apps": "Tes applis",
       "sign_in_with": "Identifiant :",
@@ -375,8 +375,8 @@
     "new_app": {
       "subject": "Nouveau sur le serveur de {owner} : {app}",
       "preheader": "{app} est prête pour toi.",
-      "title": "Bonne nouvelle, {name} 🎉",
-      "lead": "{owner} vient de t'ouvrir {app}. Elle est prête : connecte-toi avec l'identifiant ci-dessous.",
+      "title": "{name}, une nouvelle appli t'attend",
+      "lead": "{owner} t'a ouvert l'accès à {app}. Tu peux t'y connecter dès maintenant avec l'identifiant ci-dessous.",
       "new_section": "Ta nouvelle application",
       "others": "Tes autres applications",
       "badge": "Nouveau",

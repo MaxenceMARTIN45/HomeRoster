@@ -219,7 +219,8 @@ def test_new_app_email_lists_the_new_app_first(roster, homelab, run):
     html = mail.get_body(("html",)).get_content()
     assert mail["Subject"] == "New on Alex's server: Open WebUI"
     assert html.index("Open WebUI") < html.index("Jellyfin") and "Your other apps" in html
-    assert "Good news, Sam" in html and "Install" not in html           # no VPN set-up steps: they have it
+    assert "Sam, a new app is waiting for you" in html and "Install" not in html   # no VPN set-up steps: they have it
+    assert 'vertical-align:3px;">\U0001F389</span>' in html                         # emoji raised by the template
     text = mail.get_body(("plain",)).get_content()
     assert text.index("YOUR NEW APP") < text.index("- Open WebUI") < text.index("YOUR OTHER APPS") < text.index("- Jellyfin")
 

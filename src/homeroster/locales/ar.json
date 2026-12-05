@@ -353,7 +353,7 @@
     "welcome": {
       "subject": "أهلًا بك في خادم {owner}",
       "preheader": "وصولك جاهز: {apps}.",
-      "title": "مرحبًا {name} 👋",
+      "title": "مرحبًا {name}",
       "lead": "فتح لك {owner} خادمه. إليك كل ما تحتاجه للبدء.",
       "your_apps": "تطبيقاتك",
       "sign_in_with": "سجّل الدخول باسم",
@@ -375,7 +375,7 @@
     "new_app": {
       "subject": "جديد على خادم {owner}: {app}",
       "preheader": "{app} جاهز لك.",
-      "title": "أخبار سارة يا {name} 🎉",
+      "title": "أخبار سارة يا {name}",
       "lead": "فتح لك {owner} للتو {app}. إنه جاهز: سجّل الدخول باسم المستخدم أدناه.",
       "new_section": "تطبيقك الجديد",
       "others": "تطبيقاتك الأخرى",
