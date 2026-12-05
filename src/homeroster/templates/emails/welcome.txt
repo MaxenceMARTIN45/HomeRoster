@@ -1,4 +1,4 @@
-{{ t('email.new_app.title', name=person.name) if new_app else t('email.welcome.title', name=person.name) }}
+{{ t('email.new_app.title', name=person.name) if new_app else t('email.welcome.title', name=person.name) }} {{ '🎉' if new_app else '👋' }}
 
 {{ t('email.new_app.lead', owner=owner, app=new_app) if new_app else t('email.welcome.lead', owner=owner) }}
 
