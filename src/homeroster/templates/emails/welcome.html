@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>{{ t('email.welcome.subject', owner=owner) }}</title>
+<title>{{ subject }}</title>
 <style>
   @media (prefers-color-scheme: dark) {
     .bg { background: #0e1015 !important; }
@@ -21,7 +21,7 @@
 {# One identity for the whole e-mail: violet to cyan, like the server's logo. #}
 {% set brand, brand_soft, brand_text = '#6647f5', '#efecff', '#5338e0' %}
 <body style="margin:0;padding:0;background:#f4f5f9;" class="bg">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ t('email.welcome.preheader', apps=apps|map(attribute='label')|join(', ')) }}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ t('email.new_app.preheader', app=new_app) if new_app else t('email.welcome.preheader', apps=apps|map(attribute='label')|join(', ')) }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#f4f5f9;">
 <tr><td align="center" style="padding:32px 12px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
@@ -37,16 +37,19 @@
         {% endif %}
         <td style="padding:0 12px;font-family:{{ font }};font-size:15px;font-weight:700;color:#ffffff;letter-spacing:.01em;">{{ t('email.server_of', owner=owner) }}</td>
       </tr></table>
-      <h1 class="h1" style="margin:26px 0 8px;font-family:{{ font }};font-size:28px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-.01em;">{{ t('email.welcome.title', name=person.name) }}</h1>
-      <p style="margin:0;font-family:{{ font }};font-size:16px;line-height:1.55;color:#eef0ff;">{{ t('email.welcome.lead', owner=owner) }}</p>
+      <h1 class="h1" style="margin:26px 0 8px;font-family:{{ font }};font-size:28px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-.01em;">{{ t('email.new_app.title', name=person.name) if new_app else t('email.welcome.title', name=person.name) }}</h1>
+      <p style="margin:0;font-family:{{ font }};font-size:16px;line-height:1.55;color:#eef0ff;">{{ t('email.new_app.lead', owner=owner, app=new_app) if new_app else t('email.welcome.lead', owner=owner) }}</p>
     </td></tr>
 
     <!-- Body -->
     <tr><td class="card pad" style="background:#ffffff;border:1px solid #e2e5ee;border-top:0;border-radius:0 0 24px 24px;padding:30px 32px;">
 
-      <p class="t3" style="margin:0 0 14px;font-family:{{ font }};font-size:12px;font-weight:700;color:#8a90a2;text-transform:uppercase;letter-spacing:.08em;">{{ t('email.welcome.your_apps') }}</p>
+      <p class="t3" style="margin:0 0 14px;font-family:{{ font }};font-size:12px;font-weight:700;color:#8a90a2;text-transform:uppercase;letter-spacing:.08em;">{{ t('email.new_app.new_section') if new_app else t('email.welcome.your_apps') }}</p>
       {% for a in apps %}
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-bottom:10px;">
+      {% if new_app and loop.index == 2 %}
+      <p class="t3" style="margin:22px 0 14px;font-family:{{ font }};font-size:12px;font-weight:700;color:#8a90a2;text-transform:uppercase;letter-spacing:.08em;">{{ t('email.new_app.others') }}</p>
+      {% endif %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-bottom:10px;{% if a.new %}border:2px solid {{ brand }};{% endif %}">
         <tr>
           <td width="62" valign="middle" style="padding:14px 0 14px 14px;">
             {% if a.logo_cid %}
@@ -61,7 +64,7 @@
             {% endif %}
           </td>
           <td valign="middle" style="padding:14px 12px;">
-            <p class="t1" style="margin:0;font-family:{{ font }};font-size:16px;font-weight:700;color:#11131a;">{{ a.label }}</p>
+            <p class="t1" style="margin:0;font-family:{{ font }};font-size:16px;font-weight:700;color:#11131a;">{{ a.label }}{% if a.new %} <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:{{ brand }};color:#ffffff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;">{{ t('email.new_app.badge') }}</span>{% endif %}</p>
             <p class="t3" style="margin:2px 0 0;font-family:{{ font }};font-size:13px;line-height:1.45;color:#8a90a2;">{{ a.description }}</p>
             <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:13px;line-height:1.45;color:#4b5163;">{{ t('email.welcome.sign_in_with') }} <strong>{{ a.login }}</strong>{% if a.via %} · {{ t('email.welcome.via', app=a.via) }}{% endif %}</p>
           </td>
@@ -72,6 +75,14 @@
       </table>
       {% endfor %}
 
+      {% if new_app %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-top:18px;">
+        <tr><td style="padding:16px 18px;">
+          <p class="t1" style="margin:0;font-family:{{ font }};font-size:14px;font-weight:700;color:#11131a;">🔐 {{ t('email.new_app.vpn_title', vpn=vpn_app) }}</p>
+          <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ t('email.new_app.vpn_text', vpn=vpn_app) }}</p>
+        </td></tr>
+      </table>
+      {% else %}
       <p class="t3" style="margin:26px 0 14px;font-family:{{ font }};font-size:12px;font-weight:700;color:#8a90a2;text-transform:uppercase;letter-spacing:.08em;">{{ t('email.welcome.how_it_works') }}</p>
       {% set steps = [
         (t('email.welcome.step1_title', vpn=vpn_app), t('email.welcome.step1_text', vpn=vpn_app)),
@@ -94,11 +105,12 @@
         </tr>
       </table>
       {% endfor %}
+      {% endif %}
 
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-top:18px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-top:{{ 10 if new_app else 18 }}px;">
         <tr><td style="padding:16px 18px;">
           <p class="t1" style="margin:0;font-family:{{ font }};font-size:14px;font-weight:700;color:#11131a;">🔒 {{ t('email.welcome.password_title') }}</p>
-          <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ t('email.welcome.password_text') }}</p>
+          <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ t('email.new_app.password_text', owner=owner) if new_app else t('email.welcome.password_text') }}</p>
         </td></tr>
       </table>
 
@@ -106,7 +118,7 @@
     </td></tr>
 
     <tr><td align="center" class="t3" style="padding:20px 10px;font-family:{{ font }};font-size:12px;color:#8a90a2;">
-      {{ t('email.footer', owner=owner) }}
+      {{ t('email.footer') }}
     </td></tr>
   </table>
 </td></tr>

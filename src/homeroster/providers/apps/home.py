@@ -153,7 +153,7 @@ class HomeAssistant(AppConnector):
 
     async def find(self, person: Person, parent: Account | None = None) -> Account | None:
         (users,) = await self._run({"type": "config/auth/list"})
-        wanted = {person.slug, person.name.lower()}
+        wanted = person.login_candidates
         user = next((u for u in users or [] if str(u.get("username") or "").lower() in wanted), None)
         return Account(user["id"], user["username"]) if user else None
 

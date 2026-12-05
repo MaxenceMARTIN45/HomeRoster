@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon, avatar, password_field, language_select, code_field %}
-{% block title %}{{ p.display_name }}{% endblock %}
+{% block title %}{{ p.display_name }} {{ p.last_name }}{% endblock %}
 {% block body_attrs %}data-open-qr="{{ open_qr }}"{% endblock %}
 {% block content %}
 {% set online = devices|selectattr('online')|list|length > 0 %}
 <a class="btn ghost sm" href="/people">{{ icon('chevron-left', 'sm') }}{{ t('people.title') }}</a>
 
 <div class="hero">
-  {{ avatar(p.display_name, online, 'xl') }}
+  {{ avatar((p.display_name ~ ' ' ~ p.last_name)|trim, online, 'xl') }}
   <div class="meta">
-    <h1>{{ p.display_name }}</h1>
+    <h1>{{ p.display_name }} {{ p.last_name }}</h1>
     <div class="row wrap mt-8">
       {% if p.is_admin %}<span class="chip accent">{{ icon('crown') }}{{ t('person.admin_all_apps') }}</span>{% endif %}
       <span class="chip {{ 'ok' if online }}"><span class="dot-live"></span>{{ t('person.online') if online else t('person.offline') }}</span>
@@ -139,6 +139,8 @@
     <form method="post" action="/people/{{ p.id }}/profile">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <div class="field"><label for="pn">{{ t('people.first_name') }}</label><input type="text" id="pn" name="display_name" value="{{ p.display_name }}" required maxlength="40"></div>
+      <div class="field"><label for="pln">{{ t('people.last_name') }}</label><input type="text" id="pln" name="last_name" value="{{ p.last_name }}" maxlength="40">
+        <span class="hint">{{ t('person.last_name_hint', slug=p.slug) }}</span></div>
       <div class="field"><label for="pe">{{ t('people.email') }}</label><input type="email" id="pe" name="email" value="{{ p.email }}" autocapitalize="off">
         <span class="hint">{{ t('person.email_hint') }}</span></div>
       <div class="field"><label for="pl">{{ t('people.language') }}</label>{{ language_select('language', p.language, 'pl') }}
@@ -169,6 +171,8 @@
       <div class="field mt-12"><label for="confirm">{{ t('person.type_to_confirm') }} <code>{{ p.display_name }}</code></label>
         <input type="text" id="confirm" name="confirm" required autocapitalize="off" autocomplete="off"></div>
       {{ code_field('del_code', t('auth.your_code')) }}
+      <input type="hidden" name="token" value="">
+      <p class="error-text mt-8" data-erase-error hidden></p>
       <button class="btn danger solid block mt-16" type="submit">{{ icon('trash') }}{{ t('person.delete_submit') }}</button>
     </form>
   </details>

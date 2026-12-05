@@ -45,8 +45,14 @@ PROBE_TIMEOUT = 6.0  # a service that does not answer within this is reported as
 HEALTH_MAX_AGE = 60.0  # the Status page reuses a health report this recent (its Test button forces a new one)
 
 
+#: The order apps are listed in, everywhere (pages and e-mails), by what they hold: films first, then photos,
+#: files, passwords, AI chats, and the rest. An app using another one comes right after it (Seerr after Jellyfin).
+DISPLAY_ORDER = ("media", "photos", "files", "vault", "chats", "requests", "account")
+
+
 def _order_by_dependency(apps: dict[str, AppConnector]) -> dict[str, AppConnector]:
-    """Parents first (Jellyfin before Seerr), otherwise keep the configuration order."""
+    """Each app followed by the apps signing in through it, families sorted by ``DISPLAY_ORDER``, then by
+    configuration order. A parent always comes before its children, so its account is created first."""
     for app in apps.values():
         if app.parent and app.parent not in apps:
             raise ValueError(f"app '{app.id}' uses '{app.parent}', which is not configured")
@@ -60,7 +66,24 @@ def _order_by_dependency(apps: dict[str, AppConnector]) -> dict[str, AppConnecto
             raise ValueError(f"circular 'uses' between apps: {' -> '.join((*seen, app.id))}")
         return 1 + depth(apps[app.parent], (*seen, app.id))
 
-    return dict(sorted(apps.items(), key=lambda item: depth(item[1])))
+    for app in apps.values():
+        depth(app)  # rejects circular "uses"
+    position = {app_id: i for i, app_id in enumerate(apps)}
+    rank = {kind: i for i, kind in enumerate(DISPLAY_ORDER)}
+
+    def key(app: AppConnector) -> tuple[int, int]:
+        return rank.get(app.data_kind, len(rank)), position[app.id]
+
+    ordered: dict[str, AppConnector] = {}
+
+    def add(app: AppConnector) -> None:
+        ordered[app.id] = app
+        for child in sorted((a for a in apps.values() if a.parent == app.id), key=key):
+            add(child)
+
+    for root in sorted((a for a in apps.values() if not a.parent), key=key):
+        add(root)
+    return ordered
 
 
 class Roster:
@@ -91,7 +114,7 @@ class Roster:
     @staticmethod
     def _person(row: sqlite3.Row) -> Person:
         return Person(id=row["id"], slug=row["slug"], name=row["display_name"], email=row["email"],
-                      language=row["language"])
+                      language=row["language"], last_name=row["last_name"])
 
     def app(self, app_id: str) -> AppConnector:
         try:
@@ -542,8 +565,10 @@ class Roster:
         data = await logos.load(setting, cache_dir=Path(self.config.data_dir) / "logos", fallback=fallback)
         return InlineImage(cid, data, logos.image_type(data) or "png") if data else None
 
-    async def welcome_message(self, pid: int) -> tuple[str, str, str, list[InlineImage]]:
-        """Subject, HTML, text and inline images of the welcome e-mail, in the person's language."""
+    async def welcome_message(self, pid: int, new_app: str | None = None) -> tuple[str, str, str, list[InlineImage]]:
+        """Subject, HTML, text and inline images of the welcome e-mail, in the person's language.
+
+        ``new_app``: the e-mail announcing an app just given, shown first, before the person's other apps."""
         row = db.person_by_id(pid)
         if row is None:
             raise ServiceError("HomeRoster", "errors.person_missing")
@@ -567,27 +592,39 @@ class Roster:
                 "logo_cid": image.cid if image else "",
                 # shown at its own proportions inside a 44 px square: a wide logo such as Nextcloud's is not squashed
                 "logo_size": logos.fit(image.data, 44) if image else (44, 44),
+                "new": app.id == new_app,
             })
+        apps.sort(key=lambda a: not a["new"])  # stable: the new app first, the others keep their order
+        new_label = self.app(new_app).label if new_app else ""
+        subject = (t("email.new_app.subject", lang, owner=self.config.owner, app=new_label) if new_app
+                   else t("email.welcome.subject", lang, owner=self.config.owner))
         ctx = {"person": person, "apps": apps, "owner": self.config.owner, "domain": self.config.domain,
                "vpn_app": self.vpn.client_app, "vpn_invite": self.vpn.invite_only,
                "homelab_logo_cid": homelab_logo.cid if homelab_logo else "",
                "homelab_logo_size": logos.fit(homelab_logo.data, 52) if homelab_logo else (52, 52),
-               "rtl": t("_meta.direction", lang) == "rtl"}
-        subject = t("email.welcome.subject", lang, owner=self.config.owner)
+               "rtl": t("_meta.direction", lang) == "rtl", "subject": subject, "new_app": new_label}
         html = render("emails/welcome.html", lang=lang, **ctx)
         text = render("emails/welcome.txt", lang=lang, **ctx)
         return subject, html, text, images
 
-    async def send_welcome(self, pid: int) -> str:
+    async def send_welcome(self, pid: int, new_app: str | None = None) -> str:
+        """The welcome e-mail, or with ``new_app`` the e-mail announcing an app just given."""
         person = self.person(pid)
         if not person.email:
             raise ServiceError(t("steps.email"), "errors.no_email")
         if not self.mail:
             raise ServiceError(t("steps.email"), "errors.not_configured")
-        subject, html, text, images = await self.welcome_message(pid)
+        subject, html, text, images = await self.welcome_message(pid, new_app)
         await self.mail.send(person.email, subject, html, text, images)
-        db.audit("welcome_sent", person.slug, person.email)
+        detail = f"{new_app} → {person.email}" if new_app else person.email
+        db.audit("new_app_sent" if new_app else "welcome_sent", person.slug, detail)
         return t("email.sent_to", email=person.email)
+
+    def has_account(self, pid: int, app_id: str) -> bool:
+        """The person can sign in to the app: their own account, or the one of the app it signs in through."""
+        accounts, app = db.accounts_of(pid), self.app(app_id)
+        row = accounts.get(app_id) or (accounts.get(app.parent) if app.parent else None)
+        return bool(row) and row["status"] != "disabled"
 
     # ================================================================== removal
 

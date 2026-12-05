@@ -89,6 +89,28 @@ def verify_totp(code: str, *, secret: str | None = None, consume: bool = True) -
     return False
 
 
+#: How long a checked code stays good for the action it was checked for (the deletion's 10-second countdown).
+CONFIRMATION_TTL = 120
+
+
+def issue_confirmation(scope: str) -> str:
+    """A single-use token proving a fresh code was checked for ``scope`` (e.g. ``delete:12``)."""
+    token = secrets.token_urlsafe(24)
+    now = time.time()
+    pending = {h: c for h, c in (db.kv_get("confirmations") or {}).items() if c["expires"] > now}
+    pending[_hash_token(token)] = {"scope": scope, "expires": now + CONFIRMATION_TTL}
+    db.kv_set("confirmations", pending)
+    return token
+
+
+def use_confirmation(token: str, scope: str) -> bool:
+    """True once for a token issued for ``scope`` less than ``CONFIRMATION_TTL`` seconds ago."""
+    pending = db.kv_get("confirmations") or {}
+    found = pending.pop(_hash_token(token or ""), None)
+    db.kv_set("confirmations", pending)
+    return bool(found) and found["scope"] == scope and found["expires"] > time.time()
+
+
 # ---------------------------------------------------------------- client IP and brute-force protection
 
 

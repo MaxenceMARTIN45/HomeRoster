@@ -37,12 +37,12 @@ class Emby(Jellyfin):
                                 headers={"X-Emby-Token": str(options.get("api_key") or "")})
 
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
-        if await self._find_user(person.name):
-            raise ServiceError(self.label, "errors.account_exists", login=person.name)
-        user = await self.http.request("POST", "/Users/New", json={"Name": person.name})
+        if await self._find_user(person.login_name):
+            raise ServiceError(self.label, "errors.account_exists", login=person.login_name)
+        user = await self.http.request("POST", "/Users/New", json={"Name": person.login_name})
         if not isinstance(user, dict) or not user.get("Id"):
             raise ServiceError(self.label, "errors.missing_id")
-        account = Account(user["Id"], user.get("Name") or person.name)
+        account = Account(user["Id"], user.get("Name") or person.login_name)
         if password:
             await self.set_password(account, password)
         return account
@@ -65,6 +65,7 @@ class Plex(AppConnector):
     default_icon = "movie"
     default_logo = "plex"
     login_kind = "email"
+    default_data_kind = "media"
     requires_email = True
     manages_password = False
 
@@ -168,7 +169,7 @@ class Audiobookshelf(AppConnector):
         return (await self.http.request("GET", "/api/users") or {}).get("users") or []
 
     async def find(self, person: Person, parent: Account | None = None) -> Account | None:
-        wanted = {person.slug, person.name.lower()}
+        wanted = person.login_candidates
         user = next((u for u in await self._users() if str(u.get("username", "")).lower() in wanted), None)
         return Account(user["id"], user["username"]) if user else None
 
@@ -230,7 +231,7 @@ class Navidrome(AppConnector):
         return ""
 
     async def find(self, person: Person, parent: Account | None = None) -> Account | None:
-        wanted = {person.slug, person.name.lower()}
+        wanted = person.login_candidates
         user = next((u for u in await self._api("GET", "/api/user") or []
                      if str(u.get("userName", "")).lower() in wanted), None)
         return Account(user["id"], user["userName"]) if user else None

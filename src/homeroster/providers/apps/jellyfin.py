@@ -50,7 +50,7 @@ class Jellyfin(AppConnector):
         return next((u for u in await self.http.request("GET", "/Users") or [] if u.get("Name", "").lower() in wanted), None)
 
     async def find(self, person: Person, parent: Account | None = None) -> Account | None:
-        user = await self._find_user(person.name, person.slug)
+        user = await self._find_user(*person.login_candidates)
         return Account(user["Id"], user["Name"]) if user else None
 
     async def accounts(self) -> list[Account] | None:
@@ -58,12 +58,16 @@ class Jellyfin(AppConnector):
         return [Account(u["Id"], u.get("Name", "")) for u in await self.http.request("GET", "/Users") or []]
 
     async def create(self, person: Person, password: str | None, parent: Account | None = None) -> Account:
-        if await self._find_user(person.name):
-            raise ServiceError(self.label, "errors.account_exists", login=person.name)
-        user = await self.http.request("POST", "/Users/New", json={"Name": person.name, "Password": password})
+        if await self._find_user(person.login_name):
+            raise ServiceError(self.label, "errors.account_exists", login=person.login_name)
+        user = await self.http.request("POST", "/Users/New", json={"Name": person.login_name, "Password": password})
         if not isinstance(user, dict) or not user.get("Id"):
             raise ServiceError(self.label, "errors.missing_id")
-        return Account(user["Id"], user.get("Name") or person.name)
+        return Account(user["Id"], user.get("Name") or person.login_name)
+
+    def default_login(self, person: Person) -> str:
+        # Jellyfin shows the login as the person's name (no separate display name): "Julia Martin", not julia_martin
+        return person.login_name
 
     async def set_password(self, account: Account, password: str) -> None:
         await self.http.request("POST", "/Users/Password", params={"userId": account.external_id},

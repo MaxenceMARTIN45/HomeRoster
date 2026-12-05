@@ -6,6 +6,7 @@ import asyncio
 import re
 import secrets
 import time
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Form, Request
@@ -14,7 +15,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from ... import db
 from ... import security as sec
 from ...i18n import current_language, languages, normalize, t
-from ...naming import DEVICE_RE, SLUG_RE, device_slug, slugify
+from ...naming import DEVICE_RE, SLUG_RE, device_slug, person_slug, slugify
 from ...providers.base import ServiceError
 from ...providers.vpn.base import INVITE_PREFIX
 from ..deps import EMAIL_RE, back, check_csrf, config, page, person_or_404, qr_svg, require_admin, roster
@@ -70,6 +71,7 @@ async def new_person_submit(request: Request):
     r = roster(request)
     cfg = config(request)
     name = str(form.get("display_name") or "").strip()
+    last_name = str(form.get("last_name") or "").strip()
     email = str(form.get("email") or "").strip()
     password = str(form.get("password") or "")
     language = normalize(str(form.get("language") or current_language()))
@@ -82,13 +84,17 @@ async def new_person_submit(request: Request):
             app_ids.add(parent)
             parent = r.apps[parent].parent
     send_email = bool(form.get("send_email"))
-    slug = slugify(str(form.get("slug") or name))
+    # The login: first_last, numbered when taken (julia_martin_2), unless the admin typed one
+    chosen = slugify(str(form.get("slug") or ""))
+    slug = chosen or person_slug(name, last_name, lambda s: db.person_by_slug(s) is not None)
     errors: dict[str, str] = {}
     if not name or len(name) > 40:
         errors["display_name"] = t("people.name_invalid")
+    if not last_name or len(last_name) > 40:
+        errors["last_name"] = t("people.last_name_invalid")
     if not SLUG_RE.fullmatch(slug or ""):
         errors["slug"] = t("people.slug_invalid")
-    elif db.person_by_slug(slug):
+    elif chosen and db.person_by_slug(slug):
         errors["slug"] = t("people.slug_taken", slug=slug)
     if not DEVICE_RE.fullmatch(device):
         errors["device"] = t("people.device_invalid")
@@ -104,10 +110,10 @@ async def new_person_submit(request: Request):
         elif password != str(form.get("password2") or ""):
             errors["password"] = t("password.mismatch")
     if errors:
-        kept = {k: form.get(k) for k in ("display_name", "slug", "email", "device")}
+        kept = {k: form.get(k) for k in ("display_name", "last_name", "slug", "email", "device")}
         return _new_form(request, s, {**kept, "apps": app_ids, "send_email": send_email, "language": language},
                          errors, status=400)
-    pid = db.create_person(slug, name, email, language)
+    pid = db.create_person(slug, name, email, language, last_name=last_name)
     db.set_grants(pid, app_ids)
     job_id = secrets.token_urlsafe(12)
     db.job_create(job_id, "creation", pid, r.plan_steps(app_ids, send_email))
@@ -152,18 +158,22 @@ async def person_page(request: Request, pid: int):
 
 @router.post("/people/{pid}/profile")
 async def person_update(request: Request, pid: int, csrf: str = Form(""), display_name: str = Form(...),
-                        email: str = Form(""), language: str = Form(""), is_admin: str = Form("")):
+                        last_name: str = Form(""), email: str = Form(""), language: str = Form(""),
+                        is_admin: str = Form("")):
     s = require_admin(request)
     check_csrf(s, csrf)
     person = person_or_404(pid)
-    display_name, email = display_name.strip(), email.strip()
+    display_name, last_name, email = display_name.strip(), last_name.strip(), email.strip()
     if not display_name or len(display_name) > 40:
         return back(f"/people/{pid}", t("people.name_invalid"), "error")
+    if len(last_name) > 40:
+        return back(f"/people/{pid}", t("people.last_name_invalid"), "error")
     if email and not EMAIL_RE.fullmatch(email):
         return back(f"/people/{pid}", t("people.email_invalid"), "error")
     language = language if language in languages() else person["language"]
-    db.run("UPDATE people SET display_name = ?, email = ?, language = ?, is_admin = ?, updated_at = ? WHERE id = ?",
-           (display_name, email, language, 1 if is_admin else 0, time.time(), pid))
+    # The login (slug) never changes: the VPN devices and the app accounts are named after it
+    db.run("UPDATE people SET display_name = ?, last_name = ?, email = ?, language = ?, is_admin = ?, updated_at = ? "
+           "WHERE id = ?", (display_name, last_name, email, language, 1 if is_admin else 0, time.time(), pid))
     if language != person["language"]:
         await roster(request).apply_language(pid)  # Jellyfin, Seerr, Nextcloud... follow the new language
     db.audit("profile_updated", person["slug"], f"admin={'yes' if is_admin else 'no'}")
@@ -178,7 +188,7 @@ async def person_app(request: Request, pid: int, app_id: str, csrf: str = Form("
                      password: str = Form("")):
     s = require_admin(request)
     check_csrf(s, csrf)
-    person_or_404(pid)
+    person = person_or_404(pid)
     r = roster(request)
     if app_id not in r.apps:
         return back(f"/people/{pid}", t("errors.unknown_app"), "error")
@@ -191,7 +201,17 @@ async def person_app(request: Request, pid: int, app_id: str, csrf: str = Form("
     else:
         result = await r.revoke(pid, app_id)
     ok = result["ok"] and result["sync"]["ok"]
-    return back(f"/people/{pid}", f"{r.apps[app_id].label}: {result['message']}", "ok" if ok else "error")
+    message = f"{r.apps[app_id].label}: {result['message']}"
+    if action == "grant" and ok and not person["is_admin"]:
+        # Tell the person about the app as soon as they can sign in to it; without an account, nothing to announce.
+        if not r.has_account(pid, app_id):
+            hint = t("email.new_app.create_account_first", app=r.apps[app_id].label)
+            return back(f"/people/{pid}", f"{message} · {hint}", "warn")
+        try:
+            message += f" · {t('email.new_app.sent', detail=await r.send_welcome(pid, new_app=app_id))}"
+        except ServiceError as e:
+            return back(f"/people/{pid}", f"{message} · {t('email.new_app.not_sent', error=e.message)}", "warn")
+    return back(f"/people/{pid}", message, "ok" if ok else "error")
 
 
 @router.post("/people/{pid}/password")
@@ -287,10 +307,13 @@ async def person_welcome(request: Request, pid: int, csrf: str = Form("")):
 
 @router.get("/people/{pid}/welcome/preview", response_class=HTMLResponse)
 async def person_welcome_preview(request: Request, pid: int):
-    """The welcome e-mail as the person will receive it (inline images served from /static)."""
+    """The welcome e-mail as the person will receive it (inline images served from /static); ``?new_app=<id>``:
+    the e-mail announcing that app."""
     require_admin(request)
     person_or_404(pid)
-    _, html, _, images = await roster(request).welcome_message(pid)
+    r = roster(request)
+    new_app = request.query_params.get("new_app") or None
+    _, html, _, images = await r.welcome_message(pid, new_app if new_app in r.apps else None)
     for image in images:
         html = html.replace(f'src="cid:{image.cid}"', f'src="/people/{pid}/welcome/logo/{image.cid}"')
     # E-mails rely on inline styles: allow them on this page only (still no script, no external resource).
@@ -320,15 +343,38 @@ async def person_link(request: Request, pid: int, csrf: str = Form("")):
     return back(f"/people/{pid}", t("people.linked", apps=", ".join(found) or t("people.linked_none")))
 
 
-@router.post("/people/{pid}/delete")
-async def person_delete(request: Request, pid: int, csrf: str = Form(""), confirm: str = Form(""),
-                        code: str = Form(""), delete_accounts: str = Form("")):
+def _confirm_problem(person: Any, confirm: str) -> str:
+    if confirm.strip().lower() not in (person["slug"], person["display_name"].lower()):
+        return t("people.confirm_name")
+    return ""
+
+
+@router.post("/people/{pid}/delete/check")
+async def person_delete_check(request: Request, pid: int, csrf: str = Form(""), confirm: str = Form(""),
+                              code: str = Form("")):
+    """Checks the name and the code before the red warning opens: its 10-second countdown would otherwise let a
+    correct code expire. Answers a single-use token that the deletion accepts instead of the code."""
     s = require_admin(request)
     check_csrf(s, csrf)
     person = person_or_404(pid)
-    if confirm.strip().lower() not in (person["slug"], person["display_name"].lower()):
-        return back(f"/people/{pid}", t("people.confirm_name"), "error")
-    if not sec.verify_totp(code):
+    problem = _confirm_problem(person, confirm)
+    if not problem and not sec.verify_totp(code):
+        problem = t("auth.code_wrong_nothing_deleted")
+    if problem:
+        return JSONResponse({"ok": False, "error": problem}, status_code=400)
+    return JSONResponse({"ok": True, "token": sec.issue_confirmation(f"delete:{pid}")})
+
+
+@router.post("/people/{pid}/delete")
+async def person_delete(request: Request, pid: int, csrf: str = Form(""), confirm: str = Form(""),
+                        code: str = Form(""), token: str = Form(""), delete_accounts: str = Form("")):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    person = person_or_404(pid)
+    problem = _confirm_problem(person, confirm)
+    if problem:
+        return back(f"/people/{pid}", problem, "error")
+    if not (sec.use_confirmation(token, f"delete:{pid}") if token else sec.verify_totp(code)):
         return back(f"/people/{pid}", t("auth.code_wrong_nothing_deleted"), "error")
     results = await roster(request).delete_person(pid, delete_accounts=bool(delete_accounts))
     detail = " · ".join(f"{x['label']}: {x['message']}" for x in results)

@@ -169,7 +169,8 @@ Updating: `git pull && bash scripts/install.sh --update`. The database schema is
 Add an entry with `connector: rest` (full syntax in `providers/apps/rest.py` and the Nextcloud example in
 `config/homeroster.example.yaml`). Required endpoints: `create`, `delete`. Optional: `find` (link existing
 accounts), `set_password`, `enable` + `disable` (both, to support disabling), `health` (+ `version` path).
-Placeholders: `{slug} {name} {email} {username} {password} {id} {login}`. Use `success` when the API answers
+Placeholders: `{slug} {name} {email} {username} {password} {id} {login}`, plus `{first_name} {last_name}
+{full_name}` (`{name}` is the first name). Use `success` when the API answers
 HTTP 200 with an error code in the body.
 Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lost. Test it with `docker exec homeroster python -m homeroster check`.
 
@@ -181,7 +182,11 @@ Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lo
    `supports_disable`, `manages_password`, `default_parent` as needed, and `default_data_kind` (what deleting
    the account erases, `base.DATA_KINDS`; `photos`, `files` and `vault` are shown in red before a person is deleted).
    `delete` must delete for good (no trash in the app): a trashed account usually keeps its e-mail taken.
-2. Implement `create` and `delete`; add `find`, `set_password`, `set_enabled`, `version` when the API allows.
+2. Names: log the person in with `person.slug` (`julia_martin`, numbered `julia_martin_2` when taken) and show
+   `person.name` (the first name only) wherever the app has a display name. An app whose login *is* the name it
+   shows (Jellyfin, Emby) uses `person.login_name` ("Julia Martin"). To link an existing account, match
+   `person.login_candidates`, never the first name alone.
+   Implement `create` and `delete`; add `find`, `set_password`, `set_enabled`, `version` when the API allows.
    Use `HttpService` for HTTP calls: it turns network and HTTP failures into translated `ServiceError`s.
    Raise `ServiceError(self.label, "errors.<key>", **params)` for your own errors.
 3. Add the module to `BUILTIN_MODULES` in `providers/registry.py` (or load it with `homeroster.plugins`), its
@@ -246,7 +251,13 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Templates must not contain inline `style=""` or `<script>` code (CSP); the only inline script is the JSON
   data block `#i18n`. E-mail templates are the exception (they are not served by the app, except the
   preview route, which sends its own CSP).
-* Destructive actions require CSRF and a fresh TOTP code.
+* Destructive actions require CSRF and a fresh TOTP code. Deleting a person checks the code first
+  (`/people/{id}/delete/check`), then deletes with the single-use token it returns (`security.issue_confirmation`):
+  the 10-second countdown of the red warning must not let a correct code expire.
+* Apps are listed in one order everywhere (pages, e-mails): `roster.DISPLAY_ORDER` by data kind, each app followed
+  by the apps signing in through it (Seerr right after Jellyfin), then the configuration order.
+* Granting an app to a non-admin who can sign in to it sends the new-app e-mail (`send_welcome(pid, new_app=...)`):
+  the new app first, then the others. Without an account, the admin is asked to create it first.
 * Keep dependencies minimal and pinned in `requirements.txt` (ranges in `pyproject.toml`).
 * Code, comments, docs and commit messages are in English.
 

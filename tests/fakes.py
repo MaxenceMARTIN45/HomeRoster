@@ -533,7 +533,7 @@ class FakeHomelab:
         if path == "/api/v1/users/all":
             return self.j({"users": self.owui_users, "total": len(self.owui_users)})
         if path == "/api/v1/auths/add":
-            user = {"id": f"ow-{len(self.owui_users)}", "email": body["email"], "role": body["role"]}
+            user = {"id": f"ow-{len(self.owui_users)}", "email": body["email"], "role": body["role"], "name": body.get("name")}
             self.owui_users.append(user)
             return self.j(user)
         if path.endswith("/update"):

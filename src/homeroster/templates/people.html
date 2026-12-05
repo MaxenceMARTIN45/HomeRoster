@@ -24,10 +24,10 @@
   <div class="search mb-12">{{ icon('search') }}<input type="search" id="search" placeholder="{{ t('people.search') }}" aria-label="{{ t('people.search') }}"></div>
   <div class="people">
     {% for r in rows %}
-    <a class="person-row" href="/people/{{ r.p.id }}" data-search="{{ r.p.slug }} {{ r.p.display_name|lower }}">
-      {{ avatar(r.p.display_name, r.online) }}
+    <a class="person-row" href="/people/{{ r.p.id }}" data-search="{{ r.p.slug }} {{ r.p.display_name|lower }} {{ r.p.last_name|lower }}">
+      {{ avatar((r.p.display_name ~ ' ' ~ r.p.last_name)|trim, r.online) }}
       <div class="meta">
-        <div class="name">{{ r.p.display_name }}{% if r.p.is_admin %}<span class="chip accent">{{ icon('crown') }}{{ t('people.admin') }}</span>{% endif %}</div>
+        <div class="name">{{ r.p.display_name }} {{ r.p.last_name }}{% if r.p.is_admin %}<span class="chip accent">{{ icon('crown') }}{{ t('people.admin') }}</span>{% endif %}</div>
         <div class="apps">
           {% if r.p.is_admin %}<span class="chip">{{ t('people.all_apps') }}</span>
           {% else %}{% for app in apps.values() if app.id in r.grants %}{{ app_chip(app) }}{% else %}<span class="chip">{{ t('people.no_apps') }}</span>{% endfor %}{% endif %}

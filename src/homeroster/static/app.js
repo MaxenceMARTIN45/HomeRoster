@@ -96,17 +96,18 @@
   /* --- Live preview of the id and device name ------------------------------------------------------------ */
   const slugify = (s) => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_").toLowerCase().slice(0, 32);
-  const nameInput = $("#display_name"), slugInput = $("#slug"), deviceInput = $("#device");
+  const nameInput = $("#display_name"), lastInput = $("#last_name"), slugInput = $("#slug"), deviceInput = $("#device");
   if (nameInput && slugInput) {
-    let touched = !!slugInput.value;
+    // The id is first_last (the server numbers it when taken); typing one in the field overrides it
     const preview = () => {
-      if (!touched) slugInput.value = slugify(nameInput.value);
-      const s = slugInput.value || t("slug_placeholder", "name");
+      slugInput.placeholder = slugify(`${nameInput.value} ${lastInput ? lastInput.value : ""}`);
+      const s = slugInput.value || slugInput.placeholder || t("slug_placeholder", "name");
       const d = slugify((deviceInput && deviceInput.value) || "") || "phone";
       $$("[data-peer-preview]").forEach((el) => { el.textContent = `${s} - ${d}`; });
     };
     nameInput.addEventListener("input", preview);
-    slugInput.addEventListener("input", () => { touched = true; slugInput.value = slugify(slugInput.value); preview(); });
+    if (lastInput) lastInput.addEventListener("input", preview);
+    slugInput.addEventListener("input", () => { slugInput.value = slugify(slugInput.value); preview(); });
     if (deviceInput) deviceInput.addEventListener("input", preview);
     preview();
   }
@@ -165,10 +166,31 @@
     let timer = null;
     let armed = false;
     const stop = () => { clearInterval(timer); timer = null; };
-    form.addEventListener("submit", (e) => {
+    const error = $("[data-erase-error]", form);
+    const submit = $("button[type=submit]", form);
+    form.addEventListener("submit", async (e) => {
       const withAccounts = $("[name=delete_accounts]", form);
       if (armed) return;
       e.preventDefault();
+      // The name and the code are checked first: a code typed correctly must not expire during the countdown.
+      error.hidden = true;
+      submit.disabled = true;
+      let answer;
+      try {
+        const response = await fetch(form.action + "/check", { method: "POST", body: new FormData(form), credentials: "same-origin" });
+        answer = await response.json();
+      } catch (_) {
+        answer = { ok: false, error: t("load_error", "Error") };
+      }
+      submit.disabled = false;
+      if (!answer.ok) {
+        error.textContent = answer.error;
+        error.hidden = false;
+        const code = $("[name=code]", form);
+        if (code) { code.value = ""; code.focus(); }
+        return;
+      }
+      $("[name=token]", form).value = answer.token;
       box.classList.toggle("keep-accounts", !!withAccounts && !withAccounts.checked);
       let left = ERASE_SECONDS;
       const tick = () => { label.textContent = t("erase_wait", "{s} s").replace("{s}", left); };

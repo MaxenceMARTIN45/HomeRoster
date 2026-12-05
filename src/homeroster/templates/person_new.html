@@ -21,6 +21,13 @@
         {% if errors.display_name %}<span class="error-text">{{ errors.display_name }}</span>{% endif %}
       </div>
       <div class="field">
+        <label for="last_name">{{ t('people.last_name') }}</label>
+        <input type="text" id="last_name" name="last_name" value="{{ form.last_name or '' }}" required maxlength="40"
+               autocapitalize="words" class="{{ 'invalid' if errors.last_name }}" placeholder="{{ t('new.last_name_placeholder') }}">
+        {% if errors.last_name %}<span class="error-text">{{ errors.last_name }}</span>
+        {% else %}<span class="hint">{{ t('new.names_hint') }}</span>{% endif %}
+      </div>
+      <div class="field">
         <label for="email">{{ t('people.email') }}</label>
         <input type="email" id="email" name="email" value="{{ form.email or '' }}" inputmode="email" autocapitalize="off"
                class="{{ 'invalid' if errors.email }}" placeholder="{{ t('new.email_placeholder') }}">
@@ -38,7 +45,8 @@
           <label for="slug">{{ t('people.slug') }}</label>
           <input type="text" id="slug" name="slug" value="{{ form.slug or '' }}" autocapitalize="off" spellcheck="false"
                  class="{{ 'invalid' if errors.slug }}">
-          {% if errors.slug %}<span class="error-text">{{ errors.slug }}</span>{% endif %}
+          {% if errors.slug %}<span class="error-text">{{ errors.slug }}</span>
+          {% else %}<span class="hint">{{ t('new.slug_hint') }}</span>{% endif %}
         </div>
         <div class="field">
           <label for="device">{{ t('new.first_device') }}</label>
