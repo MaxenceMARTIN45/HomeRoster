@@ -8,6 +8,8 @@ import time
 import pytest
 
 from homeroster import db
+from homeroster.providers.apps.base import Account, Person
+from homeroster.providers.base import ServiceError
 from homeroster.providers.vpn.wireguard import _x25519, generate_keypair, public_key
 
 SERVER_KEY = base64.b64encode(bytes(range(32))).decode()
@@ -180,3 +182,34 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     assert set(run(roster.apply_language(pid))) == {"Jellyfin", "Seerr", "Nextcloud"}
     assert homelab.seerr_settings[seerr_id]["locale"] == "fr" and homelab.nc_users["ana"]["language"] == "fr"
     assert homelab.nc_users["ana"]["locale"] == "fr_FR"                       # regional format follows
+
+
+def test_seerr_gives_member_permissions(make_roster, homelab, run):
+    """Own requests only, approved at once, recently added media: nothing that shows other people's requests."""
+    from homeroster.providers.apps.seerr import PERMISSIONS
+
+    from conftest import CONFIG
+
+    roster = make_roster()
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("ana", "Ana", "ana@example.com")
+    for app_id in ("jellyfin", "seerr"):
+        run(roster.ensure_account(pid, app_id, "Correct-Horse-12"))
+    granted = homelab.seerr_permissions[db.accounts_of(pid)["seerr"]["external_id"]]
+    assert granted == 32 + 128 + 67108864 + 4194304               # request, auto_approve, recent_view, create_issues
+    assert not granted & (PERMISSIONS["request_view"] | PERMISSIONS["manage_requests"] | PERMISSIONS["view_issues"])
+
+    seerr = make_roster(apps={**CONFIG["apps"], "seerr": {**CONFIG["apps"]["seerr"], "permissions": "Request, recent_view"}}).apps["seerr"]
+    assert seerr.permissions() == 32 + 67108864
+    seerr.options["permissions"] = ["request", "auto_approve"]
+    assert seerr.permissions() == 160
+    seerr.options["permissions"] = "seerr"                         # keep Seerr's own defaults
+    assert seerr.permissions() is None
+    seerr.options["permissions"] = "request, view_everything"
+    with pytest.raises(ServiceError) as error:
+        run(seerr.version())                                       # a typo shows on the Status page
+    assert "view_everything" in str(error.value)
+
+    seerr.options["permissions"] = ""
+    homelab.seerr_users.append({"id": 1, "jf": "owner", "email": ""})   # Seerr's owner cannot be changed
+    assert run(seerr.create(Person(0, "alex", "Alex", "", "en"), None, Account("owner", "alex"))).external_id == "1"

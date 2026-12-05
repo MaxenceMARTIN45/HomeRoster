@@ -420,6 +420,7 @@
     "parent_required": "मुख्य खाता ज़रूरी है",
     "database": "डेटाबेस: {detail}",
     "import_empty": "इम्पोर्ट से कुछ नहीं मिला",
+    "unknown_permissions": "अज्ञात अनुमतियाँ: {names}",
     "email_required": "इस ऐप को ईमेल पता चाहिए",
     "password_required": "खाता बनाने के लिए पासवर्ड चाहिए",
     "no_email": "कोई ईमेल पता नहीं",

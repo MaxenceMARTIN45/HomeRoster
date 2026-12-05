@@ -179,6 +179,9 @@ apps:
     url: http://192.168.1.21:5055
     api_key: ${SEERR_API_KEY}
     uses: jellyfin                       # Seerr signs in with the Jellyfin (or Plex, Emby) account
+    # Permissions of the accounts HomeRoster creates (default: request, auto_approve, recent_view,
+    # create_issues = own requests only, downloaded without approval). "seerr" keeps Seerr's defaults.
+    # permissions: request, auto_approve, recent_view, create_issues
 # <<<
 # >>> app: streamystats
 #   streamystats:

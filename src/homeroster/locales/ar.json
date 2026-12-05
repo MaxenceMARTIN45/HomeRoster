@@ -420,6 +420,7 @@
     "parent_required": "الحساب الرئيسي مطلوب",
     "database": "قاعدة البيانات: {detail}",
     "import_empty": "لم يُرجع الاستيراد شيئًا",
+    "unknown_permissions": "صلاحيات غير معروفة: {names}",
     "email_required": "يحتاج هذا التطبيق إلى عنوان بريد إلكتروني",
     "password_required": "يلزم إدخال كلمة مرور لإنشاء الحساب",
     "no_email": "لا عنوان بريد إلكتروني",
