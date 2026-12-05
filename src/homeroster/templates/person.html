@@ -33,36 +33,63 @@
     {% set has_access = p.is_admin or app.id in grants %}
     {% set acc = accounts.get(app.id) %}
     {% set parent_acc = accounts.get(app.parent) if app.parent else None %}
-    {% set needs_pw = not acc and (app.manages_password or (app.parent and not parent_acc)) %}
+    {% set state = states[app.id] %}
     <div class="app-line t-{{ app.color }}">
       <span class="app-icon">{{ icon(app.icon) }}</span>
       <div class="grow">
-        <div class="row"><strong>{{ app.label }}</strong>
+        <div class="row wrap"><strong>{{ app.label }}</strong>
           {% if has_access %}<span class="chip ok">{{ icon('check') }}{{ t('person.access') }}</span>{% else %}<span class="chip">{{ t('person.no_access') }}</span>{% endif %}
+          {% if state == 'disabled' %}<span class="chip warn" title="{{ t('person.disabled_with_access') if has_access else '' }}">{{ icon('alert') if has_access }}{{ t('person.account_disabled') }}</span>{% endif %}
         </div>
         <p class="faint">
-          {% if acc %}{{ t('person.sign_in_with') }} <code>{{ acc.login }}</code>{% if acc.status == 'disabled' %} · <span class="chip warn">{{ t('person.disabled') }}</span>{% endif %}
+          {% if acc %}{{ t('person.sign_in_with') }} <code>{{ acc.login }}</code>
           {% elif app.parent and parent_acc %}{{ t('person.uses_parent', parent=apps[app.parent].label) }}
           {% else %}{{ t('person.no_account') }}{% endif %}
         </p>
       </div>
-      {% if app.id in grants and not p.is_admin %}
-      <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}" data-confirm="{{ t('person.revoke_confirm', app=app.label, name=p.display_name) }}">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke">
-        <button class="btn sm danger" type="submit">{{ t('person.revoke') }}</button>
-      </form>
-      {% elif not needs_pw and not (p.is_admin and acc and acc.status != 'disabled') %}
-      <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="grant">
-        <button class="btn sm" type="submit">{{ t('person.reenable') if acc and acc.status == 'disabled' else (t('person.grant') if not p.is_admin else t('person.link')) }}</button>
-      </form>
-      {% endif %}
+      <div class="app-actions">
+        {# 1. The access: the person's VPN devices may open the app's URL (reverse proxy allow-list). #}
+        {% if p.is_admin %}
+        <span class="btn sm unavailable" role="button" aria-disabled="true" tabindex="0" title="{{ t('person.access_admin') }}">{{ t('person.revoke') }}</span>
+        {% elif app.id in grants %}
+        <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}" data-confirm="{{ t('person.revoke_confirm', app=app.label, name=p.display_name) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="revoke">
+          <button class="btn sm danger" type="submit">{{ t('person.revoke') }}</button>
+        </form>
+        {% else %}
+        <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="grant">
+          <button class="btn sm" type="submit">{{ t('person.grant') }}</button>
+        </form>
+        {% endif %}
+        {# 2. The account, in the app itself: create, disable or enable it. #}
+        {% if not acc and needs_pw[app.id] %}
+        <span class="btn sm unavailable" role="button" aria-disabled="true" tabindex="0" title="{{ t('person.account_create_below') }}">{{ t('person.no_account') }}</span>
+        {% elif not acc %}
+        <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="create">
+          <button class="btn sm" type="submit">{{ t('person.account_create') }}</button>
+        </form>
+        {% elif acc and acc.status == 'disabled' %}
+        <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="enable">
+          <button class="btn sm" type="submit">{{ t('person.account_enable') }}</button>
+        </form>
+        {% elif unavailable.get(app.id) %}
+        <span class="btn sm unavailable" role="button" aria-disabled="true" tabindex="0" title="{{ unavailable[app.id] }}">{{ t('person.account_enable') if state == 'disabled' else t('person.account_disable') }}</span>
+        {% else %}
+        <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}" data-confirm="{{ t('person.account_disable_confirm', app=app.label, name=p.display_name) }}{% if through[app.id] %} {{ t('person.account_disable_through', apps=through[app.id]|join(', ')) }}{% endif %}">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="disable">
+          <button class="btn sm danger" type="submit">{{ t('person.account_disable') }}</button>
+        </form>
+        {% endif %}
+      </div>
     </div>
-    {% if needs_pw and (app.id not in grants or not acc) %}
+    {% if not acc and needs_pw[app.id] %}
     <details class="more">
-      <summary>{{ icon('plus', 'sm') }}{{ t('person.create_account') if app.id in grants or p.is_admin else t('person.grant_app', app=app.label) }}</summary>
+      <summary>{{ icon('plus', 'sm') }}{{ t('person.create_account') if has_access else t('person.grant_app', app=app.label) }}</summary>
       <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}" class="stack">
-        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="grant">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ 'create' if has_access else 'grant' }}">
         {{ password_field('pw_' ~ app.id, t('person.new_account_password'), name='password') }}
         <button class="btn primary sm" type="submit">{{ icon('check', 'sm') }}{{ t('common.confirm') }}</button>
       </form>

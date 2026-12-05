@@ -170,21 +170,18 @@
     "no_email": "Sin correo",
     "added_on": "añadido el {date}",
     "apps": "Apps",
-    "apps_lead": "Quitar una app es inmediato. La cuenta se desactiva, no se elimina.",
+    "apps_lead": "Acceso: sus dispositivos pueden abrir la dirección de la app. Cuenta: puede iniciar sesión en ella. Uno nunca cambia el otro.",
     "access": "Acceso",
     "no_access": "Sin acceso",
     "sign_in_with": "Inicia sesión con",
-    "disabled": "desactivada",
     "uses_parent": "Usa la cuenta de {parent}",
     "no_account": "Sin cuenta",
     "no_account_short": "sin cuenta",
-    "revoke": "Quitar",
-    "revoke_confirm": "¿Cortar el acceso de {name} a {app}?",
-    "reenable": "Reactivar",
-    "grant": "Dar",
-    "link": "Vincular",
+    "revoke": "Quitar acceso",
+    "revoke_confirm": "¿Cortar el acceso de {name} a {app}? Su cuenta se queda como está.",
+    "grant": "Dar acceso",
     "create_account": "Crear la cuenta",
-    "grant_app": "Dar {app}",
+    "grant_app": "Dar acceso a {app} y crear la cuenta",
     "new_account_password": "Contraseña de la nueva cuenta",
     "devices": "Dispositivos VPN",
     "devices_lead": "Todos sus dispositivos comparten los mismos derechos, salvo uno llamado «tv…»: solo Jellyfin.",
@@ -220,7 +217,18 @@
     "invitation_pending": "Invitación aún sin usar",
     "tv_only": "TV · solo {apps}",
     "tv_none": "TV · sin acceso",
-    "invitation_ready": "invitación lista para {name}"
+    "invitation_ready": "invitación lista para {name}",
+    "access_admin": "Un admin abre todas las apps. Quítale el rol de admin para elegir sus apps.",
+    "account_disabled": "Cuenta desactivada",
+    "disabled_with_access": "Puede abrir la dirección pero no iniciar sesión hasta que se active la cuenta.",
+    "account_create": "Crear cuenta",
+    "account_create_below": "Crea la cuenta abajo, con su contraseña.",
+    "account_enable": "Activar cuenta",
+    "account_disable": "Desactivar cuenta",
+    "account_disable_confirm": "¿Desactivar la cuenta de {app} de {name}? Ya no podrá iniciar sesión. Se conservan su acceso y sus datos.",
+    "account_disable_through": "{apps} inician sesión con esta cuenta: también dejarán de funcionar.",
+    "account_through": "Inicia sesión con la cuenta de {app}: activa o desactiva esa.",
+    "account_no_disable": "{app} no puede desactivar una cuenta sin eliminarla. Quita el acceso en su lugar."
   },
   "erase": {
     "account": "Su cuenta y sus ajustes",
@@ -235,15 +243,14 @@
     "already_linked": "cuenta ya vinculada",
     "created": "cuenta creada",
     "created_via": "cuenta creada (inicia sesión con {app})",
-    "enabled": "cuenta reactivada",
+    "enabled": "cuenta activada",
     "disabled": "cuenta desactivada",
     "none": "ninguna cuenta vinculada",
     "access_cut": "acceso cortado",
-    "account_disabled": "cuenta de {app} desactivada",
-    "disable_failed": "no se pudo desactivar la cuenta: {error}",
     "follows": "sigue la contraseña de {app}",
     "password_replaced": "contraseña sustituida",
-    "deleted": "cuenta eliminada"
+    "deleted": "cuenta eliminada",
+    "access_given": "acceso dado"
   },
   "qr": {
     "title": "Código QR",
@@ -299,8 +306,8 @@
     "config_downloaded": "Configuración descargada",
     "device_added": "Dispositivo añadido",
     "device_removed": "Dispositivo eliminado",
-    "grant_added": "App dada",
-    "grant_removed": "App retirada",
+    "grant_added": "Acceso dado",
+    "grant_removed": "Acceso quitado",
     "import": "Importación",
     "login": "Inicio de sesión",
     "login_failed": "Inicio de sesión rechazado",
@@ -314,7 +321,9 @@
     "welcome_sent": "Correo de bienvenida",
     "new_app_sent": "Correo de nueva app",
     "services_changed": "Servicios modificados",
-    "account_adopted": "Cuenta vinculada"
+    "account_adopted": "Cuenta vinculada",
+    "account_disabled": "Cuenta desactivada",
+    "account_enabled": "Cuenta activada"
   },
   "settings": {
     "title": "Ajustes",
@@ -411,7 +420,8 @@
       "password_text": "Usa la contraseña que {owner} te dio para esta app. Puedes cambiarla en sus ajustes.",
       "sent": "correo {detail}",
       "not_sent": "correo no enviado: {error}",
-      "create_account_first": "todavía no hay cuenta en {app}: créala primero (campo de contraseña abajo) y la persona recibirá un correo"
+      "create_account_first": "todavía no hay cuenta en {app}: créala primero (campo de contraseña abajo) y la persona recibirá un correo",
+      "account_disabled": "la cuenta de {app} está desactivada: actívala para que pueda iniciar sesión (no se envió ningún e-mail)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "inicio de sesión SMTP rechazado (¿contraseña de aplicación?)",
     "smtp_send": "no se pudo enviar: {kind}",
     "file_write": "no se puede escribir {path} ({error})",
-    "invite_needs_email": "esta VPN invita por correo: añade primero su dirección"
+    "invite_needs_email": "esta VPN invita por correo: añade primero su dirección",
+    "no_account": "no hay cuenta en esta app",
+    "cannot_disable": "esta app no puede desactivar una cuenta sin eliminarla",
+    "disable_through": "inicia sesión con la cuenta de {app}: desactiva esa",
+    "unknown_action": "acción desconocida"
   },
   "js": {
     "show_password": "Mostrar la contraseña",

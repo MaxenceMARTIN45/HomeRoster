@@ -3,6 +3,9 @@
   POST /Users/New                    {Name, Password}
   POST /Users/Password?userId=ID     {NewPw, ResetPassword: false}   (an admin key needs no old password)
   POST /Users/{id}/Policy            FULL policy (read it, flip IsDisabled, send it back)
+Disabling an account: ``Policy.IsDisabled``. Jellyfin keeps the user, its history and settings, revokes its
+sessions and refuses its sign-in; an administrator cannot be disabled. Seerr and Streamystats sign in through
+Jellyfin, so a disabled Jellyfin account cannot sign in to them either.
   DELETE /Users/{id} · GET /Users · GET /System/Info/Public
 Jellyfin stores no e-mail: people sign in with their user name.
 """

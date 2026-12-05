@@ -22,6 +22,7 @@ Describe the app's user-management API and HomeRoster does the rest. Example (Ne
                          form: {userid: "{username}", password: "{password}", email: "{email}", displayName: "{name}"}}
           set_password: {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json",
                          form: {key: password, value: "{password}"}}
+          # disable + enable (both): the account button of the person page; without them it is greyed out
           disable:      {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/disable?format=json"}
           enable:       {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/enable?format=json"}
           delete:       {method: DELETE, path: "/ocs/v1.php/cloud/users/{id}?format=json"}

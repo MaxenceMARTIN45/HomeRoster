@@ -3,6 +3,9 @@
 People sign in to Streamystats with their Jellyfin user name and password: there is no account to create,
 Streamystats copies every Jellyfin user every minute. Giving the app only opens it on the reverse proxy.
 
+Disabling an account: Streamystats has none of its own; people sign in with their Jellyfin account, so
+disabling the Jellyfin account locks them out of Streamystats too.
+
 Streamystats has no API to delete a user, and its sync never removes one: a person deleted from Jellyfin
 would keep their name and history forever. HomeRoster therefore cleans its PostgreSQL database itself, in
 one transaction, right after the Jellyfin account is deleted (before it, the sync would bring them back):

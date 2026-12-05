@@ -127,6 +127,49 @@ def test_bulk_import_shows_the_changes_before_writing(roster):
         assert "sam = [&#34;seerr&#34;]" in page and "Import or update" in page
 
 
+def test_access_and_account_buttons_are_independent(roster, homelab):
+    """Each app line has two buttons: the access (proxy allow-list) and the account (in the app itself)."""
+    with _client(roster) as client:
+        _setup(client)
+        client.post("/settings/import", data={"csrf": _csrf(client.get("/settings").text),
+                                              "toml": 'admins = ["alex"]\n[users]\nsam = ["jellyfin", "seerr"]\n'})
+        pid = db.person_by_slug("sam")["id"]
+        db.run("UPDATE people SET email = 'sam@example.com' WHERE id = ?", (pid,))
+        page = client.get(f"/people/{pid}").text
+        assert "Create the account" in page and "Give access to Immich and create the account" in page
+        r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": _csrf(page), "action": "create",
+                                                               "password": "Peony-Moon-33"})
+        assert "account created" in r.text and "e-mail" in r.text                  # granted already: new-app e-mail
+        user = next(u for u in homelab.jf_users if u["Name"] == "Sam")
+        r = client.post(f"/people/{pid}/apps/seerr", data={"csrf": _csrf(page), "action": "create"})
+        assert "Seerr: account created (signs in with Jellyfin)" in r.text      # no password: through Jellyfin
+        page = client.get(f"/people/{pid}").text
+        assert page.count("Remove access") >= 2 and "Disable account" in page
+        assert "Signs in with the Jellyfin account: enable or disable that one." in page   # Seerr's greyed button
+        assert ' style="' not in page
+        csrf = _csrf(page)
+        jellyfin_list = homelab.acl("jellyfin")
+
+        r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": csrf, "action": "disable"})
+        assert "Jellyfin: account disabled" in r.text and user["Policy"]["IsDisabled"] is True
+        assert homelab.acl("jellyfin") == jellyfin_list and "jellyfin" in db.grants_of(pid)
+        assert "Enable account" in r.text and "Account disabled" in r.text
+
+        r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": csrf, "action": "revoke"})
+        assert "Jellyfin: access cut" in r.text and "jellyfin" not in db.grants_of(pid)
+        assert user["Policy"]["IsDisabled"] is True                                  # untouched by the access
+
+        mails = len(homelab.mails)
+        r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": csrf, "action": "grant"})
+        assert "the Jellyfin account is disabled" in r.text and len(homelab.mails) == mails   # no e-mail
+        assert user["Policy"]["IsDisabled"] is True
+
+        r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": csrf, "action": "enable"})
+        assert "Jellyfin: account enabled" in r.text and user["Policy"]["IsDisabled"] is False
+        r = client.post(f"/people/{pid}/apps/seerr", data={"csrf": csrf, "action": "disable"})
+        assert "disable that one" in r.text and db.accounts_of(pid)["seerr"]["status"] == "active"
+
+
 def test_login_requires_both_factors(roster):
     with _client(roster) as client:
         secret = _setup(client)

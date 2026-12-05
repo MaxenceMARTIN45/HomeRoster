@@ -264,6 +264,7 @@ apps:
 #       create:       {method: POST, path: "/ocs/v1.php/cloud/users?format=json", id: "{username}",
 #                      form: {userid: "{username}", password: "{password}", email: "{email}", displayName: "{name}"}}
 #       set_password: {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: password, value: "{password}"}}
+#       # disable + enable: the person page's account button (Nextcloud keeps the user and their files)
 #       disable:      {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/disable?format=json"}
 #       enable:       {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/enable?format=json"}
 #       delete:       {method: DELETE, path: "/ocs/v1.php/cloud/users/{id}?format=json"}

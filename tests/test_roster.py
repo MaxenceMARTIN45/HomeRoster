@@ -7,6 +7,7 @@ import pytest
 from homeroster import db, logos
 from homeroster.naming import is_tv, parse_device_name, person_slug, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
+from homeroster.providers.base import ServiceError
 
 from fakes import PNG
 
@@ -107,20 +108,106 @@ def test_full_creation_isolates_failures(roster, homelab, run):
     assert "10.8.0.14" in homelab.acl("jellyfin") and "10.8.0.14" not in homelab.acl("radarr")
 
 
-def test_revoke_disables_and_grant_reenables(roster, homelab, run):
+def _sam_with_jellyfin_and_seerr(roster, run) -> int:
+    """Sam (device 10.8.0.4) may open Jellyfin and Seerr, and has both accounts (Seerr signs in through Jellyfin)."""
+    roster.import_toml('admins = ["alex"]\n[users]\nsam = ["jellyfin", "seerr"]\n')
+    pid = db.person_by_slug("sam")["id"]
+    db.run("UPDATE people SET email = 'sam@example.com' WHERE id = ?", (pid,))
+    run(roster.ensure_account(pid, "seerr", "Correct-Horse-12"))
+    assert run(roster.sync_access(reason="test"))["ok"]
+    return pid
+
+
+def _audits(action: str) -> list[str]:
+    return [r["target"] for r in db.query("SELECT target FROM audit WHERE action = ? ORDER BY id", (action,))]
+
+
+def test_removing_access_keeps_the_account(roster, homelab, run):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+    user = next(u for u in homelab.jf_users if u["Name"] == "Sam")
+    assert "10.8.0.4" in homelab.acl("jellyfin")
+
+    result = run(roster.revoke(pid, "jellyfin"))
+    assert result["ok"] and "10.8.0.4" not in homelab.acl("jellyfin")          # the URL is closed at once
+    assert "10.8.0.4" in homelab.acl("seerr")                                   # the other app untouched
+    assert user["Policy"]["IsDisabled"] is False                                # the account is not touched
+    assert db.accounts_of(pid)["jellyfin"]["status"] == "active" and roster.has_account(pid, "jellyfin")
+    assert _audits("grant_removed") == ["sam → jellyfin"] and not _audits("account_disabled")
+
+    # Giving it back only opens the URL again: the existing account is reused, not created twice.
+    result = run(roster.grant(pid, "jellyfin"))
+    assert result["ok"] and result["account"] == "active" and "10.8.0.4" in homelab.acl("jellyfin")
+    assert len([u for u in homelab.jf_users if u["Name"] == "Sam"]) == 1
+
+
+def test_disabling_the_account_keeps_the_access(roster, homelab, run):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+    user = next(u for u in homelab.jf_users if u["Name"] == "Sam")
+    lists = {site: homelab.acl(site) for site in ("jellyfin", "seerr", "immich", "radarr")}
+
+    assert run(roster.set_account_enabled(pid, "jellyfin", False)) == "account disabled"
+    assert user["Policy"]["IsDisabled"] is True and user in homelab.jf_users     # disabled, never deleted
+    assert {site: homelab.acl(site) for site in lists} == lists                    # proxy allow-lists unchanged
+    assert db.grants_of(pid) == {"jellyfin", "seerr"}
+    assert run(roster.sync_access(reason="test"))["changed"] == []
+    # Seerr signs in through Jellyfin: it cannot be used either, and says so.
+    assert roster.account_state(pid, "jellyfin") == roster.account_state(pid, "seerr") == "disabled"
+    assert not roster.has_account(pid, "seerr")
+    assert _audits("account_disabled") == ["sam → jellyfin"] and not _audits("grant_removed")
+
+    assert run(roster.set_account_enabled(pid, "jellyfin", True)) == "account enabled"
+    assert user["Policy"]["IsDisabled"] is False and roster.account_state(pid, "seerr") == "active"
+    assert {site: homelab.acl(site) for site in lists} == lists
+    assert _audits("account_enabled") == ["sam → jellyfin"]
+
+
+def test_giving_access_leaves_a_disabled_account_disabled(roster, homelab, run):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+    user = next(u for u in homelab.jf_users if u["Name"] == "Sam")
+    run(roster.set_account_enabled(pid, "jellyfin", False))
+    run(roster.revoke(pid, "jellyfin"))
+    result = run(roster.grant(pid, "jellyfin"))
+    assert result["ok"] and result["account"] == "disabled" and "10.8.0.4" in homelab.acl("jellyfin")
+    assert user["Policy"]["IsDisabled"] is True
+
+
+def test_children_and_apps_that_cannot_disable(roster, homelab, run):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+    # Seerr has no disabled state: its account follows Jellyfin's, and disabling it alone is refused.
+    assert roster.signs_in_through("seerr") == "jellyfin" and not roster.can_disable("seerr")
+    with pytest.raises(ServiceError, match="Jellyfin"):
+        run(roster.set_account_enabled(pid, "seerr", False))
+    # Immich can only delete an account: refused, never deleted instead.
+    run(roster.ensure_account(pid, "immich", "Correct-Horse-12"))
+    assert not roster.can_disable("immich") and roster.can_disable("jellyfin") and roster.can_disable("openwebui")
+    with pytest.raises(ServiceError):
+        run(roster.set_account_enabled(pid, "immich", False))
+    assert homelab.immich_users and db.accounts_of(pid)["immich"]["status"] == "active"
+    # A "disabled" left by an older HomeRoster (proxy-only) can still be cleared.
+    db.set_account_status(pid, "immich", "disabled")
+    assert run(roster.set_account_enabled(pid, "immich", True)) == "account enabled"
+    assert db.accounts_of(pid)["immich"]["status"] == "active"
+    # Removing the parent's access keeps the child's: Seerr still opens and signs in with Jellyfin.
+    run(roster.revoke(pid, "jellyfin"))
+    assert "10.8.0.4" in homelab.acl("seerr") and roster.has_account(pid, "seerr")
+    # Open WebUI: a disabled account is a "pending" one, kept with its chats.
+    run(roster.ensure_account(pid, "openwebui", "Correct-Horse-12"))
+    run(roster.set_account_enabled(pid, "openwebui", False))
+    assert [u["role"] for u in homelab.owui_users] == ["pending"]
+    run(roster.set_account_enabled(pid, "openwebui", True))
+    assert [u["role"] for u in homelab.owui_users] == ["user"]
+
+
+def test_giving_access_without_a_password_creates_no_account(roster, homelab, run):
     roster.import_toml('admins = ["alex"]\n')
     pid = db.create_person("zoe", "Zoé", "zoe@example.com")
-    assert run(roster.grant(pid, "jellyfin", "Correct-Horse-12"))["ok"]
-    assert run(roster.grant(pid, "seerr", None))["ok"]
-    user = next(u for u in homelab.jf_users if u["Name"] == "Zoé")
-    # Jellyfin stays enabled while Seerr (which signs in through it) is still granted.
-    run(roster.revoke(pid, "jellyfin"))
-    assert user["Policy"]["IsDisabled"] is False
-    run(roster.revoke(pid, "seerr"))
-    assert user["Policy"]["IsDisabled"] is True
-    assert db.accounts_of(pid)["jellyfin"]["status"] == "disabled"
-    assert run(roster.grant(pid, "jellyfin", None))["ok"]
-    assert user["Policy"]["IsDisabled"] is False
+    result = run(roster.grant(pid, "jellyfin"))
+    assert result["ok"] and result["account"] == "none" and "jellyfin" in db.grants_of(pid)
+    assert not homelab.jf_users or all(u["Name"] != "Zoé" for u in homelab.jf_users)
+    # With the password, the account is created with the access (and Seerr, signing in through it, needs none).
+    assert run(roster.grant(pid, "jellyfin", "Correct-Horse-12"))["account"] == "active"
+    result = run(roster.grant(pid, "seerr"))
+    assert result["ok"] and result["account"] == "active" and "seerr" in db.accounts_of(pid)
 
 
 def test_reset_password_follows_parent(roster, homelab, run):

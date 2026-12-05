@@ -11,6 +11,8 @@
   The interface language is stored per user and only the user may change it (``frontend/set_user_data``):
   right after creating the account, HomeRoster signs in once as the person, saves their language and revokes
   that session. Home Assistant cannot follow a later change of language, the person changes it in their profile.
+  Disabling an account: ``config/auth/update`` with ``is_active: false``. Home Assistant keeps the user, revokes
+  its refresh tokens and refuses new ones; the owner cannot be deactivated.
 """
 
 from __future__ import annotations

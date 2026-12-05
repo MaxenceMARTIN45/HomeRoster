@@ -109,7 +109,8 @@ async def _accounts() -> None:
         for app_id in db.grants_of(person["id"]):
             await roster.ensure_account(person["id"], app_id, "Demo-Password-2026")
     await roster.sync_access(reason="demo")
-    db.set_account_status(db.person_by_slug("jb")["id"], "immich", "disabled")
+    # Alex may open Open WebUI but cannot sign in to it: the access and the account are separate.
+    await roster.set_account_enabled(db.person_by_slug("alex")["id"], "openwebui", False)
 
 
 asyncio.run(_accounts())

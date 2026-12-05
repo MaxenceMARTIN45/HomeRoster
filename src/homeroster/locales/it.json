@@ -170,21 +170,18 @@
     "no_email": "Nessuna e-mail",
     "added_on": "aggiunto il {date}",
     "apps": "App",
-    "apps_lead": "Togliere un'app ha effetto immediato. L'account viene disattivato, non eliminato.",
+    "apps_lead": "Accesso: i suoi dispositivi possono aprire l'indirizzo dell'app. Account: può accedervi. L'uno non cambia mai l'altro.",
     "access": "Accesso",
     "no_access": "Nessun accesso",
     "sign_in_with": "Accede con",
-    "disabled": "disattivato",
     "uses_parent": "Usa l'account {parent}",
     "no_account": "Nessun account",
     "no_account_short": "nessun account",
-    "revoke": "Togli",
-    "revoke_confirm": "Tagliare l'accesso di {name} a {app}?",
-    "reenable": "Riattiva",
-    "grant": "Concedi",
-    "link": "Collega",
+    "revoke": "Togli accesso",
+    "revoke_confirm": "Togliere a {name} l'accesso a {app}? Il suo account resta com'è.",
+    "grant": "Dai accesso",
     "create_account": "Crea l'account",
-    "grant_app": "Concedi {app}",
+    "grant_app": "Dai accesso a {app} e crea l'account",
     "new_account_password": "Password del nuovo account",
     "devices": "Dispositivi VPN",
     "devices_lead": "Tutti i suoi dispositivi condividono gli stessi diritti, tranne uno chiamato «tv…»: solo Jellyfin.",
@@ -220,7 +217,18 @@
     "invitation_pending": "Invito non ancora usato",
     "tv_only": "TV · solo {apps}",
     "tv_none": "TV · nessun accesso",
-    "invitation_ready": "invito pronto per {name}"
+    "invitation_ready": "invito pronto per {name}",
+    "access_admin": "Un admin apre tutte le app. Togli il ruolo admin per scegliere le sue app.",
+    "account_disabled": "Account disattivato",
+    "disabled_with_access": "Può aprire l'indirizzo ma non accedere finché l'account non è attivato.",
+    "account_create": "Crea account",
+    "account_create_below": "Crea l'account qui sotto, con la sua password.",
+    "account_enable": "Attiva account",
+    "account_disable": "Disattiva account",
+    "account_disable_confirm": "Disattivare l'account {app} di {name}? Non potrà più accedere. Il suo accesso e i suoi dati restano.",
+    "account_disable_through": "{apps} accedono con questo account: smetteranno anche loro di funzionare.",
+    "account_through": "Accede con l'account {app}: attiva o disattiva quello.",
+    "account_no_disable": "{app} non può disattivare un account senza eliminarlo. Togli invece l'accesso."
   },
   "erase": {
     "account": "Il suo account e le sue impostazioni",
@@ -235,15 +243,14 @@
     "already_linked": "account già collegato",
     "created": "account creato",
     "created_via": "account creato (accede con {app})",
-    "enabled": "account riattivato",
+    "enabled": "account attivato",
     "disabled": "account disattivato",
     "none": "nessun account collegato",
     "access_cut": "accesso tagliato",
-    "account_disabled": "account {app} disattivato",
-    "disable_failed": "impossibile disattivare l'account: {error}",
     "follows": "segue la password di {app}",
     "password_replaced": "password sostituita",
-    "deleted": "account eliminato"
+    "deleted": "account eliminato",
+    "access_given": "accesso dato"
   },
   "qr": {
     "title": "Codice QR",
@@ -299,8 +306,8 @@
     "config_downloaded": "Configurazione scaricata",
     "device_added": "Dispositivo aggiunto",
     "device_removed": "Dispositivo rimosso",
-    "grant_added": "App concessa",
-    "grant_removed": "App tolta",
+    "grant_added": "Accesso dato",
+    "grant_removed": "Accesso tolto",
     "import": "Importazione",
     "login": "Accesso",
     "login_failed": "Accesso rifiutato",
@@ -314,7 +321,9 @@
     "welcome_sent": "E-mail di benvenuto",
     "new_app_sent": "E-mail nuova app",
     "services_changed": "Servizi modificati",
-    "account_adopted": "Account collegato"
+    "account_adopted": "Account collegato",
+    "account_disabled": "Account disattivato",
+    "account_enabled": "Account attivato"
   },
   "settings": {
     "title": "Impostazioni",
@@ -411,7 +420,8 @@
       "password_text": "Usa la password che {owner} ti ha dato per questa app. Puoi cambiarla nelle sue impostazioni.",
       "sent": "e-mail {detail}",
       "not_sent": "e-mail non inviata: {error}",
-      "create_account_first": "ancora nessun account in {app}: crealo prima (campo password qui sotto), poi la persona riceverà un'e-mail"
+      "create_account_first": "ancora nessun account in {app}: crealo prima (campo password qui sotto), poi la persona riceverà un'e-mail",
+      "account_disabled": "l'account {app} è disattivato: attivalo perché possa accedere (nessuna e-mail inviata)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "accesso SMTP rifiutato (password per le app?)",
     "smtp_send": "invio impossibile: {kind}",
     "file_write": "impossibile scrivere {path} ({error})",
-    "invite_needs_email": "questa VPN invita via e-mail: aggiungi prima il suo indirizzo"
+    "invite_needs_email": "questa VPN invita via e-mail: aggiungi prima il suo indirizzo",
+    "no_account": "nessun account in questa app",
+    "cannot_disable": "questa app non può disattivare un account senza eliminarlo",
+    "disable_through": "accede con l'account {app}: disattiva quello",
+    "unknown_action": "azione sconosciuta"
   },
   "js": {
     "show_password": "Mostra la password",

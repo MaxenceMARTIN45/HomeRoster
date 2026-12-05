@@ -150,9 +150,20 @@ async def person_page(request: Request, pid: int):
     s = require_admin(request)
     person = person_or_404(pid)
     devices, vpn_error = await _devices_safe(request)
-    return page(request, "person.html", s, p=person, grants=db.grants_of(pid), accounts=db.accounts_of(pid),
+    r = roster(request)
+    accounts = db.accounts_of(pid)
+    states = {a: r.account_state(pid, a, accounts) for a in r.apps}
+    # What the account button says when the app cannot disable an account without deleting it.
+    unavailable = {a.id: (t("person.account_through", app=r.apps[r.signs_in_through(a.id)].label)
+                          if r.signs_in_through(a.id) else t("person.account_no_disable", app=a.label))
+                   for a in r.apps.values() if not r.can_disable(a.id)}
+    # Apps that stop working too when this account is disabled (Seerr and Streamystats with Jellyfin).
+    through = {a: [c.label for c in r.apps.values() if r.signs_in_through(c.id) == a] for a in r.apps}
+    return page(request, "person.html", s, p=person, grants=db.grants_of(pid), accounts=accounts,
+                states=states, unavailable=unavailable, through=through,
+                needs_pw={a: r.needs_password(pid, a) for a in r.apps},
                 devices=devices.get(person["slug"], []), vpn_error=vpn_error, suggestion=sec.generate_password(),
-                tv_apps=[roster(request).app(a).label for a in roster(request).tv_apps(person)],
+                tv_apps=[r.app(a).label for a in r.tv_apps(person)],
                 open_qr=request.query_params.get("qr", ""))
 
 
@@ -192,26 +203,51 @@ async def person_app(request: Request, pid: int, app_id: str, csrf: str = Form("
     r = roster(request)
     if app_id not in r.apps:
         return back(f"/people/{pid}", t("errors.unknown_app"), "error")
-    if action == "grant":
-        if password:
-            problem = sec.password_problem(password)
-            if problem:
-                return back(f"/people/{pid}", problem, "error")
+    label = r.apps[app_id].label
+    if password and action in ("grant", "create"):
+        problem = sec.password_problem(password)
+        if problem:
+            return back(f"/people/{pid}", problem, "error")
+    # Two independent controls: the access (grant / revoke: the proxy allow-list) and the account in the app
+    # (create / enable / disable). One never changes the other.
+    if action in ("enable", "disable", "create"):
+        try:
+            if action == "create":
+                message = f"{label}: {await r.create_account(pid, app_id, password or None)}"
+            else:
+                message = f"{label}: {await r.set_account_enabled(pid, app_id, action == 'enable')}"
+        except ServiceError as e:
+            return back(f"/people/{pid}", f"{label}: {e.message}", "error")
+        if action != "create" or person["is_admin"] or app_id not in db.grants_of(pid):
+            return back(f"/people/{pid}", message)
+        return await _announce(request, pid, app_id, message)
+    if action == "revoke":
+        result = await r.revoke(pid, app_id)
+    elif action == "grant":
         result = await r.grant(pid, app_id, password or None)
     else:
-        result = await r.revoke(pid, app_id)
+        return back(f"/people/{pid}", t("errors.unknown_action"), "error")
     ok = result["ok"] and result["sync"]["ok"]
-    message = f"{r.apps[app_id].label}: {result['message']}"
+    message = f"{label}: {result['message']}"
     if action == "grant" and ok and not person["is_admin"]:
-        # Tell the person about the app as soon as they can sign in to it; without an account, nothing to announce.
-        if not r.has_account(pid, app_id):
-            hint = t("email.new_app.create_account_first", app=r.apps[app_id].label)
-            return back(f"/people/{pid}", f"{message} · {hint}", "warn")
-        try:
-            message += f" · {t('email.new_app.sent', detail=await r.send_welcome(pid, new_app=app_id))}"
-        except ServiceError as e:
-            return back(f"/people/{pid}", f"{message} · {t('email.new_app.not_sent', error=e.message)}", "warn")
+        return await _announce(request, pid, app_id, message)
     return back(f"/people/{pid}", message, "ok" if ok else "error")
+
+
+async def _announce(request: Request, pid: int, app_id: str, message: str) -> Response:
+    """The new-app e-mail, once the person has the access and an active account: they can sign in."""
+    r = roster(request)
+    label = r.apps[app_id].label
+    state = r.account_state(pid, app_id)
+    if state == "disabled":
+        return back(f"/people/{pid}", f"{message} · {t('email.new_app.account_disabled', app=label)}", "warn")
+    if not r.has_account(pid, app_id):
+        return back(f"/people/{pid}", f"{message} · {t('email.new_app.create_account_first', app=label)}", "warn")
+    try:
+        message += f" · {t('email.new_app.sent', detail=await r.send_welcome(pid, new_app=app_id))}"
+    except ServiceError as e:
+        return back(f"/people/{pid}", f"{message} · {t('email.new_app.not_sent', error=e.message)}", "warn")
+    return back(f"/people/{pid}", message)
 
 
 @router.post("/people/{pid}/password")

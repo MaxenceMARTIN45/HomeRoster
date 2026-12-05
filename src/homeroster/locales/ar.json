@@ -170,21 +170,18 @@
     "no_email": "لا بريد إلكتروني",
     "added_on": "أُضيف في {date}",
     "apps": "التطبيقات",
-    "apps_lead": "سحب تطبيق يسري فورًا. يُعطَّل الحساب ولا يُحذف.",
+    "apps_lead": "الوصول: يمكن لأجهزته فتح عنوان التطبيق. الحساب: يمكنه تسجيل الدخول إليه. أحدهما لا يغيّر الآخر أبدًا.",
     "access": "الوصول",
     "no_access": "لا وصول",
     "sign_in_with": "الدخول باسم",
-    "disabled": "معطّل",
     "uses_parent": "يستخدم حساب {parent}",
     "no_account": "لا حساب",
     "no_account_short": "لا حساب",
-    "revoke": "سحب",
-    "revoke_confirm": "قطع وصول {name} إلى {app}؟",
-    "reenable": "إعادة التفعيل",
-    "grant": "منح",
-    "link": "ربط",
+    "revoke": "إزالة الوصول",
+    "revoke_confirm": "قطع وصول {name} إلى {app}؟ يبقى حسابه كما هو.",
+    "grant": "منح الوصول",
     "create_account": "إنشاء الحساب",
-    "grant_app": "منح {app}",
+    "grant_app": "منح الوصول إلى {app} وإنشاء الحساب",
     "new_account_password": "كلمة مرور الحساب الجديد",
     "devices": "أجهزة VPN",
     "devices_lead": "كل أجهزته تتشارك الصلاحيات نفسها، باستثناء جهاز اسمه «tv…»: Jellyfin فقط.",
@@ -220,7 +217,18 @@
     "invitation_pending": "لم تُستخدم الدعوة بعد",
     "tv_only": "تلفاز · {apps} فقط",
     "tv_none": "تلفاز · لا وصول",
-    "invitation_ready": "الدعوة جاهزة لـ {name}"
+    "invitation_ready": "الدعوة جاهزة لـ {name}",
+    "access_admin": "المسؤول يفتح كل التطبيقات. أزل دور المسؤول لاختيار تطبيقاته.",
+    "account_disabled": "الحساب معطّل",
+    "disabled_with_access": "يمكنه فتح العنوان لكن لا يمكنه تسجيل الدخول حتى يُفعَّل الحساب.",
+    "account_create": "إنشاء الحساب",
+    "account_create_below": "أنشئ الحساب أدناه مع كلمة مروره.",
+    "account_enable": "تفعيل الحساب",
+    "account_disable": "تعطيل الحساب",
+    "account_disable_confirm": "تعطيل حساب {app} الخاص بـ {name}؟ لن يتمكن من تسجيل الدخول. يُحتفظ بوصوله وبياناته.",
+    "account_disable_through": "{apps} تسجّل الدخول بهذا الحساب: ستتوقف عن العمل أيضًا.",
+    "account_through": "يسجّل الدخول بحساب {app}: فعّل ذلك الحساب أو عطّله.",
+    "account_no_disable": "لا يستطيع {app} تعطيل حساب دون حذفه. أزل الوصول بدلًا من ذلك."
   },
   "erase": {
     "account": "حسابه وإعداداته",
@@ -235,15 +243,14 @@
     "already_linked": "الحساب مرتبط بالفعل",
     "created": "تم إنشاء الحساب",
     "created_via": "تم إنشاء الحساب (الدخول عبر {app})",
-    "enabled": "أُعيد تفعيل الحساب",
+    "enabled": "تم تفعيل الحساب",
     "disabled": "تم تعطيل الحساب",
     "none": "لا حساب مرتبط",
     "access_cut": "تم قطع الوصول",
-    "account_disabled": "تم تعطيل حساب {app}",
-    "disable_failed": "تعذّر تعطيل الحساب: {error}",
     "follows": "يتبع كلمة مرور {app}",
     "password_replaced": "تم استبدال كلمة المرور",
-    "deleted": "تم حذف الحساب"
+    "deleted": "تم حذف الحساب",
+    "access_given": "تم منح الوصول"
   },
   "qr": {
     "title": "رمز QR",
@@ -299,8 +306,8 @@
     "config_downloaded": "تنزيل الإعدادات",
     "device_added": "إضافة جهاز",
     "device_removed": "إزالة جهاز",
-    "grant_added": "منح تطبيق",
-    "grant_removed": "سحب تطبيق",
+    "grant_added": "تم منح الوصول",
+    "grant_removed": "تمت إزالة الوصول",
     "import": "استيراد",
     "login": "تسجيل دخول",
     "login_failed": "رفض تسجيل الدخول",
@@ -314,7 +321,9 @@
     "welcome_sent": "رسالة الترحيب",
     "new_app_sent": "بريد التطبيق الجديد",
     "services_changed": "تغيير الخدمات",
-    "account_adopted": "تم ربط الحساب"
+    "account_adopted": "تم ربط الحساب",
+    "account_disabled": "تم تعطيل الحساب",
+    "account_enabled": "تم تفعيل الحساب"
   },
   "settings": {
     "title": "الإعدادات",
@@ -411,7 +420,8 @@
       "password_text": "استخدم كلمة المرور التي أعطاك إياها {owner} لهذا التطبيق. يمكنك تغييرها من إعداداته.",
       "sent": "البريد {detail}",
       "not_sent": "لم يُرسل البريد: {error}",
-      "create_account_first": "لا يوجد حساب في {app} بعد: أنشئه أولًا (حقل كلمة المرور أدناه)، ثم يتلقى الشخص بريدًا"
+      "create_account_first": "لا يوجد حساب في {app} بعد: أنشئه أولًا (حقل كلمة المرور أدناه)، ثم يتلقى الشخص بريدًا",
+      "account_disabled": "حساب {app} معطّل: فعّله ليتمكن من تسجيل الدخول (لم يُرسل أي بريد)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "رُفض تسجيل الدخول إلى SMTP (كلمة مرور التطبيق؟)",
     "smtp_send": "تعذّر الإرسال: {kind}",
     "file_write": "تعذّرت الكتابة في {path} ({error})",
-    "invite_needs_email": "يدعو هذا الـ VPN عبر البريد: أضف عنوان بريده أولًا"
+    "invite_needs_email": "يدعو هذا الـ VPN عبر البريد: أضف عنوان بريده أولًا",
+    "no_account": "لا يوجد حساب في هذا التطبيق",
+    "cannot_disable": "لا يستطيع هذا التطبيق تعطيل حساب دون حذفه",
+    "disable_through": "يسجّل الدخول بحساب {app}: عطّل ذلك الحساب",
+    "unknown_action": "إجراء غير معروف"
   },
   "js": {
     "show_password": "إظهار كلمة المرور",

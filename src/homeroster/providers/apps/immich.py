@@ -7,6 +7,10 @@ The API key must belong to an admin and have the permissions
   DELETE /api/admin/users/{id} {force: true}      (deleted at once with their photos: no Immich trash)
   GET  /api/admin/users · GET /api/server/version
 People sign in to Immich with their e-mail address.
+Disabling an account: impossible. Immich's admin API has no disabled or locked state (UserAdminUpdateDto:
+email, password, pinCode, name, avatarColor, storageLabel, shouldChangePassword, quotaSizeInBytes, isAdmin);
+its only other way is a soft delete, purged after the trash delay. HomeRoster never deletes to disable, so
+``supports_disable`` is False: removing the access is the way to block someone.
 """
 
 from __future__ import annotations

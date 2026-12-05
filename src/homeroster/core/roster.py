@@ -310,68 +310,96 @@ class Roster:
                 done.append(app.label)
         return done
 
+    # A person's access to an app is two independent things:
+    # - the access (``grants``): their VPN devices may open the app's URL through the reverse proxy;
+    # - the account, in the app itself: created, then active or disabled (``accounts.status``).
+    # Giving or removing the access never touches the account, and the reverse.
+
     async def create_account(self, pid: int, app_id: str, password: str | None) -> str:
-        """Create (or re-enable) the person's account in one app. Returns a short message."""
-        row = db.accounts_of(pid).get(app_id)
-        if row:
-            if row["status"] == "disabled":
-                return await self.set_account_enabled(pid, app_id, True)
+        """Create the person's account in one app (and its parent's). Returns a short message."""
+        if app_id in db.accounts_of(pid):
             return t("accounts.already_linked")
         await self.ensure_account(pid, app_id, password)
         app = self.app(app_id)
         return t("accounts.created_via", app=self.app(app.parent).label) if app.parent else t("accounts.created")
 
+    def needs_password(self, pid: int, app_id: str) -> bool:
+        """Creating the person's account in the app needs a password: it, or a parent without an account yet,
+        has its own."""
+        if app_id in db.accounts_of(pid):
+            return False
+        app = self.app(app_id)
+        return app.manages_password or bool(app.parent and self.needs_password(pid, app.parent))
+
+    def signs_in_through(self, app_id: str) -> str | None:
+        """The app whose account the person signs in with when it has no password of its own (Seerr and
+        Streamystats: Jellyfin), else None."""
+        app = self.app(app_id)
+        return app.parent if app.parent and not app.manages_password else None
+
+    def account_state(self, pid: int, app_id: str, accounts: dict[str, Any] | None = None) -> str:
+        """``none``, ``active`` or ``disabled``: whether the person can sign in to the app. An app signing in
+        through another one (Seerr through Jellyfin) is disabled when that account is."""
+        accounts = db.accounts_of(pid) if accounts is None else accounts
+        through = self.signs_in_through(app_id)
+        row = accounts.get(app_id)
+        parent = self.account_state(pid, through, accounts) if through else "none"
+        if row is None and parent == "none":
+            return "none"
+        if (row is not None and row["status"] == "disabled") or parent == "disabled":
+            return "disabled"
+        return "active"
+
+    def can_disable(self, app_id: str) -> bool:
+        """The account button is offered: the app disables an account without deleting it."""
+        return self.app(app_id).supports_disable and not self.signs_in_through(app_id)
+
     async def set_account_enabled(self, pid: int, app_id: str, enabled: bool) -> str:
+        """Disable or re-enable the person's account in the app itself. The proxy access is not touched.
+
+        Raises ServiceError when there is no account, or when the app cannot disable one without deleting it
+        (enabling such an account only clears a "disabled" left by an older HomeRoster)."""
+        app = self.app(app_id)
         row = db.accounts_of(pid).get(app_id)
         if not row:
-            return t("accounts.none")
-        app = self.app(app_id)
+            raise ServiceError(app.label, "errors.no_account")
         if app.supports_disable:
             await app.set_enabled(self._account(row), enabled)  # type: ignore[arg-type]
-        # Apps without a "disabled" state are blocked by the reverse proxy only.
+        elif not enabled:
+            through = self.signs_in_through(app_id)
+            if through:
+                raise ServiceError(app.label, "errors.disable_through", app=self.app(through).label)
+            raise ServiceError(app.label, "errors.cannot_disable")
         db.set_account_status(pid, app_id, "active" if enabled else "disabled")
+        db.audit("account_enabled" if enabled else "account_disabled", f"{self.person(pid).slug} → {app_id}",
+                 row["login"])
         return t("accounts.enabled") if enabled else t("accounts.disabled")
 
-    def _needed(self, app_id: str, grants: set[str]) -> bool:
-        """An account stays enabled while its app, or an app signing in through it, is granted."""
-        return app_id in grants or any(self._needed(child, grants) for child in self.children_of(app_id))
+    async def grant(self, pid: int, app_id: str, password: str | None = None) -> dict[str, Any]:
+        """Give the access: the person's devices may open the app's URL.
 
-    async def grant(self, pid: int, app_id: str, password: str | None) -> dict[str, Any]:
-        """Give an app: proxy access plus an account (created or re-enabled)."""
-        app = self.app(app_id)
-        out: dict[str, Any] = {"app": app_id, "ok": True, "message": ""}
+        Without an account yet, it is created when it can be (``password`` given, or none needed: Seerr with a
+        Jellyfin account). An account disabled in the app stays disabled: ``account`` in the result says so."""
+        out: dict[str, Any] = {"app": app_id, "ok": True, "message": t("accounts.access_given")}
+        self.app(app_id)
         db.set_grants(pid, db.grants_of(pid) | {app_id})
-        try:
-            out["message"] = await self.create_account(pid, app_id, password)
-            if app.parent:
-                parent_row = db.accounts_of(pid).get(app.parent)
-                if parent_row and parent_row["status"] == "disabled":
-                    await self.set_account_enabled(pid, app.parent, True)
-        except Exception as e:
-            out.update(ok=False, message=error_message(e))
+        if app_id not in db.accounts_of(pid) and (password or not self.needs_password(pid, app_id)):
+            try:
+                out["message"] += f", {await self.create_account(pid, app_id, password)}"
+            except Exception as e:
+                out.update(ok=False, message=error_message(e))
         sync = await self.sync_access(reason=f"grant {app_id}")
+        out["account"] = self.account_state(pid, app_id)
         db.audit("grant_added", f"{self.person(pid).slug} → {app_id}", out["message"], out["ok"] and sync["ok"])
         return {**out, "sync": sync}
 
     async def revoke(self, pid: int, app_id: str) -> dict[str, Any]:
-        """Take an app away: proxy access is cut at once; the account is disabled, not deleted."""
-        app = self.app(app_id)
-        grants = db.grants_of(pid) - {app_id}
-        db.set_grants(pid, grants)
+        """Remove the access: the person's devices can no longer open the app's URL. The account is not
+        touched (disable it with ``set_account_enabled``)."""
+        self.app(app_id)
+        db.set_grants(pid, db.grants_of(pid) - {app_id})
         sync = await self.sync_access(reason=f"revoke {app_id}")
-        notes = [t("accounts.access_cut")]
-        accounts = db.accounts_of(pid)
-        for target in filter(None, (app_id, app.parent)):
-            row = accounts.get(target)
-            if not row or row["status"] == "disabled" or self._needed(target, grants):
-                continue
-            try:
-                await self.set_account_enabled(pid, target, False)
-                if self.app(target).supports_disable:
-                    notes.append(t("accounts.account_disabled", app=self.app(target).label))
-            except Exception as e:
-                notes.append(t("accounts.disable_failed", error=error_message(e)))
-        message = ", ".join(notes)
+        message = t("accounts.access_cut")
         db.audit("grant_removed", f"{self.person(pid).slug} → {app_id}", message, sync["ok"])
         return {"app": app_id, "ok": sync["ok"], "message": message if sync["ok"] else sync.get("error", ""), "sync": sync}
 
@@ -622,10 +650,12 @@ class Roster:
         return t("email.sent_to", email=person.email)
 
     def has_account(self, pid: int, app_id: str) -> bool:
-        """The person can sign in to the app: their own account, or the one of the app it signs in through."""
-        accounts, app = db.accounts_of(pid), self.app(app_id)
-        row = accounts.get(app_id) or (accounts.get(app.parent) if app.parent else None)
-        return bool(row) and row["status"] != "disabled"
+        """The person can sign in to the app: their own account, or the one of the app it signs in through,
+        not disabled."""
+        app = self.app(app_id)
+        if app.parent and app_id not in db.accounts_of(pid):
+            return self.has_account(pid, app.parent)
+        return self.account_state(pid, app_id) == "active"
 
     # ================================================================== removal
 
