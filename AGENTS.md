@@ -108,7 +108,7 @@ This is the most important part. Get it wrong and people either lose access or g
 7. **When the sync runs:** every `sync_interval` seconds, and right after any change (grant, revoke, device
    added or removed, profile saved, person created or removed, import).
 8. **Access and account are independent.** The person page shows two buttons per app:
-   * **Access** (*Give access* / *Remove access*, `Roster.grant` / `Roster.revoke`, audit `grant_added` /
+   * **VPN access** (*Give VPN access* / *Remove VPN access*, `Roster.grant` / `Roster.revoke`, audit `grant_added` /
      `grant_removed`): the `grants` row, so whether the person's devices are in `allowed[app_id]`. It never
      disables, enables or deletes the account. Removing it cuts the URL at once.
    * **Account** (*Disable account* / *Enable account*, `Roster.set_account_enabled`, audit `account_disabled` /

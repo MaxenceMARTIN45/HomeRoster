@@ -228,7 +228,7 @@ pick your language, create the admin account and scan the two-factor QR code. Th
 | **Jellyfin** | Dashboard → *API Keys* | A key named `HomeRoster`. *Disable account* sets the user's `IsDisabled` policy (Seerr and Streamystats follow it) |
 | **Seerr** | Settings → *General* | The API key |
 | **Streamystats** | Its PostgreSQL (no API key) | A database role allowed to delete one person's data, see [Streamystats](#streamystats) below. People sign in with their Jellyfin account |
-| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete`. Immich cannot disable an account without deleting it: use *Remove access* |
+| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete`. Immich cannot disable an account without deleting it: use *Remove VPN access* |
 | **Open WebUI** | Admin panel → Settings → *General* | Enable API keys, then create one in your account settings (`sk-…`). *Disable account* sets the role to `pending` |
 | **Plex** | Your server's XML, or a browser session | Your `X-Plex-Token`. Family and friends are invited to your server by e-mail and sign in with their own Plex account |
 | **Emby** | Settings → *API Keys* | A new key |
@@ -264,7 +264,7 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 | I want to… | In HomeRoster |
 |---|---|
 | Add a relative or a friend | **+** → name, e-mail, password (they can type it), apps → **Create** → let them scan the QR code |
-| Give or take an app | Their page → *Apps* → **Give access** / **Remove access**: only the app's address, at once; their account is not touched |
+| Give or take an app | Their page → *Apps* → **Give VPN access** / **Remove VPN access**: only the app's address through the VPN, at once; their account is not touched |
 | Lock or unlock an account | Their page → *Apps* → **Disable account** / **Enable account**: only signing in to the app; their access and data stay (greyed out when the app cannot disable an account) |
 | Add a device (TV, laptop…) | Their page → *VPN devices* → *Add a device* → QR code |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |
