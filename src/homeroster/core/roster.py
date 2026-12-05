@@ -10,6 +10,7 @@ Rules that matter:
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import sqlite3
 import time
@@ -21,7 +22,7 @@ from typing import Any
 from .. import db, logos
 from ..config import Config
 from ..i18n import localized, t
-from ..naming import device_name, is_tv, parse_device_name
+from ..naming import SLUG_RE, device_name, is_tv, parse_device_name
 from ..providers.apps.base import Account, AppConnector, Person
 from ..providers.base import Health, ServiceError, error_message
 from ..providers.mail.base import InlineImage, Mailer
@@ -669,30 +670,72 @@ class Roster:
 
     # ================================================================== bulk import
 
-    def import_toml(self, text: str) -> dict[str, list[str]]:
-        """Import people and grants: ``admins = ["alex"]`` and a ``[users]`` table ``bob = ["jellyfin"]``."""
+    def export_toml(self) -> str:
+        """Everybody and their apps, in the import format: importing it back changes nothing."""
+        people = db.people()
+        admins = [p["slug"] for p in people if p["is_admin"]]
+        lines = [f"admins = {_toml_list(admins)}", "", "[users]"]
+        order = list(self.apps)
+        for p in sorted(people, key=lambda p: p["slug"]):
+            apps = sorted(db.grants_of(p["id"]), key=lambda a: (order.index(a) if a in order else len(order), a))
+            if apps or not p["is_admin"]:
+                lines.append(f"{p['slug']} = {_toml_list(apps)}")
+        return "\n".join(lines) + "\n"
+
+    def plan_import(self, text: str) -> dict[str, Any]:
+        """What importing ``text`` would change, without writing anything.
+
+        ``admins = ["alex"]`` and a ``[users]`` table ``bob = ["jellyfin"]``. Each person listed gets exactly
+        these apps and is an admin only when in ``admins``; the people not listed are left as they are.
+        Returns {"changes": [{slug, name, new, admin, was_admin, added, removed}], "unchanged": [slug],
+        "ignored": ["slug:app"]}. Raises ValueError for unreadable content or an invalid login.
+        """
         data = tomllib.loads(text)
-        created: list[str] = []
-        updated: list[str] = []
-        ignored: list[str] = []
         admins = {str(a).strip().lower() for a in data.get("admins", [])}
-        users = {str(k).strip().lower(): {str(a) for a in v} for k, v in (data.get("users") or {}).items()}
+        table = data.get("users") or {}
+        if not isinstance(table, dict) or not all(isinstance(v, list) for v in table.values()):
+            raise ValueError(t("settings.import_bad_users"))
+        users = {str(k).strip().lower(): {str(a) for a in v} for k, v in table.items()}
+        bad = sorted(slug for slug in admins | set(users) if not SLUG_RE.match(slug))
+        if bad:
+            raise ValueError(t("settings.import_bad_slug", slugs=", ".join(bad)))
+        changes: list[dict[str, Any]] = []
+        unchanged: list[str] = []
+        ignored: list[str] = []
         for slug in sorted(admins | set(users)):
             apps = {a for a in users.get(slug, set()) if a in self.apps}
             ignored += [f"{slug}:{a}" for a in sorted(users.get(slug, set()) - apps)]
             existing = db.person_by_slug(slug)
+            before = db.grants_of(existing["id"]) if existing else set()
+            change = {"slug": slug, "name": existing["display_name"] if existing else slug.replace("_", " ").title(),
+                      "new": existing is None, "admin": slug in admins,
+                      "was_admin": bool(existing and existing["is_admin"]), "apps": sorted(apps),
+                      "added": sorted(apps - before), "removed": sorted(before - apps)}
+            if existing and change["admin"] == change["was_admin"] and apps == before:
+                unchanged.append(slug)
+            else:
+                changes.append(change)
+        return {"changes": changes, "unchanged": unchanged, "ignored": ignored}
+
+    def import_toml(self, text: str) -> dict[str, list[str]]:
+        """Apply ``plan_import(text)``: create the new people, set the rights and admin status of the others."""
+        plan = self.plan_import(text)
+        created: list[str] = []
+        updated: list[str] = []
+        for change in plan["changes"]:
+            existing = db.person_by_slug(change["slug"])
             if existing:
                 pid = existing["id"]
                 db.run("UPDATE people SET is_admin = ?, updated_at = ? WHERE id = ?",
-                       (1 if slug in admins else 0, time.time(), pid))
-                updated.append(slug)
+                       (1 if change["admin"] else 0, time.time(), pid))
+                updated.append(change["slug"])
             else:
-                pid = db.create_person(slug, slug.replace("_", " ").title(), language=self.config.language,
-                                       is_admin=slug in admins)
-                created.append(slug)
-            db.set_grants(pid, apps)
-        db.audit("import", "", f"created: {created} · updated: {updated} · ignored: {ignored}")
-        return {"created": created, "updated": updated, "ignored": ignored}
+                pid = db.create_person(change["slug"], change["name"], language=self.config.language,
+                                       is_admin=change["admin"])
+                created.append(change["slug"])
+            db.set_grants(pid, set(change["apps"]))
+        db.audit("import", "", f"created: {created} · updated: {updated} · ignored: {plan['ignored']}")
+        return {"created": created, "updated": updated, "ignored": plan["ignored"]}
 
     # ================================================================== status
 
@@ -725,3 +768,8 @@ class Roster:
         report = list(await asyncio.gather(*probes))
         self._health = (time.time(), report)
         return report
+
+
+def _toml_list(items: list[str]) -> str:
+    """["a", "b"]: JSON strings are valid TOML basic strings."""
+    return "[" + ", ".join(json.dumps(item) for item in items) + "]"

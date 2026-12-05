@@ -37,16 +37,11 @@
 
   <div class="card">
     <div class="card-head"><div><h2>{{ t('settings.import_title') }}</h2><p class="faint sub">{{ t('settings.import_lead') }}</p></div></div>
-    <form method="post" action="/settings/import">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <div class="field">
-        <label for="toml">{{ t('settings.import_content') }}</label>
-        <textarea id="toml" name="toml" required spellcheck="false" placeholder='admins = ["admin"]&#10;&#10;[users]&#10;maxence = ["jellyfin", "seerr", "immich"]'></textarea>
-        <span class="hint">{{ t('settings.import_hint') }}</span>
-      </div>
-      <button class="btn primary block mt-16" type="submit">{{ icon('upload') }}{{ t('settings.import') }}</button>
-    </form>
-    {% if people_count %}<p class="hint mt-12">{{ t('settings.import_existing', n=people_count) }}</p>{% endif %}
+    <p class="muted small">{{ t('settings.import_count', people=people_count, admins=admins_count) }}</p>
+    <div class="btn-row mt-16">
+      <button class="btn" type="button" data-dialog="state-dialog">{{ icon('eye') }}{{ t('settings.state_open') }}</button>
+      <button class="btn primary" type="button" data-dialog="import-dialog">{{ icon('upload') }}{{ t('settings.import_first' if not people_count else 'settings.import') }}</button>
+    </div>
   </div>
 
   <div class="card">
@@ -66,4 +61,46 @@
 </div>
 
 <form method="post" action="/logout"><button class="btn ghost block" type="submit">{{ icon('logout') }}{{ t('nav.sign_out') }}</button></form>
+
+{# The people and their apps, as the import reads them: a copy of the database, not a file. #}
+<dialog id="state-dialog" class="wide" data-modal aria-labelledby="state-title">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="state-title">{{ t('settings.state_title') }}</h2>
+      <button class="btn ghost icon-only" type="button" data-close aria-label="{{ t('common.close') }}">{{ icon('x') }}</button>
+    </div>
+    <p class="muted small">{{ t('settings.state_lead') }}</p>
+    <pre class="toml" id="state-toml">{{ roster_toml }}</pre>
+    <details class="more">
+      <summary>{{ icon('chevron-right', 'sm') }}{{ t('settings.state_where') }}</summary>
+      <p class="muted small">{{ t('settings.state_where_text') }}</p>
+      <code class="path">{{ db_path }}</code>
+    </details>
+    <div class="btn-row end">
+      <button class="btn" type="button" data-copy="state-toml">{{ icon('check') }}<span>{{ t('settings.state_copy') }}</span></button>
+      <a class="btn" href="/settings/export.toml">{{ icon('download') }}{{ t('settings.state_download') }}</a>
+      <button class="btn primary" type="button" data-dialog="import-dialog" data-fill="toml" data-from="state-toml">{{ icon('edit') }}{{ t('settings.state_edit') }}</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="import-dialog" class="wide" data-modal aria-labelledby="import-title">
+  <form method="post" action="/settings/import/preview" class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="import-title">{{ t('settings.import_title') }}</h2>
+      <button class="btn ghost icon-only" type="button" data-close aria-label="{{ t('common.close') }}">{{ icon('x') }}</button>
+    </div>
+    <p class="muted small">{{ t('settings.import_rules') }}</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="field">
+      <label for="toml">{{ t('settings.import_content') }}</label>
+      <textarea id="toml" name="toml" required spellcheck="false" rows="12" placeholder='admins = ["alex"]&#10;&#10;[users]&#10;julia_martin = ["jellyfin", "seerr", "immich"]'></textarea>
+      <span class="hint">{{ t('settings.import_hint') }}</span>
+    </div>
+    <div class="btn-row end">
+      {% if people_count %}<button class="btn" type="button" data-fill="toml" data-from="state-toml">{{ icon('refresh') }}{{ t('settings.import_from_state') }}</button>{% endif %}
+      <button class="btn primary" type="submit">{{ icon('eye') }}{{ t('settings.import_preview') }}</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}
