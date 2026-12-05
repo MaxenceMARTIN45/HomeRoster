@@ -284,6 +284,14 @@ input.invalid { border-color: var(--err); }
 .device-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--bg-soft); color: var(--text-2); display: grid; place-items: center; flex: none; }
 .app-line { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .app-line:last-child { border-bottom: 0; }
+.app-line { flex-wrap: wrap; }
+.app-line > .grow { min-width: 160px; }
+/* Access and account, side by side: the same two columns on every line, below the name on a narrow card. */
+.app-actions { display: grid; grid-template-columns: repeat(2, minmax(118px, 1fr)); gap: 8px; margin-left: auto; }
+.app-actions form, .app-actions .btn { width: 100%; }
+.btn.unavailable { opacity: .45; cursor: not-allowed; }
+.btn.unavailable:hover { background: var(--bg-elev); }
+.btn.unavailable:active { transform: none; }
 details.more { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
 details.more > summary { cursor: pointer; list-style: none; font-weight: 600; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
 details.more > summary::-webkit-details-marker { display: none; }

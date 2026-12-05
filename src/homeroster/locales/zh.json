@@ -170,21 +170,18 @@
     "no_email": "无电子邮件",
     "added_on": "添加于 {date}",
     "apps": "应用",
-    "apps_lead": "移除应用会立即生效。账户会被停用，而不是删除。",
+    "apps_lead": "访问：其设备可以打开应用的地址。账户：可以登录应用。两者互不影响。",
     "access": "访问",
     "no_access": "无访问权限",
     "sign_in_with": "登录方式",
-    "disabled": "已停用",
     "uses_parent": "使用 {parent} 账户",
     "no_account": "无账户",
     "no_account_short": "无账户",
-    "revoke": "移除",
-    "revoke_confirm": "要取消 {name} 对 {app} 的访问吗？",
-    "reenable": "重新启用",
-    "grant": "授予",
-    "link": "关联",
+    "revoke": "移除访问",
+    "revoke_confirm": "切断 {name} 对 {app} 的访问？其账户保持不变。",
+    "grant": "授予访问",
     "create_account": "创建账户",
-    "grant_app": "授予 {app}",
+    "grant_app": "授予 {app} 的访问并创建账户",
     "new_account_password": "新账户的密码",
     "devices": "VPN 设备",
     "devices_lead": "其所有设备共享相同的权限，名为“tv…”的设备除外：仅 Jellyfin。",
@@ -220,7 +217,18 @@
     "invitation_pending": "邀请尚未使用",
     "tv_only": "电视 · 仅 {apps}",
     "tv_none": "电视 · 无访问权限",
-    "invitation_ready": "{name} 的邀请已就绪"
+    "invitation_ready": "{name} 的邀请已就绪",
+    "access_admin": "管理员可以打开所有应用。移除管理员角色后才能选择其应用。",
+    "account_disabled": "账户已停用",
+    "disabled_with_access": "可以打开地址，但在账户启用之前无法登录。",
+    "account_create": "创建账户",
+    "account_create_below": "在下方创建账户并设置密码。",
+    "account_enable": "启用账户",
+    "account_disable": "停用账户",
+    "account_disable_confirm": "停用 {name} 的 {app} 账户？其将无法再登录。访问和数据都会保留。",
+    "account_disable_through": "{apps} 使用此账户登录：它们也将无法使用。",
+    "account_through": "使用 {app} 账户登录：请启用或停用该账户。",
+    "account_no_disable": "{app} 无法在不删除账户的情况下停用账户。请改为移除访问。"
   },
   "erase": {
     "account": "其账户和设置",
@@ -235,15 +243,14 @@
     "already_linked": "账户已关联",
     "created": "账户已创建",
     "created_via": "账户已创建（使用 {app} 登录）",
-    "enabled": "账户已重新启用",
+    "enabled": "账户已启用",
     "disabled": "账户已停用",
     "none": "没有关联的账户",
     "access_cut": "访问已取消",
-    "account_disabled": "{app} 账户已停用",
-    "disable_failed": "无法停用账户：{error}",
     "follows": "沿用 {app} 的密码",
     "password_replaced": "密码已替换",
-    "deleted": "账户已删除"
+    "deleted": "账户已删除",
+    "access_given": "已授予访问"
   },
   "qr": {
     "title": "二维码",
@@ -299,8 +306,8 @@
     "config_downloaded": "配置已下载",
     "device_added": "设备已添加",
     "device_removed": "设备已移除",
-    "grant_added": "已授予应用",
-    "grant_removed": "已移除应用",
+    "grant_added": "已授予访问",
+    "grant_removed": "已移除访问",
     "import": "导入",
     "login": "登录",
     "login_failed": "登录被拒绝",
@@ -314,7 +321,9 @@
     "welcome_sent": "欢迎邮件",
     "new_app_sent": "新应用邮件",
     "services_changed": "服务已更改",
-    "account_adopted": "账户已关联"
+    "account_adopted": "账户已关联",
+    "account_disabled": "账户已停用",
+    "account_enabled": "账户已启用"
   },
   "settings": {
     "title": "设置",
@@ -411,7 +420,8 @@
       "password_text": "使用 {owner} 为此应用给你的密码。你可以在应用设置中修改。",
       "sent": "邮件 {detail}",
       "not_sent": "邮件未发送：{error}",
-      "create_account_first": "{app} 中还没有账户：请先创建（下方的密码栏），之后此人会收到邮件"
+      "create_account_first": "{app} 中还没有账户：请先创建（下方的密码栏），之后此人会收到邮件",
+      "account_disabled": "{app} 账户已停用：启用后才能登录（未发送邮件）"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "SMTP 登录被拒绝（应用专用密码？）",
     "smtp_send": "无法发送：{kind}",
     "file_write": "无法写入 {path}（{error}）",
-    "invite_needs_email": "此 VPN 通过电子邮件邀请：请先填写其电子邮件地址"
+    "invite_needs_email": "此 VPN 通过电子邮件邀请：请先填写其电子邮件地址",
+    "no_account": "此应用中没有账户",
+    "cannot_disable": "此应用无法在不删除账户的情况下停用账户",
+    "disable_through": "使用 {app} 账户登录：请停用该账户",
+    "unknown_action": "未知操作"
   },
   "js": {
     "show_password": "显示密码",

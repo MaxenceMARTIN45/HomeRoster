@@ -5,7 +5,10 @@ or allow ``/api/v1/auths`` and ``/api/v1/users``).
   POST /api/v1/auths/add              {name, email, password, role: "user"}   -> {id, ...}
   POST /api/v1/users/{id}/update      {password} (or {role})
   DELETE /api/v1/users/{id} · GET /api/v1/users/all · GET /api/version
-People sign in with their e-mail address. "Disabled" means role ``pending``.
+People sign in with their e-mail address.
+Disabling an account: role ``pending`` (``POST /api/v1/users/{id}/update {role}``, every field optional).
+Open WebUI keeps the user and its chats, but refuses every API call of a role other than user or admin
+until it is activated again; enabling sets role ``user``.
 """
 
 from __future__ import annotations

@@ -62,7 +62,7 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
   <tr><td>🌍 <b>10 languages</b></td><td>English, 中文, हिन्दी, Español, Français, العربية (right to left), Português, Русский, Deutsch, Italiano. Picked at setup, changed anytime from the sidebar; each person gets e-mails in their own language.</td></tr>
   <tr><td>✉️ <b>Beautiful welcome e-mail</b></td><td>Your homelab's logo, the official icon of each app, sign-in ids and step-by-step VPN instructions. Never the password.</td></tr>
   <tr><td>🛡️ <b>Secure by default</b></td><td>Admin only, mandatory TOTP, argon2, strict CSP, CSRF tokens, brute-force throttling, hardened container or systemd service, no password ever stored.</td></tr>
-  <tr><td>🧯 <b>Safe operations</b></td><td>Each step is independent, errors are readable, a sync never runs without an admin device (you cannot lock yourself out), removing an app disables the account instead of deleting it.</td></tr>
+  <tr><td>🧯 <b>Safe operations</b></td><td>Each step is independent, errors are readable, a sync never runs without an admin device (you cannot lock yourself out), access (the app's address) and account (signing in) are two separate switches, and neither deletes anything.</td></tr>
 </table>
 
 ## 📸 Screenshots
@@ -225,17 +225,17 @@ pick your language, create the admin account and scan the two-factor QR code. Th
 | **Caddy / nginx / SWAG / HAProxy** | The proxy host | A directory mounted on `/proxy` (the installer does it), the generated file included in each site (see the YAML example) and `sudo bash scripts/host-watcher.sh proxy --dir <dir> --reload "<reload command>"` |
 | **Zoraxy** | *System settings* → users | A dedicated admin account. Leave *Allow local and loopback* off in the access rules |
 | **Traefik** (v2/v3) | Static configuration | The API enabled (`api.insecure` or a router to `api@internal`), a file provider directory mounted on `/traefik` (the installer does it), and the `homeroster-<app>@file` middleware on each router (see below) |
-| **Jellyfin** | Dashboard → *API Keys* | A key named `HomeRoster` |
+| **Jellyfin** | Dashboard → *API Keys* | A key named `HomeRoster`. *Disable account* sets the user's `IsDisabled` policy (Seerr and Streamystats follow it) |
 | **Seerr** | Settings → *General* | The API key |
 | **Streamystats** | Its PostgreSQL (no API key) | A database role allowed to delete one person's data, see [Streamystats](#streamystats) below. People sign in with their Jellyfin account |
-| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete` |
-| **Open WebUI** | Admin panel → Settings → *General* | Enable API keys, then create one in your account settings (`sk-…`) |
+| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete`. Immich cannot disable an account without deleting it: use *Remove access* |
+| **Open WebUI** | Admin panel → Settings → *General* | Enable API keys, then create one in your account settings (`sk-…`). *Disable account* sets the role to `pending` |
 | **Plex** | Your server's XML, or a browser session | Your `X-Plex-Token`. Family and friends are invited to your server by e-mail and sign in with their own Plex account |
 | **Emby** | Settings → *API Keys* | A new key |
 | **Audiobookshelf** | Settings → *API Keys* (or Users → your user) | A token with admin rights |
 | **Navidrome** | Users | An admin account (user name and password) |
 | **Vaultwarden** | `ADMIN_TOKEN` of the container | People are invited by e-mail and choose their own master password (with SMTP set in Vaultwarden they get the e-mail; otherwise they sign up with that address) |
-| **Home Assistant** | Profile → *Security* → *Long-lived access tokens* | A token of an administrator. Works the same on Home Assistant OS (VM), Container (Docker) and Core (LXC). Optionally `local_only: true` |
+| **Home Assistant** | Profile → *Security* → *Long-lived access tokens* | A token of an administrator. Works the same on Home Assistant OS (VM), Container (Docker) and Core (LXC). Optionally `local_only: true`. *Disable account* turns the user inactive (`is_active`) |
 | **SMTP** | Your provider | For Gmail, an [app password](https://myaccount.google.com/apppasswords) |
 
 </details>
@@ -264,7 +264,8 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 | I want to… | In HomeRoster |
 |---|---|
 | Add a relative or a friend | **+** → name, e-mail, password (they can type it), apps → **Create** → let them scan the QR code |
-| Give or take an app | Their page → *Apps* → **Give** / **Remove** (removal is immediate; the account is disabled, not deleted) |
+| Give or take an app | Their page → *Apps* → **Give access** / **Remove access**: only the app's address, at once; their account is not touched |
+| Lock or unlock an account | Their page → *Apps* → **Disable account** / **Enable account**: only signing in to the app; their access and data stay (greyed out when the app cannot disable an account) |
 | Add a device (TV, laptop…) | Their page → *VPN devices* → *Add a device* → QR code |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |
 | Remove someone | Their page → *Remove* → type their name and your 2FA code |

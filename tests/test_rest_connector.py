@@ -45,7 +45,11 @@ def test_rest_connector_lifecycle(nextcloud_roster, homelab, run):
     db.set_grants(pid, {"nextcloud"})
     roster.import_toml('admins = ["alex"]\n')
     run(roster.revoke(pid, "nextcloud"))
-    assert homelab.nc_users["sam"]["enabled"] is False
+    assert homelab.nc_users["sam"]["enabled"] is True                  # removing the access keeps the account
+    run(roster.set_account_enabled(pid, "nextcloud", False))
+    assert homelab.nc_users["sam"]["enabled"] is False and "sam" in homelab.nc_users   # disabled, files kept
+    run(roster.set_account_enabled(pid, "nextcloud", True))
+    assert homelab.nc_users["sam"]["enabled"] is True
 
     # An API-level error (HTTP 200 with a failing OCS status code) is reported, not ignored.
     other = db.create_person("sam2", "Sam", "sam2@example.com")

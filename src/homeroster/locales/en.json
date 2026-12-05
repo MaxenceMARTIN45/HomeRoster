@@ -170,21 +170,18 @@
     "no_email": "No e-mail",
     "added_on": "added on {date}",
     "apps": "Apps",
-    "apps_lead": "Taking an app away is immediate. The account is disabled, not deleted.",
+    "apps_lead": "Access: their devices may open the app's address. Account: they can sign in to it. One never changes the other.",
     "access": "Access",
     "no_access": "No access",
     "sign_in_with": "Signs in with",
-    "disabled": "disabled",
     "uses_parent": "Uses the {parent} account",
     "no_account": "No account",
     "no_account_short": "no account",
-    "revoke": "Remove",
-    "revoke_confirm": "Cut {name}'s access to {app}?",
-    "reenable": "Re-enable",
-    "grant": "Give",
-    "link": "Link",
+    "revoke": "Remove access",
+    "revoke_confirm": "Cut {name}'s access to {app}? Their account stays as it is.",
+    "grant": "Give access",
     "create_account": "Create the account",
-    "grant_app": "Give {app}",
+    "grant_app": "Give access to {app} and create the account",
     "new_account_password": "Password of the new account",
     "devices": "VPN devices",
     "devices_lead": "All their devices share the same rights, except a device named \"tv…\": Jellyfin only.",
@@ -220,7 +217,18 @@
     "invitation_pending": "Invitation not used yet",
     "tv_only": "TV · {apps} only",
     "tv_none": "TV · no access",
-    "invitation_ready": "invitation ready for {name}"
+    "invitation_ready": "invitation ready for {name}",
+    "access_admin": "An admin opens every app. Remove the admin role to choose their apps.",
+    "account_disabled": "Account disabled",
+    "disabled_with_access": "They can open the address but cannot sign in until the account is enabled.",
+    "account_create": "Create account",
+    "account_create_below": "Create the account below, with its password.",
+    "account_enable": "Enable account",
+    "account_disable": "Disable account",
+    "account_disable_confirm": "Disable {name}'s {app} account? They can no longer sign in. Their access and their data are kept.",
+    "account_disable_through": "{apps} sign in with this account: they stop working too.",
+    "account_through": "Signs in with the {app} account: enable or disable that one.",
+    "account_no_disable": "{app} cannot disable an account without deleting it. Remove the access instead."
   },
   "erase": {
     "account": "Their account and its settings",
@@ -235,15 +243,14 @@
     "already_linked": "account already linked",
     "created": "account created",
     "created_via": "account created (signs in with {app})",
-    "enabled": "account re-enabled",
+    "enabled": "account enabled",
     "disabled": "account disabled",
     "none": "no linked account",
     "access_cut": "access cut",
-    "account_disabled": "{app} account disabled",
-    "disable_failed": "could not disable the account: {error}",
     "follows": "follows the {app} password",
     "password_replaced": "password replaced",
-    "deleted": "account deleted"
+    "deleted": "account deleted",
+    "access_given": "access given"
   },
   "qr": {
     "title": "QR code",
@@ -299,8 +306,8 @@
     "config_downloaded": "Config downloaded",
     "device_added": "Device added",
     "device_removed": "Device removed",
-    "grant_added": "App given",
-    "grant_removed": "App taken away",
+    "grant_added": "Access given",
+    "grant_removed": "Access removed",
     "import": "Import",
     "login": "Sign-in",
     "login_failed": "Sign-in refused",
@@ -314,7 +321,9 @@
     "welcome_sent": "Welcome e-mail",
     "new_app_sent": "New app e-mail",
     "services_changed": "Services changed",
-    "account_adopted": "Account linked"
+    "account_adopted": "Account linked",
+    "account_disabled": "Account disabled",
+    "account_enabled": "Account enabled"
   },
   "settings": {
     "title": "Settings",
@@ -411,7 +420,8 @@
       "password_text": "Use the password {owner} gave you for this app. You can change it in the app's settings.",
       "sent": "e-mail {detail}",
       "not_sent": "no e-mail sent: {error}",
-      "create_account_first": "no account in {app} yet: create it first (password field below), then the person gets an e-mail"
+      "create_account_first": "no account in {app} yet: create it first (password field below), then the person gets an e-mail",
+      "account_disabled": "the {app} account is disabled: enable it so they can sign in (no e-mail sent)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "SMTP sign-in refused (app password?)",
     "smtp_send": "could not send: {kind}",
     "file_write": "cannot write {path} ({error})",
-    "invite_needs_email": "this VPN invites people by e-mail: add their e-mail address first"
+    "invite_needs_email": "this VPN invites people by e-mail: add their e-mail address first",
+    "no_account": "no account in this app",
+    "cannot_disable": "this app cannot disable an account without deleting it",
+    "disable_through": "signs in with the {app} account: disable that one",
+    "unknown_action": "unknown action"
   },
   "js": {
     "show_password": "Show the password",

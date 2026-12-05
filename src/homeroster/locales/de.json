@@ -170,21 +170,18 @@
     "no_email": "Keine E-Mail",
     "added_on": "hinzugefügt am {date}",
     "apps": "Apps",
-    "apps_lead": "Das Entziehen einer App wirkt sofort. Das Konto wird deaktiviert, nicht gelöscht.",
+    "apps_lead": "Zugang: Die Geräte dürfen die Adresse der App öffnen. Konto: Die Person kann sich anmelden. Das eine ändert nie das andere.",
     "access": "Zugriff",
     "no_access": "Kein Zugriff",
     "sign_in_with": "Anmeldung mit",
-    "disabled": "deaktiviert",
     "uses_parent": "Nutzt das {parent}-Konto",
     "no_account": "Kein Konto",
     "no_account_short": "kein Konto",
-    "revoke": "Entziehen",
-    "revoke_confirm": "Den Zugriff von {name} auf {app} entziehen?",
-    "reenable": "Wieder aktivieren",
-    "grant": "Gewähren",
-    "link": "Verknüpfen",
+    "revoke": "Zugang entziehen",
+    "revoke_confirm": "Den Zugang von {name} zu {app} sperren? Das Konto bleibt, wie es ist.",
+    "grant": "Zugang geben",
     "create_account": "Konto erstellen",
-    "grant_app": "{app} gewähren",
+    "grant_app": "Zugang zu {app} geben und Konto anlegen",
     "new_account_password": "Passwort des neuen Kontos",
     "devices": "VPN-Geräte",
     "devices_lead": "Alle Geräte teilen dieselben Rechte, außer einem Gerät namens „tv…“: nur Jellyfin.",
@@ -220,7 +217,18 @@
     "invitation_pending": "Einladung noch nicht genutzt",
     "tv_only": "TV · nur {apps}",
     "tv_none": "TV · kein Zugriff",
-    "invitation_ready": "Einladung für {name} bereit"
+    "invitation_ready": "Einladung für {name} bereit",
+    "access_admin": "Ein Admin öffnet jede App. Entziehe die Admin-Rolle, um die Apps auszuwählen.",
+    "account_disabled": "Konto deaktiviert",
+    "disabled_with_access": "Die Adresse lässt sich öffnen, die Anmeldung aber erst, wenn das Konto aktiviert ist.",
+    "account_create": "Konto anlegen",
+    "account_create_below": "Lege das Konto unten an, mit seinem Passwort.",
+    "account_enable": "Konto aktivieren",
+    "account_disable": "Konto deaktivieren",
+    "account_disable_confirm": "Das {app}-Konto von {name} deaktivieren? Die Anmeldung ist dann nicht mehr möglich. Zugang und Daten bleiben erhalten.",
+    "account_disable_through": "{apps} melden sich mit diesem Konto an: sie funktionieren dann auch nicht mehr.",
+    "account_through": "Meldet sich mit dem {app}-Konto an: aktiviere oder deaktiviere jenes.",
+    "account_no_disable": "{app} kann ein Konto nicht deaktivieren, ohne es zu löschen. Entziehe stattdessen den Zugang."
   },
   "erase": {
     "account": "Das Konto und seine Einstellungen",
@@ -235,15 +243,14 @@
     "already_linked": "Konto bereits verknüpft",
     "created": "Konto erstellt",
     "created_via": "Konto erstellt (Anmeldung mit {app})",
-    "enabled": "Konto wieder aktiviert",
+    "enabled": "Konto aktiviert",
     "disabled": "Konto deaktiviert",
     "none": "kein verknüpftes Konto",
     "access_cut": "Zugriff entzogen",
-    "account_disabled": "{app}-Konto deaktiviert",
-    "disable_failed": "Konto konnte nicht deaktiviert werden: {error}",
     "follows": "folgt dem {app}-Passwort",
     "password_replaced": "Passwort ersetzt",
-    "deleted": "Konto gelöscht"
+    "deleted": "Konto gelöscht",
+    "access_given": "Zugang gegeben"
   },
   "qr": {
     "title": "QR-Code",
@@ -299,8 +306,8 @@
     "config_downloaded": "Konfiguration heruntergeladen",
     "device_added": "Gerät hinzugefügt",
     "device_removed": "Gerät entfernt",
-    "grant_added": "App gewährt",
-    "grant_removed": "App entzogen",
+    "grant_added": "Zugang gegeben",
+    "grant_removed": "Zugang entzogen",
     "import": "Import",
     "login": "Anmeldung",
     "login_failed": "Anmeldung abgelehnt",
@@ -314,7 +321,9 @@
     "welcome_sent": "Willkommens-E-Mail",
     "new_app_sent": "E-Mail zu neuer App",
     "services_changed": "Dienste geändert",
-    "account_adopted": "Konto verknüpft"
+    "account_adopted": "Konto verknüpft",
+    "account_disabled": "Konto deaktiviert",
+    "account_enabled": "Konto aktiviert"
   },
   "settings": {
     "title": "Einstellungen",
@@ -411,7 +420,8 @@
       "password_text": "Nutze das Passwort, das dir {owner} für diese App gegeben hat. Du kannst es in ihren Einstellungen ändern.",
       "sent": "E-Mail {detail}",
       "not_sent": "keine E-Mail gesendet: {error}",
-      "create_account_first": "noch kein Konto in {app}: lege es zuerst an (Passwortfeld unten), dann bekommt die Person eine E-Mail"
+      "create_account_first": "noch kein Konto in {app}: lege es zuerst an (Passwortfeld unten), dann bekommt die Person eine E-Mail",
+      "account_disabled": "das {app}-Konto ist deaktiviert: aktiviere es, damit die Anmeldung klappt (keine E-Mail gesendet)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "SMTP-Anmeldung abgelehnt (App-Passwort?)",
     "smtp_send": "Senden nicht möglich: {kind}",
     "file_write": "{path} kann nicht geschrieben werden ({error})",
-    "invite_needs_email": "dieses VPN lädt per E-Mail ein: zuerst die E-Mail-Adresse eintragen"
+    "invite_needs_email": "dieses VPN lädt per E-Mail ein: zuerst die E-Mail-Adresse eintragen",
+    "no_account": "kein Konto in dieser App",
+    "cannot_disable": "diese App kann ein Konto nicht deaktivieren, ohne es zu löschen",
+    "disable_through": "meldet sich mit dem {app}-Konto an: deaktiviere jenes",
+    "unknown_action": "unbekannte Aktion"
   },
   "js": {
     "show_password": "Passwort anzeigen",

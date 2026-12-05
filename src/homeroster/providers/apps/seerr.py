@@ -8,6 +8,10 @@ Accounts are imported from Jellyfin, so people sign in with their Jellyfin user 
   POST /api/v1/user/{id}/settings/permissions {permissions}     (bit field, see PERMISSIONS)
   DELETE /api/v1/user/{id} · GET /api/v1/status
 
+Disabling an account: Seerr has no disabled state (only a permission bit field and a hard delete). People
+sign in with their Jellyfin account: disabling that one locks them out of Seerr too. The person page shows
+Seerr's account button greyed out and points to Jellyfin.
+
 Permissions: every account HomeRoster creates gets ``permissions`` (names of PERMISSIONS, comma or space
 separated, or a list), by default MEMBER: request movies and shows, approved at once (Radarr and Sonarr start
 the download), see the recently added media, report an issue. Nothing that shows other people's requests,

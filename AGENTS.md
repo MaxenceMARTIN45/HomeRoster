@@ -27,7 +27,7 @@ src/homeroster/
   naming.py              "<person> - <device>" convention, slugify
   templating.py          Jinja2 environment (filters, globals)
   logos.py               e-mail logos: dashboard-icons name, URL or file, cached in <data>/logos
-  core/roster.py         Roster: the business logic (create, grant, revoke, sync, delete, e-mail)
+  core/roster.py         Roster: the business logic (create, access, account state, sync, delete, e-mail)
   providers/
     base.py              ServiceError (translated), Health, HttpService (httpx2 wrapper)
     registry.py          register_vpn / register_proxy / register_mail / register_app, load_plugins
@@ -107,9 +107,20 @@ This is the most important part. Get it wrong and people either lose access or g
    * after 3 consecutive failed syncs, the admin gets an e-mail.
 7. **When the sync runs:** every `sync_interval` seconds, and right after any change (grant, revoke, device
    added or removed, profile saved, person created or removed, import).
-8. **Revocation.** Removing an app cuts proxy access at once, then disables the account when the connector
-   supports it (`supports_disable`). An account stays enabled while one of its *children* is still granted
-   (Seerr signs in with the Jellyfin account, so Jellyfin stays enabled while Seerr is granted).
+8. **Access and account are independent.** The person page shows two buttons per app:
+   * **Access** (*Give access* / *Remove access*, `Roster.grant` / `Roster.revoke`, audit `grant_added` /
+     `grant_removed`): the `grants` row, so whether the person's devices are in `allowed[app_id]`. It never
+     disables, enables or deletes the account. Removing it cuts the URL at once.
+   * **Account** (*Disable account* / *Enable account*, `Roster.set_account_enabled`, audit `account_disabled` /
+     `account_enabled`): the connector's `set_enabled`, stored in `accounts.status`. It never changes the
+     allow-lists. Only for connectors with `supports_disable` (a real "disabled" state in the app, never a
+     deletion); otherwise the button is greyed out with a tooltip saying why (Immich: delete only).
+   * Giving the access to someone without an account creates it when it can (password typed, or none needed:
+     Seerr with a Jellyfin account), then sends the new-app e-mail. Giving the access while the account is
+     disabled leaves it disabled: the page shows an *Account disabled* warning badge and no e-mail is sent.
+   * An app signing in through its parent (`Roster.signs_in_through`: Seerr, Streamystats → Jellyfin) has no
+     account button of its own: its state follows the parent's (`Roster.account_state`), and disabling the
+     parent warns that these apps stop working too.
 9. **Parents.** An app with `uses: <other app>` (or `default_parent`) reuses that app's account. Creating it
    creates the parent account first; granting it through the web form also grants the parent.
    An app with `mirrors_parent = True` (Streamystats) keeps data on every account of its parent, granted or
@@ -186,7 +197,9 @@ Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lo
 1. Create `src/homeroster/providers/apps/<name>.py`, subclass `AppConnector`, decorate with
    `@register_app("<name>")`. Set `default_label`, `default_description = {"en": ..., "fr": ...}`,
    `default_color`, `default_icon` (a symbol id of `static/icons.svg`), `login_kind`, `requires_email`,
-   `supports_disable`, `manages_password`, `default_parent` as needed, and `default_data_kind` (what deleting
+   `supports_disable` (only for a real "disabled" state that keeps the account and its data: never delete or
+   soft-delete to disable; write the method in the module docstring), `manages_password`, `default_parent` as
+   needed, and `default_data_kind` (what deleting
    the account erases, `base.DATA_KINDS`; `photos`, `files` and `vault` are shown in red before a person is deleted).
    `delete` must delete for good (no trash in the app): a trashed account usually keeps its e-mail taken.
 2. Names: log the person in with `person.slug` (`julia_martin`, numbered `julia_martin_2` when taken) and show
@@ -266,7 +279,8 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Apps are listed in one order everywhere (pages, e-mails): `roster.DISPLAY_ORDER` by data kind, each app followed
   by the apps signing in through it (Seerr right after Jellyfin), then the configuration order.
 * Granting an app to a non-admin who can sign in to it sends the new-app e-mail (`send_welcome(pid, new_app=...)`):
-  the new app first, then the others. Without an account, the admin is asked to create it first.
+  the new app first, then the others. Without an account, the admin is asked to create it first (creating it
+  then sends the e-mail); with the account disabled, no e-mail is sent and the admin is told to enable it.
 * Keep dependencies minimal and pinned in `requirements.txt` (ranges in `pyproject.toml`).
 * Code, comments, docs and commit messages are in English.
 

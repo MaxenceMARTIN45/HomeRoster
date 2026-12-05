@@ -170,21 +170,18 @@
     "no_email": "Sem e-mail",
     "added_on": "adicionado em {date}",
     "apps": "Apps",
-    "apps_lead": "Retirar um app é imediato. A conta é desativada, não excluída.",
+    "apps_lead": "Acesso: os dispositivos podem abrir o endereço da app. Conta: a pessoa pode entrar nela. Um nunca muda o outro.",
     "access": "Acesso",
     "no_access": "Sem acesso",
     "sign_in_with": "Entra com",
-    "disabled": "desativada",
     "uses_parent": "Usa a conta do {parent}",
     "no_account": "Sem conta",
     "no_account_short": "sem conta",
-    "revoke": "Retirar",
-    "revoke_confirm": "Cortar o acesso de {name} ao {app}?",
-    "reenable": "Reativar",
-    "grant": "Dar",
-    "link": "Vincular",
+    "revoke": "Remover acesso",
+    "revoke_confirm": "Cortar o acesso de {name} a {app}? A conta fica como está.",
+    "grant": "Dar acesso",
     "create_account": "Criar a conta",
-    "grant_app": "Dar {app}",
+    "grant_app": "Dar acesso a {app} e criar a conta",
     "new_account_password": "Senha da nova conta",
     "devices": "Dispositivos VPN",
     "devices_lead": "Todos os dispositivos compartilham os mesmos direitos, exceto um chamado «tv…»: só Jellyfin.",
@@ -220,7 +217,18 @@
     "invitation_pending": "Convite ainda não usado",
     "tv_only": "TV · só {apps}",
     "tv_none": "TV · sem acesso",
-    "invitation_ready": "convite pronto para {name}"
+    "invitation_ready": "convite pronto para {name}",
+    "access_admin": "Um admin abre todas as apps. Retire o papel de admin para escolher as apps.",
+    "account_disabled": "Conta desativada",
+    "disabled_with_access": "Pode abrir o endereço, mas não entrar até a conta ser ativada.",
+    "account_create": "Criar conta",
+    "account_create_below": "Crie a conta abaixo, com a senha dela.",
+    "account_enable": "Ativar conta",
+    "account_disable": "Desativar conta",
+    "account_disable_confirm": "Desativar a conta {app} de {name}? Não poderá mais entrar. O acesso e os dados são mantidos.",
+    "account_disable_through": "{apps} entram com esta conta: também deixarão de funcionar.",
+    "account_through": "Entra com a conta {app}: ative ou desative essa.",
+    "account_no_disable": "{app} não consegue desativar uma conta sem excluí-la. Remova o acesso em vez disso."
   },
   "erase": {
     "account": "A conta e as configurações",
@@ -235,15 +243,14 @@
     "already_linked": "conta já vinculada",
     "created": "conta criada",
     "created_via": "conta criada (entra com {app})",
-    "enabled": "conta reativada",
+    "enabled": "conta ativada",
     "disabled": "conta desativada",
     "none": "nenhuma conta vinculada",
     "access_cut": "acesso cortado",
-    "account_disabled": "conta {app} desativada",
-    "disable_failed": "não foi possível desativar a conta: {error}",
     "follows": "segue a senha do {app}",
     "password_replaced": "senha substituída",
-    "deleted": "conta excluída"
+    "deleted": "conta excluída",
+    "access_given": "acesso dado"
   },
   "qr": {
     "title": "Código QR",
@@ -299,8 +306,8 @@
     "config_downloaded": "Configuração baixada",
     "device_added": "Dispositivo adicionado",
     "device_removed": "Dispositivo removido",
-    "grant_added": "App dado",
-    "grant_removed": "App retirado",
+    "grant_added": "Acesso dado",
+    "grant_removed": "Acesso removido",
     "import": "Importação",
     "login": "Login",
     "login_failed": "Login recusado",
@@ -314,7 +321,9 @@
     "welcome_sent": "E-mail de boas-vindas",
     "new_app_sent": "E-mail de novo app",
     "services_changed": "Serviços alterados",
-    "account_adopted": "Conta associada"
+    "account_adopted": "Conta associada",
+    "account_disabled": "Conta desativada",
+    "account_enabled": "Conta ativada"
   },
   "settings": {
     "title": "Configurações",
@@ -411,7 +420,8 @@
       "password_text": "Use a senha que {owner} te deu para este app. Você pode trocá-la nas configurações dele.",
       "sent": "e-mail {detail}",
       "not_sent": "e-mail não enviado: {error}",
-      "create_account_first": "ainda não há conta em {app}: crie-a primeiro (campo de senha abaixo) e a pessoa receberá um e-mail"
+      "create_account_first": "ainda não há conta em {app}: crie-a primeiro (campo de senha abaixo) e a pessoa receberá um e-mail",
+      "account_disabled": "a conta {app} está desativada: ative-a para que possa entrar (nenhum e-mail enviado)"
     }
   },
   "alerts": {
@@ -456,7 +466,11 @@
     "smtp_auth": "login SMTP recusado (senha de app?)",
     "smtp_send": "não foi possível enviar: {kind}",
     "file_write": "não é possível gravar {path} ({error})",
-    "invite_needs_email": "esta VPN convida por e-mail: adicione primeiro o endereço"
+    "invite_needs_email": "esta VPN convida por e-mail: adicione primeiro o endereço",
+    "no_account": "nenhuma conta nesta app",
+    "cannot_disable": "esta app não consegue desativar uma conta sem excluí-la",
+    "disable_through": "entra com a conta {app}: desative essa",
+    "unknown_action": "ação desconhecida"
   },
   "js": {
     "show_password": "Mostrar a senha",
