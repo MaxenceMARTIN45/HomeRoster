@@ -227,7 +227,7 @@
   }));
 
   /* --- 6-digit code: submit automatically ------------------------------------------------------------------------- */
-  $$("[data-autosubmit]").forEach((input) => {
+  $$("input[data-autosubmit]").forEach((input) => {  // not the language selects: this would empty them
     input.addEventListener("input", () => {
       input.value = input.value.replace(/\D/g, "").slice(0, 6);
       if (input.value.length === 6) input.form.requestSubmit();
