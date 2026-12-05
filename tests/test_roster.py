@@ -76,12 +76,10 @@ def test_full_creation_isolates_failures(roster, homelab, run):
     html = mail.get_body(("html",)).get_content()
     assert mail["Subject"] == "Bienvenue sur le serveur de Alex"                # the person's language
     assert "Salut Riley" in html and "Open WebUI" in html and "Tiger" not in html  # never the password
-    assert "cid:app-jellyfin" in html
-    inline = [p for p in mail.walk() if p.get_content_maintype() == "image"]
-    assert {p["Content-ID"] for p in inline} >= {"<app-jellyfin>", "<app-seerr>", "<app-openwebui>"}
-    images = {p["Content-ID"]: p.get_content() for p in inline}
-    assert images["<app-jellyfin>"] == PNG                                       # official icon from the CDN
-    assert images["<app-seerr>"] == (STATIC / "apps" / "seerr.png").read_bytes()  # CDN miss: built-in pictogram
+    # Logos are linked by their public URL, never attached (Gmail lists attached images as attachments).
+    assert 'src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png"' in html  # official icon
+    assert 'src="https://cdn.jsdelivr.net/gh/MaxenceMARTIN45/HomeRoster@develop/src/homeroster/static/apps/seerr.png"' in html  # CDN miss: pictogram
+    assert "cid:" not in html and not [p for p in mail.walk() if p.get_content_maintype() == "image"]
     assert "10.8.0.14" in homelab.acl("jellyfin") and "10.8.0.14" not in homelab.acl("radarr")
 
 
@@ -168,9 +166,21 @@ def test_logos(make_roster, homelab, run, tmp_path):
     logo.write_bytes(PNG)
     raw_apps = {"jellyfin": {"connector": "jellyfin", "url": "http://jellyfin.test", "api_key": "k", "logo": "builtin"}}
     roster = make_roster(homeroster={"owner": "Alex", "domain": "example.com", "logo": str(logo)}, apps=raw_apps)
-    assert run(roster.logo()).data == PNG and run(roster.logo()).cid == "homelab"
-    assert run(roster.logo("jellyfin")).data == (STATIC / "apps" / "jellyfin.png").read_bytes()   # no download
+    homelab_logo = run(roster.logo())
+    assert homelab_logo.data == PNG and homelab_logo.cid == "homelab" and homelab_logo.url == ""  # a file: attached
+    jellyfin = run(roster.logo("jellyfin"))
+    assert jellyfin.data == (STATIC / "apps" / "jellyfin.png").read_bytes()   # no download
+    assert jellyfin.src.endswith("/src/homeroster/static/apps/jellyfin.png")   # linked from the CDN
     assert not any("cdn" in c for c in homelab.calls)
+
+    # Only the local file travels with the e-mail: inline, referenced by cid, without a file name.
+    pid = db.create_person("ana", "Ana", "ana@example.com")
+    db.set_grants(pid, {"jellyfin"})
+    run(roster.send_welcome(pid))
+    mail = homelab.mails[-1]
+    images = [p for p in mail.walk() if p.get_content_maintype() == "image"]
+    assert [p["Content-ID"] for p in images] == ["<homelab>"] and 'src="cid:homelab"' in mail.get_body(("html",)).get_content()
+    assert images[0].get_content_disposition() == "inline" and images[0].get_filename() is None
 
 
 def test_logo_keeps_its_proportions():

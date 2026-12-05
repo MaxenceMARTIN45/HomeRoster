@@ -398,6 +398,11 @@ built-in app shows its official icon, downloaded once from the [dashboard-icons]
 collection and cached; set `logo:` on an app to pick another icon name, a URL, a file, or `builtin` for
 HomeRoster's own pictogram (nothing is downloaded then). The app names and logos are trademarks of their owners.
 
+The e-mail **links** each logo by its public URL (the icon on the CDN, or HomeRoster's pictogram on jsDelivr)
+instead of attaching it, so Gmail and others do not list the images as attachments. Only a local file, which
+has no public URL, travels inline with the message: to avoid it too, set `homeroster.logo` to an icon name or a
+URL (`https://…/logo.png`).
+
 ## 🛡️ Security
 
 * Admin-only interface: argon2 password **and** TOTP, replay-protected codes, 5 attempts per 15 minutes per IP.

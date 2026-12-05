@@ -70,9 +70,12 @@ class SmtpMailer(Mailer):
         message.set_content(text)
         message.add_alternative(html, subtype="html")
         html_part = message.get_payload()[-1]
+        # Images with a public URL are linked, not attached: Gmail lists attached images as attachments.
+        # The others travel inline, without a file name (a name makes some clients show them as files).
         for image in images:
-            html_part.add_related(image.data, maintype="image", subtype=image.subtype, cid=f"<{image.cid}>",
-                                  filename=f"{image.cid}.{image.subtype}", disposition="inline")
+            if not image.url:
+                html_part.add_related(image.data, maintype="image", subtype=image.subtype, cid=f"<{image.cid}>",
+                                      disposition="inline")
         return message
 
     async def send(self, to: str, subject: str, html: str, text: str,
