@@ -420,6 +420,7 @@
     "parent_required": "das übergeordnete Konto wird benötigt",
     "database": "Datenbank: {detail}",
     "import_empty": "der Import hat nichts geliefert",
+    "unknown_permissions": "unbekannte Berechtigungen: {names}",
     "email_required": "diese App benötigt eine E-Mail-Adresse",
     "password_required": "zum Erstellen des Kontos wird ein Passwort benötigt",
     "no_email": "keine E-Mail-Adresse",

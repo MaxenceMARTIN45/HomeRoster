@@ -367,6 +367,16 @@ their page updates them too. **Home Assistant** gets it when the account is crea
 afterwards, from their profile). Immich and Open WebUI keep the language in the browser, so there is nothing to
 set: their server-wide default (Open WebUI's `DEFAULT_LOCALE`) applies.
 
+## 🎟️ Seerr permissions
+
+Every Seerr account HomeRoster creates gets a member's permissions: **Request** (movies and shows), **Auto-approve**
+(the request goes straight to Radarr or Sonarr, which start the download), **View recently added** and **Report
+issues**. Nothing that shows other people's requests, issues or watchlists: a member sees their own requests and
+whether a media is requested or available, never who asked for it. Change the list with the `permissions` option
+of the app (names from [`seerr.py`](src/homeroster/providers/apps/seerr.py), e.g. `request, recent_view`), or set
+it to `seerr` to keep Seerr's own default permissions. Radarr and Sonarr must have *Enable automatic search* on
+in Seerr's *Services* settings, and Seerr's *Media available* e-mail notification tells the requester only.
+
 ## 📊 Streamystats
 
 People sign in to [Streamystats](https://github.com/fredrikburmester/streamystats) with their Jellyfin account, so

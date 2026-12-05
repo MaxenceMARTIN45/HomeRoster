@@ -74,6 +74,7 @@ class FakeHomelab:
                         for n in names]
         self.routers.append({"name": "api@internal", "provider": "internal", "rule": "PathPrefix(`/api`)"})
         self.seerr_settings: dict[str, dict] = {}
+        self.seerr_permissions: dict[str, int] = {}
         # Mesh VPNs and Zoraxy
         self.hs_users: list[dict] = []
         self.hs_nodes: list[dict] = []
@@ -524,9 +525,15 @@ class FakeHomelab:
             user = next((u for u in self.seerr_users if u["jf"] == path.rsplit("/", 1)[1]), None)
             return self.j(user) if user else self.j({"message": "not found"}, 404)
         if path == "/api/v1/user/import-from-jellyfin":
-            user = {"id": len(self.seerr_users) + 1, "jf": body["jellyfinUserIds"][0], "email": ""}
+            user = {"id": len(self.seerr_users) + 2, "jf": body["jellyfinUserIds"][0], "email": ""}
             self.seerr_users.append(user)
             return self.j([user], 201)
+        if path.endswith("/settings/permissions") and m == "POST":
+            user_id = path.split("/")[4]
+            if user_id == "1":
+                return self.j({"message": "You do not have permission to modify this user"}, 403)
+            self.seerr_permissions[user_id] = body["permissions"]
+            return self.j(body)
         if path.endswith("/settings/main"):
             settings = self.seerr_settings.setdefault(path.split("/")[4], {"username": "x", "locale": ""})
             if m == "POST":
