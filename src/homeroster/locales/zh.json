@@ -182,7 +182,7 @@
     "grant_app": "授予 {app}",
     "new_account_password": "新账户的密码",
     "devices": "VPN 设备",
-    "devices_lead": "其所有设备共享相同的权限。",
+    "devices_lead": "其所有设备共享相同的权限，名为“tv…”的设备除外：仅 Jellyfin。",
     "device_delete": "删除设备",
     "device_delete_confirm": "删除设备“{name}”？它将失去 VPN 访问。",
     "no_devices": "没有设备。",
@@ -212,6 +212,8 @@
     "erase_vpn": "其 VPN 设备和全部访问权限",
     "erase_backup": "只有你服务器的备份才能找回这些数据。",
     "invitation_pending": "邀请尚未使用",
+    "tv_only": "电视 · 仅 {apps}",
+    "tv_none": "电视 · 无访问权限",
     "invitation_ready": "{name} 的邀请已就绪"
   },
   "erase": {

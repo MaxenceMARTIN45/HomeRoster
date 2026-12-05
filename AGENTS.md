@@ -80,8 +80,12 @@ This is the most important part. Get it wrong and people either lose access or g
 2. **Source of truth.** The `grants` table says which person may open which app id. Admins (`people.is_admin`)
    may open everything.
 3. **Policy.** `Roster.sync_access()` builds an `AccessPolicy`:
-   * `admin_ips` = VPN IPs of every admin device;
-   * `allowed[app_id]` = VPN IPs of the devices of every non-admin person granted `app_id`;
+   * `admin_ips` = VPN IPs of every admin device, TVs excepted;
+   * `allowed[app_id]` = VPN IPs of the devices of every non-admin person granted `app_id`, TVs excepted;
+   * **TVs:** a device whose name after `<slug> - ` starts with `tv` (`naming.is_tv`: `tv`, `tv salon`,
+     `tv-bedroom`) is only added to `allowed[app]` for the apps of `homeroster.tv_apps` (default `[jellyfin]`)
+     that its owner may open (`Roster.tv_apps`). Whatever the owner's rights, an admin's included, a TV opens
+     nothing else; a TV whose owner may not open Jellyfin opens nothing. An admin's TV is not an admin device;
    * `site_for_host(hostname)` = the app id whose `hostname` matches (default `<app id>.<domain>`), otherwise
      the first DNS label of the hostname.
 4. **Application.** Each proxy provider turns the policy into allow-lists, one per site key, containing

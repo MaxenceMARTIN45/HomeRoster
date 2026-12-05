@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeroster import db, logos
-from homeroster.naming import parse_device_name, slugify
+from homeroster.naming import is_tv, parse_device_name, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
 
 from fakes import PNG
@@ -179,3 +179,30 @@ def test_logo_keeps_its_proportions():
     jpeg = b"\xff\xd8\xff\xe0\x00\x10" + bytes(14) + b"\xff\xc0\x00\x11\x08\x00\x40\x00\x80" + bytes(10)
     assert logos.fit(jpeg, 44) == (44, 22)
     assert logos.fit(b"not an image", 44) == (44, 44)
+
+
+def test_tv_devices_only_open_jellyfin(roster, homelab, run):
+    """A TV opens Jellyfin when its owner may, nothing else, whatever the owner's rights (admins included)."""
+    homelab.peers += [
+        {"id": "PK-alex-tv", "name": "alex - tv salon", "allowed_ip": "10.8.0.20/32", "status": "stopped"},
+        {"id": "PK-sam-tv", "name": "sam - tv", "allowed_ip": "10.8.0.21/32", "status": "stopped"},
+        {"id": "PK-kim-tv", "name": "kim - TV-bedroom", "allowed_ip": "10.8.0.22/32", "status": "stopped"},
+    ]
+    roster.import_toml('admins = ["alex"]\n[users]\nsam = ["jellyfin", "immich"]\nkim = ["immich"]\n')
+    assert run(roster.sync_access(reason="test"))["ok"]
+    assert set(homelab.acl("jellyfin")) == {"10.8.0.2", "10.8.0.3", "10.8.0.4", "10.8.0.20", "10.8.0.21", "all"}   # not kim's TV
+    for site in ("immich", "seerr", "openwebui", "radarr", "roster"):           # no TV anywhere else, not even the admin's
+        assert not {"10.8.0.20", "10.8.0.21", "10.8.0.22"} & set(homelab.acl(site)), site
+    assert "10.8.0.4" in homelab.acl("immich")                           # sam's laptop keeps sam's rights
+
+
+def test_an_admin_tv_is_not_an_admin_device(roster, homelab, run):
+    homelab.peers = [{"id": "PK-alex-tv", "name": "alex - tv", "allowed_ip": "10.8.0.20/32", "status": "stopped"}]
+    roster.import_toml('admins = ["alex"]\n')
+    report = run(roster.sync_access(reason="test"))
+    assert not report["ok"] and "admin" in report["error"] and homelab.acls == []
+
+
+def test_tv_names():
+    assert all(is_tv(n) for n in ("tv", "TV", "tv salon", "tv-bedroom", "tv_2"))
+    assert not any(is_tv(n) for n in ("tablet", "tvbox", "phone", "laptop", ""))

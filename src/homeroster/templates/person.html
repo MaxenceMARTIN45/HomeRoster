@@ -79,9 +79,10 @@
     <div class="list">
       {% for d in devices %}
       <div class="list-row">
-        <span class="device-icon">{{ icon('phone' if d.extra.device in ('phone', 'mobile', 'iphone', 'android') else 'device') }}</span>
+        <span class="device-icon">{{ icon('movie' if d.extra.tv else 'phone' if d.extra.device in ('phone', 'mobile', 'iphone', 'android') else 'device') }}</span>
         <div class="meta">
-          <div class="title">{{ d.extra.device }}</div>
+          <div class="title">{{ d.extra.device }}
+            {% if d.extra.tv %}{% if tv_apps %}<span class="chip app">{{ t('person.tv_only', apps=tv_apps|join(', ')) }}</span>{% else %}<span class="chip err">{{ t('person.tv_none') }}</span>{% endif %}{% endif %}</div>
           {% if d.pending %}
           <div class="faint"><span class="chip warn">{{ t('person.invitation_pending') }}</span></div>
           {% else %}

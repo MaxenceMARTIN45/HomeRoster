@@ -12,6 +12,7 @@ homeroster:
   language: en                # default interface and e-mail language: en, fr, es, de, it, pt, ru, zh, hi, ar
   # logo: /config/logo.png    # your homelab's logo in the e-mails (PNG or JPEG, square, put it next to this file)
   default_device: phone       # name of the first VPN device created for a new person
+  # tv_apps: [jellyfin]        # the only apps a device named "<person> - tv..." may open (if its owner may)
   sync_interval: 300          # seconds between two automatic access syncs
   trusted_proxies:            # reverse proxy IPs allowed to set X-Real-IP (brute-force protection)
     - 192.168.1.10
