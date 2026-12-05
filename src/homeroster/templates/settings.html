@@ -27,6 +27,8 @@
       <dt>{{ t('settings.version') }}</dt><dd>{{ version }}</dd>
       <dt>{{ t('settings.domain') }}</dt><dd>{{ cfg.domain }}</dd>
       <dt>{{ t('status.kind_vpn') }}</dt><dd>{{ vpn.label }}</dd>
+      <dt>{{ t('status.kind_proxy') }}</dt><dd>{{ proxy_label }}</dd>
+      <dt>{{ t('status.kind_mail') }}</dt><dd>{% if mail_address %}{{ mail_address.partition('@')[0] }}@<wbr>{{ mail_address.partition('@')[2] }}{% else %}—{% endif %}</dd>
       <dt>{{ t('settings.apps') }}</dt><dd>{{ apps.values()|map(attribute='label')|join(', ') or '—' }}</dd>
       <dt>{{ t('settings.default_device') }}</dt><dd>{{ cfg.default_device }}</dd>
       <dt>{{ t('sync.title') }}</dt><dd>{{ t('settings.every_minutes', minutes=cfg.sync_interval // 60) }}</dd>
