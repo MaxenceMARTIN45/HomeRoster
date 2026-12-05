@@ -314,10 +314,10 @@ async def person_welcome_preview(request: Request, pid: int):
     r = roster(request)
     new_app = request.query_params.get("new_app") or None
     _, html, _, images = await r.welcome_message(pid, new_app if new_app in r.apps else None)
-    for image in images:
+    for image in images:  # attached ones; linked ones load from their public URL, as in the e-mail
         html = html.replace(f'src="cid:{image.cid}"', f'src="/people/{pid}/welcome/logo/{image.cid}"')
-    # E-mails rely on inline styles: allow them on this page only (still no script, no external resource).
-    csp = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+    # E-mails rely on inline styles: allow them on this page only (still no script; images as the e-mail shows them).
+    csp = "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
     return HTMLResponse(html, headers={"Content-Security-Policy": csp})
 
 

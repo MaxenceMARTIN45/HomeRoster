@@ -11,11 +11,17 @@ from ..base import Health
 
 @dataclass(frozen=True)
 class InlineImage:
-    """An image embedded in the HTML part, referenced as ``<img src="cid:{cid}">``."""
+    """An image of the HTML part: linked by its public ``url`` when it has one, otherwise attached and
+    referenced as ``<img src="cid:{cid}">``."""
 
     cid: str
     data: bytes
     subtype: str = "png"
+    url: str = ""
+
+    @property
+    def src(self) -> str:
+        return self.url or f"cid:{self.cid}"
 
 
 class Mailer(ABC):

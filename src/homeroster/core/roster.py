@@ -562,8 +562,8 @@ class Roster:
         else:
             app = self.app(app_id)
             setting, fallback, cid = app.logo, app.fallback_logo, f"app-{app_id}"
-        data = await logos.load(setting, cache_dir=Path(self.config.data_dir) / "logos", fallback=fallback)
-        return InlineImage(cid, data, logos.image_type(data) or "png") if data else None
+        data, url = await logos.resolve(setting, cache_dir=Path(self.config.data_dir) / "logos", fallback=fallback)
+        return InlineImage(cid, data, logos.image_type(data) or "png", url) if data else None
 
     async def welcome_message(self, pid: int, new_app: str | None = None) -> tuple[str, str, str, list[InlineImage]]:
         """Subject, HTML, text and inline images of the welcome e-mail, in the person's language.
@@ -589,7 +589,7 @@ class Roster:
                 "id": app.id, "label": app.label, "description": localized(app.description, lang),
                 "url": app.public_url, "login": account["login"] if account else app.default_login(person),
                 "via": self.app(app.parent).label if app.parent else "", "color": app.color,
-                "logo_cid": image.cid if image else "",
+                "logo_src": image.src if image else "",
                 # shown at its own proportions inside a 44 px square: a wide logo such as Nextcloud's is not squashed
                 "logo_size": logos.fit(image.data, 44) if image else (44, 44),
                 "new": app.id == new_app,
@@ -600,7 +600,7 @@ class Roster:
                    else t("email.welcome.subject", lang, owner=self.config.owner))
         ctx = {"person": person, "apps": apps, "owner": self.config.owner, "domain": self.config.domain,
                "vpn_app": self.vpn.client_app, "vpn_invite": self.vpn.invite_only,
-               "homelab_logo_cid": homelab_logo.cid if homelab_logo else "",
+               "homelab_logo_src": homelab_logo.src if homelab_logo else "",
                "homelab_logo_size": logos.fit(homelab_logo.data, 52) if homelab_logo else (52, 52),
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject, "new_app": new_label}
         html = render("emails/welcome.html", lang=lang, **ctx)

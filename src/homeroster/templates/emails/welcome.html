@@ -29,9 +29,9 @@
     <!-- Header -->
     <tr><td class="pad" style="background:#5a43ea;background-image:linear-gradient(135deg,#4630d4 0%,#6647f5 42%,#5579fa 74%,#32b5f2 100%);border-radius:24px 24px 0 0;padding:36px 32px 30px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        {% if homelab_logo_cid %}
+        {% if homelab_logo_src %}
         {% set w, h = homelab_logo_size %}
-        <td width="52" height="52" align="center" valign="middle" style="width:52px;height:52px;"><img src="cid:{{ homelab_logo_cid }}" width="{{ w }}" height="{{ h }}" alt="" style="display:block;width:{{ w }}px;height:{{ h }}px;border:0;border-radius:{{ 13 if w == h else 0 }}px;box-shadow:0 0 0 2px rgba(255,255,255,.28),0 8px 20px rgba(24,12,96,.35);"></td>
+        <td width="52" height="52" align="center" valign="middle" style="width:52px;height:52px;"><img src="{{ homelab_logo_src }}" width="{{ w }}" height="{{ h }}" alt="{{ owner }}" style="display:block;width:{{ w }}px;height:{{ h }}px;border:0;border-radius:{{ 13 if w == h else 0 }}px;box-shadow:0 0 0 2px rgba(255,255,255,.28),0 8px 20px rgba(24,12,96,.35);"></td>
         {% else %}
         <td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;background:#7d66f7;background:rgba(255,255,255,.2);border-radius:13px;font-family:{{ font }};font-size:20px;line-height:44px;font-weight:700;color:#ffffff;">{{ owner[:1]|upper }}</td>
         {% endif %}
@@ -52,10 +52,10 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-bottom:10px;{% if a.new %}border:2px solid {{ brand }};{% endif %}">
         <tr>
           <td width="62" valign="middle" style="padding:14px 0 14px 14px;">
-            {% if a.logo_cid %}
+            {% if a.logo_src %}
             {% set w, h = a.logo_size %}
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;"><img src="cid:{{ a.logo_cid }}" width="{{ w }}" height="{{ h }}" alt="{{ a.label }}" style="display:block;width:{{ w }}px;height:{{ h }}px;border:0;border-radius:{{ 12 if w == h else 0 }}px;"></td>
+              <td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;"><img src="{{ a.logo_src }}" width="{{ w }}" height="{{ h }}" alt="{{ a.label }}" style="display:block;width:{{ w }}px;height:{{ h }}px;border:0;border-radius:{{ 12 if w == h else 0 }}px;"></td>
             </tr></table>
             {% else %}
             <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>

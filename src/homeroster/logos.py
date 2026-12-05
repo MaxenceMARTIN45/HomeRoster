@@ -10,6 +10,10 @@ A logo setting (``logo:`` of an app, ``homeroster.logo``) can be:
 
 The trademarks and logos belong to their owners; HomeRoster does not ship them, it only downloads them.
 A logo that cannot be loaded falls back to the pictogram, so an e-mail never fails because of a logo.
+
+E-mails link a logo by its public URL rather than attaching it (Gmail lists attached images as attachments):
+the URL it was downloaded from, or the pictogram on the jsDelivr CDN. Only a local file, which has no
+public URL, is attached.
 """
 
 from __future__ import annotations
@@ -27,6 +31,9 @@ from .providers import base
 log = logging.getLogger(__name__)
 
 ICONS_URL = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/{name}.png"
+#: HomeRoster's own pictograms (static/apps), as e-mails link them.
+PICTOGRAM_URL = "https://cdn.jsdelivr.net/gh/MaxenceMARTIN45/HomeRoster@develop/src/homeroster/static/apps/{name}"
+PICTOGRAMS_DIR = Path(__file__).resolve().parent / "static" / "apps"
 MAX_BYTES = 1_000_000
 SIGNATURES = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpeg"}
 
@@ -111,6 +118,11 @@ async def _download(url: str, cache_dir: Path) -> bytes | None:
 
 async def load(setting: str, *, cache_dir: Path, fallback: Path | None = None) -> bytes | None:
     """The logo's bytes (PNG or JPEG), else the fallback file, else None."""
+    return (await resolve(setting, cache_dir=cache_dir, fallback=fallback))[0]
+
+
+async def resolve(setting: str, *, cache_dir: Path, fallback: Path | None = None) -> tuple[bytes | None, str]:
+    """The logo's bytes and the public URL an e-mail can link instead of attaching it ("" for a local file)."""
     source = source_of(setting)
     data: bytes | None = None
     if source.startswith(("http://", "https://")):
@@ -122,6 +134,10 @@ async def load(setting: str, *, cache_dir: Path, fallback: Path | None = None) -
         elif not image_type(data) or len(data) > MAX_BYTES:
             log.warning("logo file ignored (not a PNG/JPEG under 1 MB): %s", source)
             data = None
-    if data is None and fallback is not None:
-        data = await asyncio.to_thread(_read, fallback)
-    return data
+    if data is not None:
+        return data, source if source.startswith(("http://", "https://")) else ""
+    data = await asyncio.to_thread(_read, fallback) if fallback is not None else None
+    if data is None or fallback is None:
+        return data, ""
+    own = fallback.parent == PICTOGRAMS_DIR  # both resolved: STATIC_APPS_DIR of the connectors
+    return data, PICTOGRAM_URL.format(name=fallback.name) if own else ""
