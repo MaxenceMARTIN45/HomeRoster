@@ -454,6 +454,12 @@ class FakeHomelab:
             socket.sessions.pop("access-" + body["token"].removeprefix("refresh-"), None)
             return httpx2.Response(200)
         return None
+    # ------------------------------------------------------------------ Streamystats (web part)
+    def _streamystats(self, req, path, m, body):
+        if path == "/api/version":
+            return self.j({"currentVersion": "2.22.3", "latestVersion": "2.22.3", "hasUpdate": False})
+        return None
+
     # ------------------------------------------------------------------ Nginx Proxy Manager
     def _npm(self, req, path, m, body):
         if path == "/api/tokens":
@@ -650,3 +656,53 @@ class FakeHomeAssistantSocket:
         elif kind == "config/auth/delete":
             self.users.remove(user)
         return None
+
+
+class FakeStreamystatsDb:
+    """Streamystats' PostgreSQL as HomeRoster's connector uses it: one row per user id in each table."""
+
+    TABLES = ("sessions", "activities", "watchlists", "hidden_recommendations", "user_merges")
+
+    def __init__(self, homelab: FakeHomelab) -> None:
+        self.homelab = homelab
+        self.users: set[str] = set()
+        self.rows: dict[str, list[str]] = {t: [] for t in self.TABLES}
+        self.excluded: list[str] = []
+        self.log: list[str] = []
+        self.fail_on = ""                    # a statement containing this fails (permission denied)
+        self.jellyfin_had_user_when_deleted: list[bool] = []
+
+    def add_user(self, user_id: str, history: int = 2) -> None:
+        """What the Streamystats sync and its pollers record for a Jellyfin user."""
+        self.users.add(user_id)
+        for table in self.TABLES:
+            self.rows[table] += [user_id] * history
+        self.excluded.append(user_id)
+
+    def connect(self, options: dict):
+        assert options["db_password"] == "ss-db-pass"
+        snapshot = (set(self.users), {t: list(r) for t, r in self.rows.items()}, list(self.excluded))
+
+        def run(sql: str, **params):
+            self.log.append(sql)
+            if self.fail_on and self.fail_on in sql:
+                raise Exception({"S": "ERROR", "M": f"permission denied for table {self.fail_on}"})
+            if sql == "ROLLBACK":
+                self.users, self.rows, self.excluded = snapshot[0], snapshot[1], snapshot[2]
+            if sql.startswith("SELECT count(*)"):
+                return [[len(self.users)]]
+            if sql.startswith("SELECT id FROM users"):
+                return [[params["id"]]] if params["id"] in self.users else []
+            user_id = params.get("id")
+            for table in self.TABLES:
+                if sql.startswith(f"DELETE FROM {table} "):
+                    self.rows[table] = [u for u in self.rows[table] if u != user_id]
+            if sql.startswith("UPDATE servers"):
+                self.excluded = [u for u in self.excluded if u != user_id]
+            if sql.startswith("DELETE FROM users"):
+                self.jellyfin_had_user_when_deleted.append(
+                    any(u["Id"].replace("-", "").lower() == user_id for u in self.homelab.jf_users))
+                self.users.discard(user_id)
+            return []
+
+        return run, lambda: self.log.append("close")

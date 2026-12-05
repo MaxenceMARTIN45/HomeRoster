@@ -418,6 +418,7 @@
     "missing_id": "cuenta creada pero falta su identificador en la respuesta",
     "cannot_disable_admin": "no se puede desactivar a un administrador",
     "parent_required": "se necesita la cuenta principal",
+    "database": "base de datos: {detail}",
     "import_empty": "la importación no devolvió nada",
     "email_required": "esta app necesita una dirección de correo",
     "password_required": "se necesita una contraseña para crear la cuenta",

@@ -33,6 +33,7 @@ BUILTIN_MODULES = (
     "homeroster.providers.mail.smtp",
     "homeroster.providers.apps.jellyfin",
     "homeroster.providers.apps.seerr",
+    "homeroster.providers.apps.streamystats",
     "homeroster.providers.apps.immich",
     "homeroster.providers.apps.openwebui",
     "homeroster.providers.apps.media",

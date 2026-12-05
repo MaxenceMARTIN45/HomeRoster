@@ -418,6 +418,7 @@
     "missing_id": "Konto erstellt, aber seine Kennung fehlt in der Antwort",
     "cannot_disable_admin": "ein Administrator kann nicht deaktiviert werden",
     "parent_required": "das übergeordnete Konto wird benötigt",
+    "database": "Datenbank: {detail}",
     "import_empty": "der Import hat nichts geliefert",
     "email_required": "diese App benötigt eine E-Mail-Adresse",
     "password_required": "zum Erstellen des Kontos wird ein Passwort benötigt",

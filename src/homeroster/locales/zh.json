@@ -418,6 +418,7 @@
     "missing_id": "账户已创建，但响应中缺少其标识",
     "cannot_disable_admin": "不能停用管理员",
     "parent_required": "需要主账户",
+    "database": "数据库：{detail}",
     "import_empty": "导入没有返回任何内容",
     "email_required": "此应用需要电子邮件地址",
     "password_required": "创建账户需要密码",

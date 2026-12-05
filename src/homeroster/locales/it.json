@@ -418,6 +418,7 @@
     "missing_id": "account creato ma il suo identificativo manca nella risposta",
     "cannot_disable_admin": "un amministratore non può essere disattivato",
     "parent_required": "serve l'account principale",
+    "database": "database: {detail}",
     "import_empty": "l'importazione non ha restituito nulla",
     "email_required": "questa app richiede un indirizzo e-mail",
     "password_required": "serve una password per creare l'account",

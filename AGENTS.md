@@ -45,6 +45,7 @@ src/homeroster/
     mail/smtp.py         SMTP (implicit TLS or STARTTLS), inline CID images
     apps/base.py         AppConnector interface, Person, Account
     apps/{jellyfin,seerr,immich,openwebui}.py
+    apps/streamystats.py Streamystats: Jellyfin sign-in; deletes a person's user and history in its PostgreSQL
     apps/media.py        Emby, Plex (plex.tv server sharing), Audiobookshelf, Navidrome
     apps/home.py         Vaultwarden (admin invitations), Home Assistant (WebSocket API)
     apps/rest.py         declarative connector driven by YAML endpoints
@@ -111,6 +112,8 @@ This is the most important part. Get it wrong and people either lose access or g
    (Seerr signs in with the Jellyfin account, so Jellyfin stays enabled while Seerr is granted).
 9. **Parents.** An app with `uses: <other app>` (or `default_parent`) reuses that app's account. Creating it
    creates the parent account first; granting it through the web form also grants the parent.
+   An app with `mirrors_parent = True` (Streamystats) keeps data on every account of its parent, granted or
+   not: deleting a person deletes it after the parent account (deleted before, the app's sync restores it).
 
 ## Configuration reference
 

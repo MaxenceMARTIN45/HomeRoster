@@ -98,6 +98,9 @@ class AppConnector(ABC):
     default_parent: ClassVar[str | None] = None
     #: The app stores a language per account, set from the person's language (see ``set_language``).
     supports_language: ClassVar[bool] = False
+    #: The app keeps data on every account of its parent, granted or not (Streamystats records every Jellyfin
+    #: user): deleting the parent account deletes it too, after the parent (its sync would bring it back).
+    mirrors_parent: ClassVar[bool] = False
 
     def __init__(self, app_id: str, options: dict[str, Any], *, domain: str):
         self.id = app_id

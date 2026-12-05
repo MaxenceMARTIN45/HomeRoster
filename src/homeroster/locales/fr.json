@@ -418,6 +418,7 @@
     "missing_id": "compte créé mais identifiant absent de la réponse",
     "cannot_disable_admin": "un administrateur ne peut pas être désactivé",
     "parent_required": "le compte parent est nécessaire",
+    "database": "base de données : {detail}",
     "import_empty": "l'import n'a rien renvoyé",
     "email_required": "un e-mail est nécessaire pour cette appli",
     "password_required": "mot de passe requis pour créer le compte",

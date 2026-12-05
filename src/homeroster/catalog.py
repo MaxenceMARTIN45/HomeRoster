@@ -38,6 +38,7 @@ APPS: dict[str, list[str]] = {
     "plex": ["url*", "token*", "libraries"],
     "emby": ["url*", "api_key*"],
     "seerr": ["url*", "api_key*", "uses"],
+    "streamystats": ["url*", "db_host*", "db_password*", "db_user", "db_name", "db_port", "uses"],
     "immich": ["url*", "api_key*"],
     "openwebui": ["url*", "api_key*"],
     "audiobookshelf": ["url*", "api_key*"],

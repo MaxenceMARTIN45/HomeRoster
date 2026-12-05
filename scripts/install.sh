@@ -79,7 +79,7 @@ if [ "${1:-}" != "--update" ]; then
       "haproxy      (HAProxy)" \
       "zoraxy       (Zoraxy)"
     say ""
-    ALL_APPS="jellyfin plex emby seerr immich openwebui audiobookshelf navidrome vaultwarden homeassistant nextcloud"
+    ALL_APPS="jellyfin plex emby seerr streamystats immich openwebui audiobookshelf navidrome vaultwarden homeassistant nextcloud"
     say "  Which apps run on your server? (space-separated, Enter = jellyfin seerr immich openwebui)"
     say "    ${D}$ALL_APPS${N}"
     say "    ${D}More can be added later in HomeRoster: Apps page.${N}"

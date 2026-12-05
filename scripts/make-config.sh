@@ -21,6 +21,8 @@ EXAMPLE=$1; OUT=$2
 # Seerr signs in with Jellyfin or Emby accounts.
 PARENT=""; for a in jellyfin emby; do [[ " $APPS " == *" $a "* ]] && { PARENT=$a; break; }; done
 [ -n "$PARENT" ] || APPS=${APPS//seerr/}
+# Streamystats is a Jellyfin statistics app.
+[[ " $APPS " == *" jellyfin "* ]] || APPS=${APPS//streamystats/}
 
 awk -v vpn="$VPN" -v proxy="$PROXY" -v apps=" $APPS " '
   /^# >>> / { kind = $3; sub(":", "", kind)
