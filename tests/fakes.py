@@ -91,6 +91,8 @@ class FakeHomelab:
         self.abs_users: list[dict] = []
         self.nd_users: list[dict] = [{"id": "nd-admin", "userName": "admin", "isAdmin": True}]
         self.vw_users: list[dict] = []
+        self.ha_socket: FakeHomeAssistantSocket | None = None
+        self.ha_flows: dict[str, str] = {}
         self.fail: set[str] = set()
         self.calls: list[str] = []
 
@@ -421,10 +423,35 @@ class FakeHomelab:
 
     # ------------------------------------------------------------------ Home Assistant (REST part)
     def _homeassistant(self, req, path, m, body):
+        if path.startswith("/auth/") and self.ha_socket:     # sign-in as a user: login flow, then tokens
+            return self._homeassistant_auth(path, body)
         if req.headers.get("authorization") != "Bearer ha-token":
             return self.j({}, 401)
         if path == "/api/config":
             return self.j({"version": "2026.11.2"})
+        return None
+
+    def _homeassistant_auth(self, path, body):
+        socket = self.ha_socket
+        assert socket is not None and body.get("client_id", "http://homeassistant.test/") == "http://homeassistant.test/"
+        if path == "/auth/login_flow":
+            flow_id = f"flow-{len(self.ha_flows)}"
+            self.ha_flows[flow_id] = ""
+            return self.j({"type": "form", "flow_id": flow_id})
+        if path.startswith("/auth/login_flow/"):
+            user = next((u for u in socket.users if u["username"] == body["username"]
+                         and u.get("password") == body["password"]), None)
+            if not user:
+                return self.j({"type": "form", "errors": {"base": "invalid_auth"}})
+            self.ha_flows[path.rsplit("/", 1)[1]] = user["id"]
+            return self.j({"type": "create_entry", "result": "code-" + user["id"]})
+        if path == "/auth/token" and body.get("grant_type") == "authorization_code":
+            user_id = body["code"].removeprefix("code-")
+            socket.sessions[f"access-{user_id}"] = user_id
+            return self.j({"access_token": f"access-{user_id}", "refresh_token": f"refresh-{user_id}"})
+        if path == "/auth/token" and body.get("action") == "revoke":
+            socket.sessions.pop("access-" + body["token"].removeprefix("refresh-"), None)
+            return httpx2.Response(200)
         return None
     # ------------------------------------------------------------------ Nginx Proxy Manager
     def _npm(self, req, path, m, body):
@@ -581,16 +608,25 @@ class FakeHomeAssistantSocket:
     def __init__(self) -> None:
         self.users: list[dict] = [{"id": "ha-owner", "name": "Owner", "username": "owner", "is_active": True}]
         self.closed = 0
+        self.sessions: dict[str, str] = {}      # access token -> user id (users signed in through the login flow)
+        self.user_data: dict[str, dict] = {}    # user id -> frontend user data
 
     async def connect(self, url: str, token: str):
-        assert token == "ha-token"
+        assert token == "ha-token" or token in self.sessions
         socket = self
 
         class Connection:
             async def close(self):
                 socket.closed += 1
 
-        return Connection(), self.command
+        async def command(p: dict):
+            if token != "ha-token":             # a regular user may only write their own frontend data
+                assert p["type"] == "frontend/set_user_data"
+                self.user_data.setdefault(self.sessions[token], {})[p["key"]] = p["value"]
+                return None
+            return await self.command(p)
+
+        return Connection(), command
 
     async def command(self, p: dict):
         kind = p["type"]

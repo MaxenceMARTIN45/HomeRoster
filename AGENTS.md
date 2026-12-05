@@ -235,7 +235,9 @@ words for non-Latin scripts, passwords must be easy to type on any keyboard).
 Set `supports_language = True` and implement `set_language(account, language)` (HomeRoster codes: `en`, `fr`,
 `es`, `de`, `it`, `pt`, `ru`, `zh`, `hi`, `ar`; map them to the app's codes). It runs after the account is
 created and when the person's language changes, and its failures are only logged. With the `rest` connector,
-add a `language` endpoint using `{language}` and an optional `languages:` mapping.
+add a `language` endpoint (or a list of them, one call per setting) using `{language}` (optional `languages:`
+mapping) and `{locale}` (regional format such as `fr_FR`, optional `locales:` mapping). An app that lets only the
+user write their own language (Home Assistant) can set it inside `create`, signed in as the new user.
 
 ### Add a user-visible string
 

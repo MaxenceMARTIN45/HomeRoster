@@ -20,8 +20,9 @@ APPS = {
 
 
 @pytest.fixture()
-def ha_socket(monkeypatch):
+def ha_socket(monkeypatch, homelab):
     socket = FakeHomeAssistantSocket()
+    homelab.ha_socket = socket
     monkeypatch.setattr(HomeAssistant, "connect", staticmethod(socket.connect))
     return socket
 
@@ -59,3 +60,17 @@ def test_details(make_roster, homelab, run, ha_socket):
     ha_user = next(u for u in ha_socket.users if u["username"] == "julia")
     assert ha_user["group_ids"] == ["system-users"] and ha_user["password"] == "Correct-Horse-12"
     assert ha_socket.closed >= 2                                              # one connection per operation
+
+
+def test_home_assistant_language(make_roster, homelab, run, ha_socket):
+    roster = make_roster(apps={"homeassistant": APPS["homeassistant"]})
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("julia", "Julia", "julia@example.com", "zh")
+    account = run(roster.ensure_account(pid, "homeassistant", "Correct-Horse-12"))
+    # Saved as Julia herself (only she may write it), then her session is revoked.
+    assert ha_socket.user_data[account.external_id]["language"]["language"] == "zh-Hans"
+    assert ha_socket.sessions == {}
+    # A sign-in Home Assistant refuses never fails the account.
+    homelab.ha_socket = None
+    pid = db.create_person("sam", "Sam", "sam@example.com", "fr")
+    assert run(roster.ensure_account(pid, "homeassistant", "Correct-Horse-12")).external_id
