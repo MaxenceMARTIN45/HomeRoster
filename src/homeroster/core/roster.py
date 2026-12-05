@@ -640,12 +640,22 @@ class Roster:
             results.append({"label": t("people.devices"), "ok": False, "message": error_message(e)})
         if delete_accounts:
             accounts = db.accounts_of(pid)
-            for app in reversed(list(self.apps.values())):  # children before parents
-                row = accounts.get(app.id)
-                if not row:
+            # Children before parents; apps mirroring their parent after it (deleted before, they come back).
+            order = sorted(reversed(list(self.apps.values())), key=lambda a: a.mirrors_parent)
+            deleted: dict[str, Account] = {}
+            for app in order:
+                account = self._account(accounts.get(app.id))
+                if account is None and app.mirrors_parent and app.parent in deleted:
+                    try:  # data kept on the parent's account even though the app was never given
+                        account = await app.find(person, deleted[app.parent])
+                    except Exception as e:
+                        results.append({"label": app.label, "ok": False, "message": error_message(e)})
+                        continue
+                if account is None:
                     continue
                 try:
-                    await app.delete(self._account(row))  # type: ignore[arg-type]
+                    await app.delete(account)
+                    deleted[app.id] = account
                     results.append({"label": app.label, "ok": True, "message": t("accounts.deleted")})
                 except Exception as e:
                     results.append({"label": app.label, "ok": False, "message": error_message(e)})

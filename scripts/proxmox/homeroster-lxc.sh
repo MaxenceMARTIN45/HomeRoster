@@ -52,7 +52,7 @@ PROXY=$(menu "Your reverse proxy" "npm" \
   npm "Nginx Proxy Manager" traefik "Traefik" caddy "Caddy" nginx "nginx" swag "SWAG" haproxy "HAProxy" zoraxy "Zoraxy")
 APPS=$(checks "Apps you run (more can be added later in the Apps page)" \
   jellyfin "Jellyfin" ON plex "Plex" OFF emby "Emby" OFF seerr "Seerr (Jellyfin or Emby)" ON \
-  immich "Immich" ON openwebui "Open WebUI" OFF audiobookshelf "Audiobookshelf" OFF navidrome "Navidrome" OFF \
+  streamystats "Streamystats (Jellyfin)" OFF immich "Immich" ON openwebui "Open WebUI" OFF audiobookshelf "Audiobookshelf" OFF navidrome "Navidrome" OFF \
   vaultwarden "Vaultwarden" OFF homeassistant "Home Assistant" OFF nextcloud "Nextcloud" OFF | tr '\n' ' ')
 
 # ------------------------------------------------------------------------------------- find the services
@@ -77,7 +77,7 @@ find_url() {  # find_url <name pattern (extended regex)> <port or https:port>...
 declare -A SEARCH=(
   [wg-easy]="wg-?easy|wireguard 51821"  [wgdashboard]="wgdashboard|wireguard 10086"  [headscale]="headscale 8080"
   [npm]="nginx-?proxy-?manager|^npm 81"  [traefik]="traefik 8080"  [zoraxy]="zoraxy 8000"
-  [jellyfin]="jellyfin 8096"  [emby]="emby 8096"  [plex]="plex 32400"  [seerr]="seerr 5055"  [immich]="immich 2283"
+  [jellyfin]="jellyfin 8096"  [emby]="emby 8096"  [plex]="plex 32400"  [seerr]="seerr 5055"  [streamystats]="streamystats 3000"[immich]="immich 2283"
   [openwebui]="open-?webui 8080 3000"  [audiobookshelf]="audiobookshelf 13378 80"  [navidrome]="navidrome 4533"
   [vaultwarden]="vaultwarden https:8000 8000 80"  [homeassistant]="home-?assistant|hass|haos 8123"
   [nextcloud]="nextcloud 80 https:443"

@@ -418,6 +418,7 @@
     "missing_id": "account created but its id is missing from the response",
     "cannot_disable_admin": "an administrator cannot be disabled",
     "parent_required": "the parent account is required",
+    "database": "database: {detail}",
     "import_empty": "import returned nothing",
     "email_required": "an e-mail address is needed for this app",
     "password_required": "a password is needed to create the account",

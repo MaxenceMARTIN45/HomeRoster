@@ -180,6 +180,19 @@ apps:
     api_key: ${SEERR_API_KEY}
     uses: jellyfin                       # Seerr signs in with the Jellyfin (or Plex, Emby) account
 # <<<
+# >>> app: streamystats
+#   streamystats:
+#     connector: streamystats              # Jellyfin statistics: people sign in with their Jellyfin account
+#     url: http://192.168.1.27:3000
+#     # Its PostgreSQL, to delete a person's user and history (Streamystats has no API for it). Role and
+#     # access: see the README (Streamystats). Without it, deleted people stay in Streamystats forever.
+#     db_host: 192.168.1.27
+#     db_password: ${STREAMYSTATS_DB_PASSWORD}
+#     # db_user: homeroster
+#     # db_name: streamystats
+#     # db_port: 5432
+#     uses: jellyfin
+# <<<
 # >>> app: immich
   immich:
     connector: immich

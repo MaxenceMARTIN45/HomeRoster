@@ -54,7 +54,7 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
 ## ✨ Features
 
 <table>
-  <tr><td width="230">🎬 <b>Your apps</b></td><td><b>Jellyfin</b>, <b>Seerr</b>, <b>Immich</b>, <b>Open WebUI</b>, <b>Vaultwarden</b>, <b>Home Assistant</b>, <b>Nextcloud</b>, and also <b>Plex</b>, <b>Emby</b>, <b>Audiobookshelf</b>, <b>Navidrome</b>. Any other app with a user API fits in a few lines of YAML (Nextcloud is set up this way).</td></tr>
+  <tr><td width="230">🎬 <b>Your apps</b></td><td><b>Jellyfin</b>, <b>Seerr</b>, <b>Streamystats</b>, <b>Immich</b>, <b>Open WebUI</b>, <b>Vaultwarden</b>, <b>Home Assistant</b>, <b>Nextcloud</b>, and also <b>Plex</b>, <b>Emby</b>, <b>Audiobookshelf</b>, <b>Navidrome</b>. Any other app with a user API fits in a few lines of YAML (Nextcloud is set up this way).</td></tr>
   <tr><td>⚡ <b>One-tap onboarding</b></td><td>Name, e-mail, password, apps → VPN access (QR code or invitation), proxy rights, app accounts and welcome e-mail, with live progress.</td></tr>
   <tr><td>🔐 <b>Access rights in sync</b></td><td>Proxy allow-lists are rebuilt from HomeRoster's database every 5 minutes. A device added by hand in the VPN gets its owner's rights automatically.</td></tr>
   <tr><td>🧩 <b>Bring your own stack</b></td><td>8 VPNs: <b>WGDashboard</b>, <b>wg-easy</b>, plain <b>WireGuard</b>, <b>PiVPN</b>, <b>Tailscale</b>, <b>Headscale</b>, <b>NetBird</b>, <b>ZeroTier</b>. 7 reverse proxies: <b>Nginx Proxy Manager</b>, <b>Traefik</b>, <b>Caddy</b>, <b>nginx</b>, <b>SWAG</b>, <b>HAProxy</b>, <b>Zoraxy</b>. The installer asks which ones you use, and the <i>Services</i> and <i>Apps</i> pages change them later. Everything is a plugin.</td></tr>
@@ -126,7 +126,7 @@ and API keys for the apps.
 |---|---|
 | **VPN** | [WGDashboard](https://github.com/donaldzou/WGDashboard), [wg-easy](https://github.com/wg-easy/wg-easy), plain [WireGuard](https://www.wireguard.com/) (`wg0.conf`), [PiVPN](https://pivpn.io/), [Tailscale](https://tailscale.com/), [Headscale](https://headscale.net/), [NetBird](https://netbird.io/), [ZeroTier](https://www.zerotier.com/) |
 | **Reverse proxy** | [Nginx Proxy Manager](https://nginxproxymanager.com/), [Traefik](https://traefik.io/traefik/), [Caddy](https://caddyserver.com/), [nginx](https://nginx.org/), [SWAG](https://docs.linuxserver.io/general/swag/), [HAProxy](https://www.haproxy.org/), [Zoraxy](https://zoraxy.aroz.org/) |
-| **Apps** | [Jellyfin](https://jellyfin.org/), [Seerr](https://github.com/seerr-team/seerr), [Immich](https://immich.app/), [Open WebUI](https://openwebui.com/), [Vaultwarden](https://github.com/dani-garcia/vaultwarden), [Home Assistant](https://www.home-assistant.io/) (OS, Container or Core), [Nextcloud](https://nextcloud.com/), [Plex](https://www.plex.tv/), [Emby](https://emby.media/), [Audiobookshelf](https://www.audiobookshelf.org/), [Navidrome](https://www.navidrome.org/) and any app with a user API |
+| **Apps** | [Jellyfin](https://jellyfin.org/), [Seerr](https://github.com/seerr-team/seerr), [Streamystats](https://github.com/fredrikburmester/streamystats), [Immich](https://immich.app/), [Open WebUI](https://openwebui.com/), [Vaultwarden](https://github.com/dani-garcia/vaultwarden), [Home Assistant](https://www.home-assistant.io/) (OS, Container or Core), [Nextcloud](https://nextcloud.com/), [Plex](https://www.plex.tv/), [Emby](https://emby.media/), [Audiobookshelf](https://www.audiobookshelf.org/), [Navidrome](https://www.navidrome.org/) and any app with a user API |
 
 With WGDashboard, wg-easy, WireGuard and PiVPN your family and friends scan a **QR code** holding their WireGuard file.
 With Tailscale, Headscale, NetBird and ZeroTier they scan an **invitation** (a link, or a server and a one-time
@@ -227,6 +227,7 @@ pick your language, create the admin account and scan the two-factor QR code. Th
 | **Traefik** (v2/v3) | Static configuration | The API enabled (`api.insecure` or a router to `api@internal`), a file provider directory mounted on `/traefik` (the installer does it), and the `homeroster-<app>@file` middleware on each router (see below) |
 | **Jellyfin** | Dashboard → *API Keys* | A key named `HomeRoster` |
 | **Seerr** | Settings → *General* | The API key |
+| **Streamystats** | Its PostgreSQL (no API key) | A database role allowed to delete one person's data, see [Streamystats](#streamystats) below. People sign in with their Jellyfin account |
 | **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete` |
 | **Open WebUI** | Admin panel → Settings → *General* | Enable API keys, then create one in your account settings (`sk-…`) |
 | **Plex** | Your server's XML, or a browser session | Your `X-Plex-Token`. Family and friends are invited to your server by e-mail and sign in with their own Plex account |
@@ -288,7 +289,7 @@ HomeRoster is a set of small, replaceable parts. Each one is a plugin registered
 | VPN | `wgdashboard`, `wg-easy`, `wireguard`, `pivpn`, `tailscale`, `headscale`, `netbird`, `zerotier` | [`VpnProvider`](src/homeroster/providers/vpn/base.py): list / create / delete devices, hand out a client config or an invitation |
 | Reverse proxy | `npm`, `traefik`, `caddy`, `nginx`, `swag`, `haproxy`, `zoraxy` | [`AccessProxy`](src/homeroster/providers/proxy/base.py): apply an IP allow-list policy to every site |
 | Mailer | `smtp` | [`Mailer`](src/homeroster/providers/mail/base.py) |
-| Apps | `jellyfin`, `seerr`, `immich`, `openwebui`, `vaultwarden`, `homeassistant`, `plex`, `emby`, `audiobookshelf`, `navidrome`, **`rest`** (Nextcloud…) | [`AppConnector`](src/homeroster/providers/apps/base.py): create / find / disable / delete an account |
+| Apps | `jellyfin`, `seerr`, `streamystats`, `immich`, `openwebui`, `vaultwarden`, `homeassistant`, `plex`, `emby`, `audiobookshelf`, `navidrome`, **`rest`** (Nextcloud…) | [`AppConnector`](src/homeroster/providers/apps/base.py): create / find / disable / delete an account |
 
 ### With YAML only
 
@@ -365,6 +366,29 @@ A person's language also reaches their app accounts when the app stores one: **S
 their page updates them too. **Home Assistant** gets it when the account is created (only the user may change it
 afterwards, from their profile). Immich and Open WebUI keep the language in the browser, so there is nothing to
 set: their server-wide default (Open WebUI's `DEFAULT_LOCALE`) applies.
+
+## 📊 Streamystats
+
+People sign in to [Streamystats](https://github.com/fredrikburmester/streamystats) with their Jellyfin account, so
+giving it only opens it on the reverse proxy. Streamystats copies every Jellyfin user every minute but never
+removes one, and has no API to do it: a person deleted from Jellyfin would keep their name and history there.
+When HomeRoster deletes someone's Jellyfin account, it therefore deletes their Streamystats user and history
+(playback sessions, activity, watchlists, hidden recommendations) directly in its database, in one transaction,
+whether they had Streamystats or not. Give it a role that can do only that, on the Streamystats host:
+
+```bash
+sudo -u postgres psql -d streamystats <<'SQL'
+CREATE ROLE homeroster LOGIN PASSWORD 'a-long-random-password';
+GRANT CONNECT ON DATABASE streamystats TO homeroster;
+GRANT USAGE ON SCHEMA public TO homeroster;
+GRANT SELECT, DELETE ON users, sessions, activities, watchlists, hidden_recommendations, user_merges TO homeroster;
+GRANT SELECT, UPDATE (excluded_user_ids) ON servers TO homeroster;
+SQL
+```
+
+Then let PostgreSQL listen on the network (`listen_addresses = '*'` in `postgresql.conf`), accept that role from
+HomeRoster only (`host streamystats homeroster <HomeRoster IP>/32 scram-sha-256` in `pg_hba.conf`), restart it,
+and open TCP 5432 from HomeRoster in the firewall. Put the password in `.env` as `STREAMYSTATS_DB_PASSWORD`.
 
 ## ✉️ Logos in the e-mail
 
