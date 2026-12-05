@@ -44,7 +44,8 @@ CREATE TABLE IF NOT EXISTS login_failures (
 CREATE TABLE IF NOT EXISTS people (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     slug TEXT NOT NULL UNIQUE,        -- lowercase id, prefix of the device names "slug - device"
-    display_name TEXT NOT NULL,
+    display_name TEXT NOT NULL,       -- first name: what the apps show and the e-mails greet
+    last_name TEXT NOT NULL DEFAULT '',
     email TEXT NOT NULL DEFAULT '',
     language TEXT NOT NULL DEFAULT 'en',
     is_admin INTEGER NOT NULL DEFAULT 0,
@@ -89,7 +90,9 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+#: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
+MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),)
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -106,6 +109,9 @@ def connect(path: str) -> sqlite3.Connection:
         if path != ":memory:":
             _conn.execute("PRAGMA journal_mode = WAL")
         _conn.executescript(SCHEMA)
+        for table, column, definition in MIGRATIONS:
+            if column not in {row["name"] for row in _conn.execute(f"PRAGMA table_info({table})")}:
+                _conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
         _conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         _path = path
     return _conn
@@ -168,10 +174,12 @@ def audit(action: str, target: str = "", detail: str = "", ok: bool = True) -> N
 # ---------------------------------------------------------------- people
 
 
-def create_person(slug: str, display_name: str, email: str = "", language: str = "en", is_admin: bool = False) -> int:
+def create_person(slug: str, display_name: str, email: str = "", language: str = "en", is_admin: bool = False,
+                  last_name: str = "") -> int:
     now = time.time()
-    return run("INSERT INTO people(slug, display_name, email, language, is_admin, created_at, updated_at) "
-               "VALUES(?, ?, ?, ?, ?, ?, ?)", (slug, display_name, email, language, 1 if is_admin else 0, now, now))
+    return run("INSERT INTO people(slug, display_name, last_name, email, language, is_admin, created_at, updated_at) "
+               "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+               (slug, display_name, last_name, email, language, 1 if is_admin else 0, now, now))
 
 
 def person_by_id(pid: int) -> sqlite3.Row | None:
@@ -183,7 +191,7 @@ def person_by_slug(slug: str) -> sqlite3.Row | None:
 
 
 def people() -> list[sqlite3.Row]:
-    return query("SELECT * FROM people ORDER BY is_admin DESC, display_name COLLATE NOCASE")
+    return query("SELECT * FROM people ORDER BY is_admin DESC, display_name COLLATE NOCASE, last_name COLLATE NOCASE")
 
 
 def grants_of(pid: int) -> set[str]:

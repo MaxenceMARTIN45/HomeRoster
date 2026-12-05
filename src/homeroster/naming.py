@@ -26,6 +26,18 @@ def slugify(text: str) -> str:
     return re.sub(r"_+", "_", text)[:32]
 
 
+def person_slug(first_name: str, last_name: str, taken) -> str:
+    """The login of a new person: "julia_martin", then "julia_martin_2", "julia_martin_3"... when taken.
+    ``taken(slug)`` says whether a slug is already used. The first one is never numbered."""
+    base = slugify(f"{first_name} {last_name}")
+    if not base or not taken(base):
+        return base
+    n = 2
+    while taken(f"{base[:32 - len(str(n)) - 1]}_{n}"):
+        n += 1
+    return f"{base[:32 - len(str(n)) - 1]}_{n}"
+
+
 def device_slug(text: str) -> str:
     return slugify(text)[:24]
 

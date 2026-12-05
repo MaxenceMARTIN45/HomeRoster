@@ -117,7 +117,8 @@ class RestConnector(AppConnector):
                  account: Account | None = None) -> dict[str, str]:
         ctx: dict[str, str] = {}
         if person:
-            ctx.update(slug=person.slug, name=person.name, email=person.email)
+            ctx.update(slug=person.slug, name=person.name, email=person.email, first_name=person.name,
+                       last_name=person.last_name, full_name=person.full_name)
             ctx["username"] = self.username_template.format_map(_Missing(ctx))
         if password is not None:
             ctx["password"] = password

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeroster import db, logos
-from homeroster.naming import is_tv, parse_device_name, slugify
+from homeroster.naming import is_tv, parse_device_name, person_slug, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
 
 from fakes import PNG
@@ -20,7 +20,7 @@ def test_naming_convention():
 
 
 def test_apps_are_ordered_parents_first(roster):
-    assert list(roster.apps) == ["jellyfin", "immich", "openwebui", "seerr"]
+    assert list(roster.apps) == ["jellyfin", "seerr", "immich", "openwebui"]     # Seerr right after Jellyfin
     assert roster.site_for_host("ai.example.com") == "openwebui"
     assert roster.site_for_host("radarr.example.com") == "radarr"
 
@@ -113,7 +113,7 @@ def test_link_existing_accounts(roster, homelab, run):
     homelab.seerr_users.append({"id": 7, "jf": "jf-sam"})
     homelab.owui_users.append({"id": "ow-sam", "email": "sam@example.com"})
     pid = db.create_person("sam", "Sam", "sam@example.com")
-    assert run(roster.link_existing(pid)) == ["Jellyfin", "Open WebUI", "Seerr"]
+    assert run(roster.link_existing(pid)) == ["Jellyfin", "Seerr", "Open WebUI"]
     assert db.accounts_of(pid)["seerr"]["external_id"] == "7"
 
 
@@ -206,3 +206,70 @@ def test_an_admin_tv_is_not_an_admin_device(roster, homelab, run):
 def test_tv_names():
     assert all(is_tv(n) for n in ("tv", "TV", "tv salon", "tv-bedroom", "tv_2"))
     assert not any(is_tv(n) for n in ("tablet", "tvbox", "phone", "laptop", ""))
+
+
+def test_new_app_email_lists_the_new_app_first(roster, homelab, run):
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("sam", "Sam", "sam@example.com")
+    assert run(roster.grant(pid, "jellyfin", "Correct-Horse-12"))["ok"]
+    assert not roster.has_account(pid, "openwebui")                    # no account yet: nothing to announce
+    assert run(roster.grant(pid, "openwebui", "Correct-Horse-12"))["ok"] and roster.has_account(pid, "openwebui")
+    run(roster.send_welcome(pid, new_app="openwebui"))
+    mail = homelab.mails[-1]
+    html = mail.get_body(("html",)).get_content()
+    assert mail["Subject"] == "New on Alex's server: Open WebUI"
+    assert html.index("Open WebUI") < html.index("Jellyfin") and "Your other apps" in html
+    assert "Good news, Sam" in html and "Install" not in html           # no VPN set-up steps: they have it
+    text = mail.get_body(("plain",)).get_content()
+    assert text.index("YOUR NEW APP") < text.index("- Open WebUI") < text.index("YOUR OTHER APPS") < text.index("- Jellyfin")
+
+
+def test_apps_are_listed_in_a_sensible_order(make_roster):
+    rest = {"connector": "rest", "url": "http://nc.test",
+            "endpoints": {"create": {"method": "POST", "path": "/u"}, "delete": {"method": "DELETE", "path": "/u"}}}
+    apps = {"ha": {"connector": "homeassistant", "url": "http://ha.test", "token": "t"},
+            "openwebui": {"connector": "openwebui", "url": "http://ai.test", "api_key": "k"},
+            "nextcloud": {**rest, "logo": "nextcloud"},
+            "seerr": {"connector": "seerr", "url": "http://seerr.test", "api_key": "k"},
+            "immich": {"connector": "immich", "url": "http://immich.test", "api_key": "k"},
+            "jellyfin": {"connector": "jellyfin", "url": "http://jellyfin.test", "api_key": "k"}}
+    roster = make_roster(apps=apps)
+    assert list(roster.apps) == ["jellyfin", "seerr", "immich", "nextcloud", "openwebui", "ha"]
+
+
+def test_logins_are_first_last_and_apps_show_the_first_name(roster, homelab, run):
+    taken = {"julia_martin"}
+    assert person_slug("Julia", "Martin", lambda s: False) == "julia_martin"          # the first one: no number
+    assert person_slug("Julia", "Martin", taken.__contains__) == "julia_martin_2"
+    taken.add("julia_martin_2")
+    assert person_slug("Julia", "Martin", taken.__contains__) == "julia_martin_3"
+    long = slugify("A" * 30 + " " + "B" * 30)
+    assert len(long) == 32 and person_slug("A" * 30, "B" * 30, {long}.__contains__) == long[:30] + "_2"   # 32 chars max
+
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("julia_martin_2", "Julia", "julia@example.com", last_name="Martin")
+    person = roster.person(pid)
+    assert person.login_name == "Julia Martin 2" and person.full_name == "Julia Martin"
+    assert "julia" not in person.login_candidates                     # another Julia's account is never linked
+    run(roster.grant(pid, "seerr", "Correct-Horse-12"))
+    assert homelab.jf_users[-1]["Name"] == "Julia Martin 2"           # Jellyfin: its login is what it shows
+    assert db.accounts_of(pid)["jellyfin"]["login"] == "Julia Martin 2"
+    assert homelab.seerr_settings[str(db.accounts_of(pid)["seerr"]["external_id"])]["username"] == "Julia"
+    run(roster.grant(pid, "openwebui", "Correct-Horse-12"))
+    assert homelab.owui_users[-1]["name"] == "Julia"                  # the first name only
+    legacy = roster.person(db.create_person("sam", "Sam"))
+    assert legacy.login_name == "Sam" and "sam" in legacy.login_candidates
+
+
+def test_an_existing_database_gets_the_last_name_column(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE people (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, "
+                "display_name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', language TEXT NOT NULL DEFAULT 'en', "
+                "is_admin INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL, updated_at REAL NOT NULL)")
+    old.execute("INSERT INTO people(slug, display_name, created_at, updated_at) VALUES('julia', 'Julia', 0, 0)")
+    old.commit()
+    old.close()
+    db.connect(str(path))
+    assert db.person_by_slug("julia")["last_name"] == ""

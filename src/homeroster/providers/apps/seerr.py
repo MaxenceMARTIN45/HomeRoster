@@ -67,11 +67,12 @@ class Seerr(AppConnector):
             user = created[0] if isinstance(created, list) and created else await self._by_parent(parent.external_id)
         if not user:
             raise ServiceError(self.label, "errors.import_empty")
-        if person.email:
-            try:
-                await self._save_main(str(user["id"]), email=person.email)
-            except ServiceError:
-                pass  # the account works without an e-mail; Seerr only uses it for notifications
+        # Seerr shows its own display name ("username" in its settings): the first name, not the Jellyfin login
+        changes = {"username": person.name, **({"email": person.email} if person.email else {})}
+        try:
+            await self._save_main(str(user["id"]), **changes)
+        except ServiceError:
+            pass  # the account works without them; Seerr only uses them for display and notifications
         return Account(str(user["id"]), parent.login)
 
     async def _save_main(self, user_id: str, **changes: Any) -> None:

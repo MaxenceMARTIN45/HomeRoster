@@ -14,12 +14,14 @@ Class attributes give the defaults; the YAML entry can override the presentation
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
 from ...i18n import localized
+from ...naming import slugify
 from ..base import Health, ServiceError
 
 STATIC_APPS_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "apps"
@@ -35,10 +37,31 @@ class Person:
     """What a connector knows about the person (never the stored password: there is none)."""
 
     id: int
+    #: The login: "julia_martin" (numbered "julia_martin_2" when taken), also the prefix of the VPN devices.
     slug: str
+    #: The first name: what the apps show ("Julia"), and the greeting of the e-mails.
     name: str
     email: str
     language: str
+    last_name: str = ""
+
+    @property
+    def full_name(self) -> str:
+        return f"{self.name} {self.last_name}".strip()
+
+    @property
+    def login_name(self) -> str:
+        """The login of apps that show it as the person's name (Jellyfin, Emby): "Julia Martin", numbered like
+        the slug ("Julia Martin 2"). Without a last name, the first name, as before last names existed."""
+        match = re.fullmatch(re.escape(slugify(self.full_name)) + r"_(\d+)", self.slug)
+        return f"{self.full_name} {match.group(1)}" if match else self.full_name
+
+    @property
+    def login_candidates(self) -> set[str]:
+        """Lower-case logins that identify this person's existing account in an app (to link it). A first name
+        alone only counts for people without a last name: two Julias must never share an account."""
+        names = {self.slug, self.login_name.lower()}
+        return names if self.last_name else names | {self.name.lower()}
 
 
 @dataclass(frozen=True)
@@ -115,7 +138,7 @@ class AppConnector(ABC):
             raise ServiceError(self.label, "errors.not_configured")
 
     def default_login(self, person: Person) -> str:
-        return person.email if self.login_kind == "email" else person.name
+        return person.email if self.login_kind == "email" else person.slug
 
     # ---- operations -------------------------------------------------------------------------------
 

@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Last name: logins are `first_last` (`julia_martin`, then `julia_martin_2`), VPN devices `julia_martin - phone`;
+  the apps show the first name only (Immich, Open WebUI, Seerr, Navidrome, Home Assistant, Nextcloud). Jellyfin
+  and Emby, which show their login, get "Julia Martin". Existing people keep their logins.
+- Giving an app sends the person an e-mail announcing it, the new app first, then their other apps.
 - TV devices: a VPN device named `<person> - tv…` only opens Jellyfin (`homeroster.tv_apps`), and only if
   its owner may, whatever the owner's other rights, an admin's included. The person page shows a TV badge.
 - Accounts to link: the accounts found in the apps that HomeRoster did not create, each linked in one click to an
@@ -22,6 +26,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Apps are listed in the same order on every page and in the e-mails: films (Seerr right after Jellyfin), photos,
+  files, passwords, AI chats, home.
+- Deleting a person checks the two-factor code before the red warning, so the countdown cannot let it expire.
+- E-mail footer: "Sent by HomeRoster".
 - "Homelab" becomes "server" in every language ("Maxence's server", "Serveur de Maxence").
 - Welcome e-mail: one colour identity, violet to cyan; the banner frames the server's logo, and every app's
   "Open" button has the same colour.

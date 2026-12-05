@@ -9,6 +9,7 @@ import pyotp
 from fastapi.testclient import TestClient
 
 from homeroster import db, templating
+from homeroster import security as sec
 from homeroster.web.app import create_app
 
 from conftest import SETUP_TOKEN
@@ -60,6 +61,7 @@ def test_full_web_journey(roster, homelab):
 
         page = client.get("/people/new").text
         r = client.post("/people/new", data={"csrf": _csrf(page), "display_name": "Léa", "email": "lea@example.com",
+                                             "last_name": "Martin",
                                              "language": "en", "password": "Peony-Moon-33", "password2": "Peony-Moon-33",
                                              "app_seerr": "1", "send_email": "1"}, follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"].startswith("/jobs/")
@@ -75,7 +77,8 @@ def test_full_web_journey(roster, homelab):
 
         pid = data["result"]["person_id"]
         person_page = client.get(f"/people/{pid}").text
-        assert "lea - phone" in person_page
+        assert "lea_martin - phone" in person_page and "Léa Martin" in person_page   # login first_last
+        assert homelab.jf_users[-1]["Name"] == "Léa Martin"                       # Jellyfin shows its login: readable
         assert 'data-erase="erase-dialog"' in person_page and 'id="erase-go" disabled' in person_page
         assert f"/static/app.js?v={templating.env.globals['assets']}" in person_page   # new code, new URL
         qr = client.get(f"/people/{pid}/devices/qr", params={"device": data["result"]["device_id"]})
@@ -114,3 +117,30 @@ def test_login_requires_both_factors(roster):
         r = client.post("/login/code", data={"code": "123456", "csrf": _csrf(page)})
         assert r.status_code == 401
         assert pyotp.TOTP(secret).now()
+
+
+def test_deletion_checks_the_code_before_the_red_warning(roster, monkeypatch):
+    """The code is checked before the 10-second countdown, which then deletes with a single-use token."""
+    with _client(roster) as client:
+        _setup(client)
+        pid = db.create_person("sam", "Sam", "sam@example.com")
+        csrf = _csrf(client.get(f"/people/{pid}").text)
+        url = f"/people/{pid}/delete"
+        r = client.post(url + "/check", data={"csrf": csrf, "confirm": "Sam", "code": "000000"})
+        assert r.status_code == 400 and not r.json()["ok"] and r.json()["error"]       # wrong code: no red warning
+        r = client.post(url + "/check", data={"csrf": csrf, "confirm": "Bob", "code": "123456"})
+        assert r.status_code == 400                                                    # wrong name
+        monkeypatch.setattr(sec, "verify_totp", lambda code, **kw: code == "123456")
+        token = client.post(url + "/check", data={"csrf": csrf, "confirm": "Sam", "code": "123456"}).json()["token"]
+        r = client.post(url, data={"csrf": csrf, "confirm": "Sam", "token": "forged"}, follow_redirects=False)
+        assert db.person_by_id(pid)                                                    # a forged token deletes nothing
+        r = client.post(url, data={"csrf": csrf, "confirm": "Sam", "token": token}, follow_redirects=False)
+        assert r.status_code == 303 and db.person_by_id(pid) is None
+
+
+def test_confirmation_tokens_are_single_use_and_scoped(roster):
+    token = sec.issue_confirmation("delete:1")
+    assert not sec.use_confirmation(token, "delete:2")                     # another person: refused, and spent
+    assert not sec.use_confirmation(token, "delete:1")
+    token = sec.issue_confirmation("delete:1")
+    assert sec.use_confirmation(token, "delete:1") and not sec.use_confirmation(token, "delete:1")
