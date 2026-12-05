@@ -96,6 +96,8 @@ def test_full_web_journey(roster, homelab):
 
         for url in ("/status", "/activity", "/settings", "/people", "/manifest.webmanifest", "/healthz"):
             assert client.get(url).status_code == 200, url
+        about = client.get("/settings").text                                  # About: reverse proxy and sender
+        assert "Nginx Proxy Manager" in about and "homelab@<wbr>example.com" in about
 
         r = client.post("/settings/language", data={"csrf": csrf, "language": "en"})
         assert "Language saved." in r.text

@@ -73,7 +73,10 @@ async def activity_page(request: Request):
 async def settings_page(request: Request):
     s = require_admin(request)
     admin = db.one("SELECT username, created_at FROM admin WHERE id = 1")
-    return page(request, "settings.html", s, admin=admin, people_count=len(db.people()), current=ui_language(request))
+    r = roster(request)
+    mail = r.mail if r.mail and r.mail.configured() else None
+    return page(request, "settings.html", s, admin=admin, people_count=len(db.people()), current=ui_language(request),
+                proxy_label=r.proxy.label, mail_address=getattr(mail, "from_address", ""))
 
 
 @router.post("/settings/language")
