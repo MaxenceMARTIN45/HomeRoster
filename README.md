@@ -361,8 +361,10 @@ automatically. A test checks that every file has the same keys and placeholders.
 
 A person's language also reaches their app accounts when the app stores one: **Seerr** (interface language),
 **Jellyfin** (preferred audio and subtitle language; its interface language is chosen in each Jellyfin app) and
-**Nextcloud** (with the `language` endpoint of the YAML example). Changing it on their page updates them too.
-Immich and Open WebUI keep the language in the browser, so there is nothing to set.
+**Nextcloud** (language and regional format, with the `language` endpoints of the YAML example). Changing it on
+their page updates them too. **Home Assistant** gets it when the account is created (only the user may change it
+afterwards, from their profile). Immich and Open WebUI keep the language in the browser, so there is nothing to
+set: their server-wide default (Open WebUI's `DEFAULT_LOCALE`) applies.
 
 ## ✉️ Logos in the e-mail
 

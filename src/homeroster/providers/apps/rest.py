@@ -25,12 +25,19 @@ Describe the app's user-management API and HomeRoster does the rest. Example (Ne
           disable:      {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/disable?format=json"}
           enable:       {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/enable?format=json"}
           delete:       {method: DELETE, path: "/ocs/v1.php/cloud/users/{id}?format=json"}
+          language:                     # a list: one call per setting
+            - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: language, value: "{language}"}}
+            - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: locale, value: "{locale}"}}
 
 Placeholders available in paths and bodies: ``{slug} {name} {email} {username} {password} {id} {login}``.
 An endpoint takes ``method``, ``path``, an optional ``json`` or ``form`` body and ``expect`` (accepted HTTP
 codes, default 200/201/204). ``id`` is either a template (``"{username}"``) or a dotted path into the JSON
 response (``data.user.id``). ``find`` returns "not found" on HTTP 404, or searches a list with
 ``items: <path>`` and ``match: {field: email, equals: "{email}"}``.
+
+``language`` (one endpoint or a list) runs after the account is created and whenever the person's language
+changes, with ``{language}`` (HomeRoster code, or its value in ``languages: {pt: pt_BR}``) and ``{locale}``
+(regional format such as ``fr_FR``, overridable with ``locales: {en: en_GB}``).
 """
 
 from __future__ import annotations
@@ -45,6 +52,9 @@ from ..registry import register_app
 from .base import Account, AppConnector, Person
 
 DEFAULT_EXPECT = (200, 201, 204)
+#: ``{locale}`` of the ``language`` endpoint: HomeRoster language -> regional format (dates, numbers).
+LOCALES = {"en": "en_US", "fr": "fr_FR", "es": "es_ES", "de": "de_DE", "it": "it_IT", "pt": "pt_BR",
+           "ru": "ru_RU", "zh": "zh_CN", "hi": "hi_IN", "ar": "ar_SA"}
 
 
 class _Missing(dict):
@@ -87,7 +97,7 @@ class RestConnector(AppConnector):
         super().__init__(app_id, options, domain=domain)
         if not options.get("data_kind") and {app_id, self.label.lower(), self.logo.lower()} & set(FILE_CLOUDS):
             self.data_kind = "files"
-        self.endpoints: dict[str, dict[str, Any]] = options.get("endpoints") or {}
+        self.endpoints: dict[str, Any] = options.get("endpoints") or {}
         for required in ("create", "delete"):
             if required not in self.endpoints:
                 raise ValueError(f"app '{app_id}': the rest connector needs an '{required}' endpoint")
@@ -97,6 +107,7 @@ class RestConnector(AppConnector):
         self.supports_disable = "disable" in self.endpoints and "enable" in self.endpoints
         self.supports_language = "language" in self.endpoints
         self.languages: dict[str, str] = {str(k): str(v) for k, v in (options.get("languages") or {}).items()}
+        self.locales = {**LOCALES, **{str(k): str(v) for k, v in (options.get("locales") or {}).items()}}
         self.username_template = str(options.get("username") or "{slug}")
         self.success = options.get("success") or {}
         headers = {str(k): str(v) for k, v in (options.get("headers") or {}).items()}
@@ -130,6 +141,9 @@ class RestConnector(AppConnector):
         spec = self.endpoints.get(name)
         if not spec:
             raise ServiceError(self.label, "errors.unsupported")
+        return await self._request(spec, context, allow_404=allow_404)
+
+    async def _request(self, spec: dict[str, Any], context: dict[str, str], *, allow_404: bool = False) -> Any:
         expect = tuple(int(c) for c in spec.get("expect") or DEFAULT_EXPECT) + ((404,) if allow_404 else ())
         path = render(str(spec.get("path") or "/"), context, url=True)
         kwargs: dict[str, Any] = {"expect": expect}
@@ -198,7 +212,11 @@ class RestConnector(AppConnector):
         return Account(external_id, self.default_login(person))
 
     async def set_language(self, account: Account, language: str) -> None:
-        await self._call("language", {**self._context(account=account), "language": self.languages.get(language, language)})
+        context = {**self._context(account=account), "language": self.languages.get(language, language),
+                   "locale": self.locales.get(language, language)}
+        specs = self.endpoints["language"]
+        for spec in specs if isinstance(specs, list) else [specs]:
+            await self._request(spec, context)
 
     async def set_password(self, account: Account, password: str) -> None:
         await self._call("set_password", {**self._context(account=account), "password": password})

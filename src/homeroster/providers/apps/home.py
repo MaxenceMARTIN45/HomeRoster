@@ -8,11 +8,15 @@
   access token of an administrator. The same API is served by Home Assistant OS (VM), Container (Docker)
   and Core, in an LXC or anywhere else. People get a regular, non-admin user. Options: url, token,
   local_only (true: their account only works from the local network, i.e. through the VPN).
+  The interface language is stored per user and only the user may change it (``frontend/set_user_data``):
+  right after creating the account, HomeRoster signs in once as the person, saves their language and revokes
+  that session. Home Assistant cannot follow a later change of language, the person changes it in their profile.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Awaitable, Callable
 from typing import Any, ClassVar
@@ -20,6 +24,8 @@ from typing import Any, ClassVar
 from ..base import HttpService, ServiceError
 from ..registry import register_app
 from .base import Account, AppConnector, Person
+
+log = logging.getLogger(__name__)
 
 # ======================================================================================== Vaultwarden
 
@@ -115,6 +121,10 @@ async def websocket_session(url: str, token: str):  # pragma: no cover - needs a
     return connection, command
 
 
+#: HomeRoster language -> Home Assistant frontend language, when they differ.
+HA_LANGUAGES = {"zh": "zh-Hans"}
+
+
 @register_app("homeassistant")
 class HomeAssistant(AppConnector):
     default_label = "Home Assistant"
@@ -176,7 +186,35 @@ class HomeAssistant(AppConnector):
         except ServiceError:
             await self._run({"type": "config/auth/delete", "user_id": user_id})  # no half-created user
             raise
+        if password:
+            try:
+                await self._save_language(person, password)
+            except (ServiceError, KeyError, TypeError) as e:
+                log.info("Home Assistant: language not applied (%s)", e)
         return Account(user_id, person.slug)
+
+    async def _save_language(self, person: Person, password: str) -> None:
+        """Sign in as the new user (login flow), save their frontend language, then revoke that session."""
+        client_id = self.http.base_url.rstrip("/") + "/"
+        flow = await self.http.request("POST", "/auth/login_flow", json={
+            "client_id": client_id, "handler": ["homeassistant", None], "redirect_uri": client_id})
+        step = await self.http.request("POST", f"/auth/login_flow/{flow['flow_id']}", json={
+            "client_id": client_id, "username": person.slug, "password": password})
+        if (step or {}).get("type") != "create_entry":
+            raise ServiceError(self.label, "errors.login_refused")
+        tokens = await self.http.request("POST", "/auth/token", data={
+            "grant_type": "authorization_code", "code": step["result"], "client_id": client_id})
+        try:
+            connection, command = await type(self).connect(str(self.option("url")), tokens["access_token"])
+            try:
+                await command({"type": "frontend/set_user_data", "key": "language", "value": {
+                    "language": HA_LANGUAGES.get(person.language, person.language), "number_format": "language",
+                    "time_format": "language", "date_format": "language", "first_weekday": "language",
+                    "time_zone": "local"}})
+            finally:
+                await connection.close()
+        finally:
+            await self.http.request("POST", "/auth/token", data={"action": "revoke", "token": tokens["refresh_token"]})
 
     async def set_password(self, account: Account, password: str) -> None:
         await self._run({"type": "config/auth_provider/homeassistant/admin_change_password",

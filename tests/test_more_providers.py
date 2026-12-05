@@ -161,7 +161,9 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
 
     nextcloud = {**NEXTCLOUD, "languages": {"pt": "pt_BR"}, "endpoints": {
         **NEXTCLOUD["endpoints"],
-        "language": {"method": "PUT", "path": "/ocs/v1.php/cloud/users/{id}?format=json", "form": {"key": "language", "value": "{language}"}}}}
+        "language": [
+            {"method": "PUT", "path": "/ocs/v1.php/cloud/users/{id}?format=json", "form": {"key": "language", "value": "{language}"}},
+            {"method": "PUT", "path": "/ocs/v1.php/cloud/users/{id}?format=json", "form": {"key": "locale", "value": "{locale}"}}]}}
     from conftest import CONFIG
 
     roster = make_roster(apps={**CONFIG["apps"], "nextcloud": nextcloud})
@@ -177,3 +179,4 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     db.run("UPDATE people SET language = 'fr' WHERE id = ?", (pid,))
     assert set(run(roster.apply_language(pid))) == {"Jellyfin", "Seerr", "Nextcloud"}
     assert homelab.seerr_settings[seerr_id]["locale"] == "fr" and homelab.nc_users["ana"]["language"] == "fr"
+    assert homelab.nc_users["ana"]["locale"] == "fr_FR"                       # regional format follows

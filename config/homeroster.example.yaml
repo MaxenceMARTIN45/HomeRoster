@@ -249,5 +249,7 @@ apps:
 #       disable:      {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/disable?format=json"}
 #       enable:       {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/enable?format=json"}
 #       delete:       {method: DELETE, path: "/ocs/v1.php/cloud/users/{id}?format=json"}
-#       language:     {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: language, value: "{language}"}}
+#       language:     # interface language and regional format (dates, numbers), on creation and on change
+#         - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: language, value: "{language}"}}
+#         - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: locale, value: "{locale}"}}
 # <<<
