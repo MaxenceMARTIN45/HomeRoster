@@ -45,6 +45,7 @@ NEXTCLOUD: dict[str, Any] = {
         "disable": {"method": "PUT", "path": "/ocs/v1.php/cloud/users/{id}/disable?format=json"},
         "enable": {"method": "PUT", "path": "/ocs/v1.php/cloud/users/{id}/enable?format=json"},
         "delete": {"method": "DELETE", "path": "/ocs/v1.php/cloud/users/{id}?format=json"},
+        "accounts": {"method": "GET", "path": "/ocs/v1.php/cloud/users?format=json", "items": "ocs.data.users"},
     },
 }
 
@@ -578,6 +579,8 @@ class FakeHomelab:
         ok = lambda data=None: self.j({"ocs": {"meta": {"statuscode": 100, "status": "ok"}, "data": data or {}}})
         if path == "/ocs/v1.php/cloud/capabilities":
             return ok({"version": {"string": "30.0.4"}})
+        if path == "/ocs/v1.php/cloud/users" and m == "GET":
+            return ok({"users": list(self.nc_users)})
         if path == "/ocs/v1.php/cloud/users" and m == "POST":
             if body["userid"] in self.nc_users:
                 return self.j({"ocs": {"meta": {"statuscode": 102, "message": "User already exists"}, "data": []}})

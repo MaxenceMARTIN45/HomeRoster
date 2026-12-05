@@ -168,7 +168,8 @@ Updating: `git pull && bash scripts/install.sh --update`. The database schema is
 
 Add an entry with `connector: rest` (full syntax in `providers/apps/rest.py` and the Nextcloud example in
 `config/homeroster.example.yaml`). Required endpoints: `create`, `delete`. Optional: `find` (link existing
-accounts), `set_password`, `enable` + `disable` (both, to support disabling), `health` (+ `version` path).
+accounts), `accounts` (list every account: Accounts to link page), `set_password`, `enable` + `disable` (both,
+to support disabling), `health` (+ `version` path).
 Placeholders: `{slug} {name} {email} {username} {password} {id} {login}`, plus `{first_name} {last_name}
 {full_name}` (`{name}` is the first name). Use `success` when the API answers
 HTTP 200 with an error code in the body.

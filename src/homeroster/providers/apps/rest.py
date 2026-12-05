@@ -25,6 +25,7 @@ Describe the app's user-management API and HomeRoster does the rest. Example (Ne
           disable:      {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/disable?format=json"}
           enable:       {method: PUT, path: "/ocs/v1.php/cloud/users/{id}/enable?format=json"}
           delete:       {method: DELETE, path: "/ocs/v1.php/cloud/users/{id}?format=json"}
+          accounts:     {method: GET, path: "/ocs/v1.php/cloud/users?format=json", items: ocs.data.users}
           language:                     # a list: one call per setting
             - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: language, value: "{language}"}}
             - {method: PUT, path: "/ocs/v1.php/cloud/users/{id}?format=json", form: {key: locale, value: "{locale}"}}
@@ -34,6 +35,10 @@ An endpoint takes ``method``, ``path``, an optional ``json`` or ``form`` body an
 codes, default 200/201/204). ``id`` is either a template (``"{username}"``) or a dotted path into the JSON
 response (``data.user.id``). ``find`` returns "not found" on HTTP 404, or searches a list with
 ``items: <path>`` and ``match: {field: email, equals: "{email}"}``.
+
+``accounts`` lists every account of the app (Accounts to link page): ``items`` is the list in the response,
+either plain ids (Nextcloud user names) or objects read with ``id`` (default ``id``), ``login`` (default the
+id) and ``email`` dotted paths.
 
 ``language`` (one endpoint or a list) runs after the account is created and whenever the person's language
 changes, with ``{language}`` (HomeRoster code, or its value in ``languages: {pt: pt_BR}``) and ``{locale}``
@@ -198,6 +203,27 @@ class RestConnector(AppConnector):
                 return None
         external_id = self._extract_id(spec, body, context) if body is not None else None
         return Account(external_id, self.default_login(person)) if external_id else None
+
+    async def accounts(self) -> list[Account] | None:
+        spec = self.endpoints.get("accounts")
+        if not spec:
+            return None
+        self.require("url")
+        items = dig(await self._request(spec, {}), str(spec.get("items") or ""))
+        if isinstance(items, dict):  # some APIs key the users by id
+            items = list(items.values())
+        found = []
+        for item in items or []:
+            if isinstance(item, dict):
+                external_id = dig(item, str(spec.get("id") or "id"))
+                login = dig(item, str(spec["login"])) if spec.get("login") else external_id
+                email = dig(item, str(spec["email"])) if spec.get("email") else ""
+            else:
+                external_id = login = item
+                email = ""
+            if external_id not in (None, ""):
+                found.append(Account(str(external_id), str(login or external_id), str(email or "")))
+        return found
 
     def default_login(self, person: Person) -> str:
         return person.email if self.login_kind == "email" else self._context(person)["username"]
