@@ -182,6 +182,8 @@ apps:
     # Permissions of the accounts HomeRoster creates (default: request, auto_approve, recent_view,
     # create_issues = own requests only, downloaded without approval). "seerr" keeps Seerr's defaults.
     # permissions: request, auto_approve, recent_view, create_issues
+    # Streaming country set from the person's language (default: en=US fr=FR es=ES de=DE it=IT pt=BR...).
+    # regions: en=GB fr=BE
 # <<<
 # >>> app: streamystats
 #   streamystats:

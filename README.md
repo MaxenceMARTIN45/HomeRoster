@@ -360,7 +360,8 @@ values, and a `_meta.direction` for right-to-left scripts. To add a language, co
 translate the values, restart. It shows up in the setup screen, the settings and the per-person e-mail language
 automatically. A test checks that every file has the same keys and placeholders.
 
-A person's language also reaches their app accounts when the app stores one: **Seerr** (interface language),
+A person's language also reaches their app accounts when the app stores one: **Seerr** (interface language,
+and the streaming country: `en` → US, `fr` → FR…, changed with its `regions` option, e.g. `en=GB`),
 **Jellyfin** (preferred audio and subtitle language; its interface language is chosen in each Jellyfin app) and
 **Nextcloud** (language and regional format, with the `language` endpoints of the YAML example). Changing it on
 their page updates them too. **Home Assistant** gets it when the account is created (only the user may change it

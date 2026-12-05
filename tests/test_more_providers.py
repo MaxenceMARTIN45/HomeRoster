@@ -177,10 +177,16 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     assert jf_user["Configuration"]["AudioLanguagePreference"] == "por"
     seerr_id = db.accounts_of(pid)["seerr"]["external_id"]
     assert homelab.seerr_settings[seerr_id]["locale"] == "pt-BR" and homelab.seerr_settings[seerr_id]["username"]
+    assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BR"           # streaming country follows
     assert homelab.nc_users["ana"]["language"] == "pt_BR"
     db.run("UPDATE people SET language = 'fr' WHERE id = ?", (pid,))
     assert set(run(roster.apply_language(pid))) == {"Jellyfin", "Seerr", "Nextcloud"}
     assert homelab.seerr_settings[seerr_id]["locale"] == "fr" and homelab.nc_users["ana"]["language"] == "fr"
+    assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "FR"
+    roster.apps["seerr"].options["regions"] = "fr=BE, en=gb"
+    run(roster.apply_language(pid))
+    assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BE"
+    assert roster.apps["seerr"].regions()["en"] == "GB" and roster.apps["seerr"].regions()["de"] == "DE"
     assert homelab.nc_users["ana"]["locale"] == "fr_FR"                       # regional format follows
 
 
