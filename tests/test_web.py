@@ -136,7 +136,7 @@ def test_access_and_account_buttons_are_independent(roster, homelab):
         pid = db.person_by_slug("sam")["id"]
         db.run("UPDATE people SET email = 'sam@example.com' WHERE id = ?", (pid,))
         page = client.get(f"/people/{pid}").text
-        assert "Create the account" in page and "Give access to Immich and create the account" in page
+        assert "Create the account" in page and "Give VPN access to Immich and create the account" in page
         r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": _csrf(page), "action": "create",
                                                                "password": "Peony-Moon-33"})
         assert "account created" in r.text and "e-mail" in r.text                  # granted already: new-app e-mail
@@ -144,7 +144,7 @@ def test_access_and_account_buttons_are_independent(roster, homelab):
         r = client.post(f"/people/{pid}/apps/seerr", data={"csrf": _csrf(page), "action": "create"})
         assert "Seerr: account created (signs in with Jellyfin)" in r.text      # no password: through Jellyfin
         page = client.get(f"/people/{pid}").text
-        assert page.count("Remove access") >= 2 and "Disable account" in page
+        assert page.count("Remove VPN access") >= 2 and "Disable account" in page
         assert "Signs in with the Jellyfin account: enable or disable that one." in page   # Seerr's greyed button
         assert ' style="' not in page
         csrf = _csrf(page)
@@ -156,7 +156,7 @@ def test_access_and_account_buttons_are_independent(roster, homelab):
         assert "Enable account" in r.text and "Account disabled" in r.text
 
         r = client.post(f"/people/{pid}/apps/jellyfin", data={"csrf": csrf, "action": "revoke"})
-        assert "Jellyfin: access cut" in r.text and "jellyfin" not in db.grants_of(pid)
+        assert "Jellyfin: VPN access cut" in r.text and "jellyfin" not in db.grants_of(pid)
         assert user["Policy"]["IsDisabled"] is True                                  # untouched by the access
 
         mails = len(homelab.mails)
