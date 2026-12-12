@@ -323,7 +323,10 @@
     "services_changed": "服务已更改",
     "account_adopted": "账户已关联",
     "account_disabled": "账户已停用",
-    "account_enabled": "账户已启用"
+    "account_enabled": "账户已启用",
+    "login_passkey": "使用指纹登录",
+    "passkey_added": "已添加指纹设备",
+    "passkey_removed": "已移除指纹设备"
   },
   "settings": {
     "title": "设置",
@@ -487,7 +490,9 @@
     "running": "进行中…",
     "load_error": "无法加载此部分：请刷新页面。",
     "erase_wait": "请仔细阅读… {s} 秒",
-    "copied": "已复制"
+    "copied": "已复制",
+    "passkey_cancelled": "已取消。",
+    "passkey_error": "此设备无法使用指纹。"
   },
   "vpn": {
     "invite_server_key": "服务器：{server}\n密钥：{secret}",
@@ -537,5 +542,31 @@
     "created_from": "来自现有的 {app} 账户",
     "choose_person": "请选择此账户的所有者。",
     "adopted": "{login}（{app}）现在是 {name} 的账户，由 HomeRoster 管理。"
+  },
+  "passkey": {
+    "login_title": "指纹",
+    "login_lead": "此设备已识别：请用指纹（或 Windows Hello）确认。",
+    "login_button": "使用指纹",
+    "use_code": "改用 6 位验证码",
+    "failed": "无法验证指纹。请重试或使用验证码。",
+    "offer_title": "使用指纹登录？",
+    "offer_lead": "下次在此设备上，只需密码加指纹（或面部、Windows Hello）：不再需要 6 位验证码。",
+    "offer_device": "此设备：{device}",
+    "offer_button": "在此设备上使用指纹",
+    "not_now": "以后再说",
+    "never_here": "在此设备上不再询问",
+    "unsupported": "此浏览器无法在这里使用指纹：需要 HTTPS 以及指纹识别器、Windows Hello 或屏幕锁。",
+    "code_expired": "请再次输入 2FA 验证码以添加此设备。",
+    "register_failed": "无法添加此设备。",
+    "registered": "指纹已保存：此设备将不再要求验证码。",
+    "removed": "设备已移除：它将再次要求 2FA 验证码。",
+    "settings_title": "指纹登录",
+    "settings_lead": "使用指纹代替 2FA 验证码的设备。",
+    "this_device": "此设备",
+    "last_used": "上次使用：{when}",
+    "remove": "移除此设备",
+    "remove_confirm": "移除 {name}？它将再次要求 2FA 验证码。",
+    "none": "暂无设备：下次用验证码登录时会提示添加。",
+    "add_here": "在此设备上使用指纹"
   }
 }

@@ -1,0 +1,19 @@
+{% extends "auth_base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}{{ t('passkey.offer_title') }}{% endblock %}
+{% block card %}
+<div class="card">
+  <h1>{{ t('passkey.offer_title') }}</h1>
+  <p class="lead">{{ t('passkey.offer_lead') }}</p>
+  <p class="muted small mt-8">{{ t('passkey.offer_device', device=device) }}</p>
+  <div class="flash error mt-16 hidden" data-passkey-error>{{ icon('alert') }}<span></span></div>
+  <div class="flash warn mt-16 hidden" data-passkey-unsupported>{{ icon('alert') }}<span>{{ t('passkey.unsupported') }}</span></div>
+  <form method="post" action="/passkey/register" class="mt-16" data-passkey-register='{{ options|tojson }}'>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="credential_id"><input type="hidden" name="client_data"><input type="hidden" name="attestation_object">
+    <button class="btn primary lg block" type="submit">{{ icon('fingerprint') }}{{ t('passkey.offer_button') }}</button>
+  </form>
+  <a class="btn block mt-8" href="/people">{{ t('passkey.not_now') }}</a>
+  <p class="center mt-16"><a href="/people" class="small" data-passkey-never>{{ t('passkey.never_here') }}</a></p>
+</div>
+{% endblock %}

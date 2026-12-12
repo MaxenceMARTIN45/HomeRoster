@@ -146,11 +146,11 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def create_session(stage: str, ip: str) -> str:
+def create_session(stage: str, ip: str, *, code_at: float = 0) -> str:
     token = secrets.token_urlsafe(32)
     now = time.time()
-    db.run("INSERT INTO sessions(token_hash, csrf, stage, created_at, last_seen, ip) VALUES(?, ?, ?, ?, ?, ?)",
-           (_hash_token(token), secrets.token_urlsafe(24), stage, now, now, ip))
+    db.run("INSERT INTO sessions(token_hash, csrf, stage, created_at, last_seen, ip, code_at) VALUES(?, ?, ?, ?, ?, ?, ?)",
+           (_hash_token(token), secrets.token_urlsafe(24), stage, now, now, ip, code_at))
     return token
 
 
@@ -170,10 +170,17 @@ def get_session(request: Request, *, idle_minutes: int, max_hours: int) -> dict 
     return dict(row)
 
 
-def promote_session(session: dict) -> str:
-    """Turn a half-finished session into a full one, with a new token (session fixation protection)."""
+def promote_session(session: dict, *, with_code: bool = False) -> str:
+    """Turn a half-finished session into a full one, with a new token (session fixation protection).
+
+    ``with_code``: the 2FA code was just typed, so this device may register a passkey for a few minutes.
+    """
     db.run("DELETE FROM sessions WHERE token_hash = ?", (session["token_hash"],))
-    return create_session("ok", session.get("ip") or "")
+    return create_session("ok", session.get("ip") or "", code_at=time.time() if with_code else 0)
+
+
+def mark_code_typed(session: dict) -> None:
+    db.run("UPDATE sessions SET code_at = ? WHERE token_hash = ?", (time.time(), session["token_hash"]))
 
 
 def destroy_session(request: Request) -> None:

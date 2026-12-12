@@ -323,7 +323,10 @@
     "services_changed": "Dienste geändert",
     "account_adopted": "Konto verknüpft",
     "account_disabled": "Konto deaktiviert",
-    "account_enabled": "Konto aktiviert"
+    "account_enabled": "Konto aktiviert",
+    "login_passkey": "Mit Fingerabdruck angemeldet",
+    "passkey_added": "Fingerabdruck-Gerät hinzugefügt",
+    "passkey_removed": "Fingerabdruck-Gerät entfernt"
   },
   "settings": {
     "title": "Einstellungen",
@@ -487,7 +490,9 @@
     "running": "Läuft…",
     "load_error": "Dieser Teil konnte nicht geladen werden: Seite neu laden.",
     "erase_wait": "Genau lesen… {s} s",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "passkey_cancelled": "Abgebrochen.",
+    "passkey_error": "Dieses Gerät konnte den Fingerabdruck nicht verwenden."
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nSchlüssel: {secret}",
@@ -537,5 +542,31 @@
     "created_from": "aus einem bestehenden {app}-Konto",
     "choose_person": "Wähle, wem dieses Konto gehört.",
     "adopted": "{login} ({app}) ist jetzt das Konto von {name} und wird von HomeRoster verwaltet."
+  },
+  "passkey": {
+    "login_title": "Fingerabdruck",
+    "login_lead": "Dieses Gerät ist bekannt: Bestätige mit deinem Fingerabdruck (oder Windows Hello).",
+    "login_button": "Fingerabdruck verwenden",
+    "use_code": "Stattdessen 6-stelligen Code verwenden",
+    "failed": "Der Fingerabdruck konnte nicht geprüft werden. Versuche es erneut oder nutze deinen Code.",
+    "offer_title": "Mit Fingerabdruck anmelden?",
+    "offer_lead": "Beim nächsten Mal genügen auf diesem Gerät dein Passwort und dein Fingerabdruck (oder Gesicht, Windows Hello): kein 6-stelliger Code mehr.",
+    "offer_device": "Dieses Gerät: {device}",
+    "offer_button": "Fingerabdruck auf diesem Gerät verwenden",
+    "not_now": "Nicht jetzt",
+    "never_here": "Auf diesem Gerät nicht mehr fragen",
+    "unsupported": "Dieser Browser kann hier keinen Fingerabdruck verwenden: Er braucht HTTPS und einen Fingerabdruckleser, Windows Hello oder eine Bildschirmsperre.",
+    "code_expired": "Gib deinen 2FA-Code erneut ein, um dieses Gerät hinzuzufügen.",
+    "register_failed": "Dieses Gerät konnte nicht hinzugefügt werden.",
+    "registered": "Fingerabdruck gespeichert: Dieses Gerät fragt nicht mehr nach dem Code.",
+    "removed": "Gerät entfernt: Es fragt wieder nach dem 2FA-Code.",
+    "settings_title": "Anmeldung per Fingerabdruck",
+    "settings_lead": "Geräte, die statt des 2FA-Codes deinen Fingerabdruck verlangen.",
+    "this_device": "Dieses Gerät",
+    "last_used": "Zuletzt verwendet: {when}",
+    "remove": "Dieses Gerät entfernen",
+    "remove_confirm": "{name} entfernen? Es fragt wieder nach dem 2FA-Code.",
+    "none": "Noch kein Gerät: Die nächste Anmeldung mit deinem Code bietet an, es hinzuzufügen.",
+    "add_here": "Fingerabdruck auf diesem Gerät verwenden"
   }
 }

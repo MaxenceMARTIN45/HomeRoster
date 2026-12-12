@@ -24,6 +24,7 @@ src/homeroster/
   i18n.py                locales loader, t(), current language (contextvar)
   db.py                  SQLite schema and queries (people, grants, accounts, jobs, audit, kv)
   security.py            argon2, TOTP, sessions, CSRF, brute-force throttling
+  passkeys.py            fingerprint sign-in: WebAuthn checks in pure Python (CBOR, ES256, RS256), device cookie
   naming.py              "<person> - <device>" convention, slugify
   templating.py          Jinja2 environment (filters, globals)
   logos.py               e-mail logos: dashboard-icons name, URL or file, cached in <data>/logos
@@ -273,6 +274,9 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Templates must not contain inline `style=""` or `<script>` code (CSP); the only inline script is the JSON
   data block `#i18n`. E-mail templates are the exception (they are not served by the app, except the
   preview route, which sends its own CSP).
+* Sign-in is the password, then the TOTP code, or the fingerprint on a device holding a passkey (cookie
+  `homeroster_device` -> `passkeys` row). A passkey is only registered within 10 minutes of typing the code in the
+  same session (`sessions.code_at`): a stolen session cannot add its own fingerprint.
 * Destructive actions require CSRF and a fresh TOTP code. Deleting a person checks the code first
   (`/people/{id}/delete/check`), then deletes with the single-use token it returns (`security.issue_confirmation`):
   the 10-second countdown of the red warning must not let a correct code expire.

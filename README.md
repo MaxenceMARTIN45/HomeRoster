@@ -418,6 +418,8 @@ URL (`https://…/logo.png`).
 ## 🛡️ Security
 
 * Admin-only interface: argon2 password **and** TOTP, replay-protected codes, 5 attempts per 15 minutes per IP.
+* Fingerprint instead of the code on known devices: after the first sign-in with the code, a device can register a
+  passkey (Windows Hello, Android screen lock, Touch ID). It needs HTTPS and a host name (not an IP address).
 * Sessions: `HttpOnly`, `Secure`, `SameSite=Strict` cookies, idle and absolute timeouts, new token after sign-in.
 * Every form carries a CSRF token; destructive actions also require a fresh 2FA code.
 * Strict Content-Security-Policy (no inline script or style), `X-Frame-Options: DENY`, no third-party resource.

@@ -323,7 +323,10 @@
     "services_changed": "Services changed",
     "account_adopted": "Account linked",
     "account_disabled": "Account disabled",
-    "account_enabled": "Account enabled"
+    "account_enabled": "Account enabled",
+    "login_passkey": "Signed in with fingerprint",
+    "passkey_added": "Fingerprint device added",
+    "passkey_removed": "Fingerprint device removed"
   },
   "settings": {
     "title": "Settings",
@@ -487,7 +490,9 @@
     "running": "In progress…",
     "load_error": "Could not load this part: reload the page.",
     "erase_wait": "Read carefully… {s} s",
-    "copied": "Copied"
+    "copied": "Copied",
+    "passkey_cancelled": "Cancelled.",
+    "passkey_error": "This device could not use the fingerprint."
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nKey: {secret}",
@@ -537,5 +542,31 @@
     "created_from": "from an existing {app} account",
     "choose_person": "Choose who this account belongs to.",
     "adopted": "{login} ({app}) is now {name}'s account, managed by HomeRoster."
+  },
+  "passkey": {
+    "login_title": "Fingerprint",
+    "login_lead": "This device is known: confirm with your fingerprint (or Windows Hello).",
+    "login_button": "Use my fingerprint",
+    "use_code": "Use my 6-digit code instead",
+    "failed": "The fingerprint could not be checked. Try again or use your code.",
+    "offer_title": "Sign in with your fingerprint?",
+    "offer_lead": "Next time on this device, your password then your fingerprint (or face, Windows Hello) will be enough: no more 6-digit code.",
+    "offer_device": "This device: {device}",
+    "offer_button": "Use my fingerprint on this device",
+    "not_now": "Not now",
+    "never_here": "Don't ask again on this device",
+    "unsupported": "This browser cannot use a fingerprint here: it needs HTTPS and a fingerprint reader, Windows Hello or a screen lock.",
+    "code_expired": "Type your 2FA code again to add this device.",
+    "register_failed": "This device could not be added.",
+    "registered": "Fingerprint saved: this device will no longer ask for the code.",
+    "removed": "Device removed: it will ask for the 2FA code again.",
+    "settings_title": "Fingerprint sign-in",
+    "settings_lead": "Devices that ask for your fingerprint instead of the 2FA code.",
+    "this_device": "This device",
+    "last_used": "Last used: {when}",
+    "remove": "Remove this device",
+    "remove_confirm": "Remove {name}? It will ask for the 2FA code again.",
+    "none": "No device yet: the next sign-in with your code offers to add it.",
+    "add_here": "Use my fingerprint on this device"
   }
 }
