@@ -7,7 +7,7 @@ import json
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
-from ... import db
+from ... import db, passkeys
 from ... import security as sec
 from ...core.roster import HEALTH_MAX_AGE
 from ...i18n import languages, set_language, t
@@ -78,7 +78,8 @@ async def settings_page(request: Request):
     people = db.people()
     return page(request, "settings.html", s, admin=admin, people_count=len(people), current=ui_language(request),
                 admins_count=sum(1 for p in people if p["is_admin"]), roster_toml=r.export_toml(),
-                db_path=r.config.db_path, proxy_label=r.proxy.label, mail_address=getattr(mail, "from_address", ""))
+                db_path=r.config.db_path, proxy_label=r.proxy.label, mail_address=getattr(mail, "from_address", ""),
+                passkeys=passkeys.all_passkeys(), this_passkey=(passkeys.for_device(request) or {}).get("id"))
 
 
 @router.get("/settings/export.toml")

@@ -219,6 +219,80 @@
     box.addEventListener("close", () => { stop(); box.classList.remove("counting"); });
   });
 
+  /* --- Fingerprint sign-in (WebAuthn): Windows Hello, Android screen lock, Touch ID ------------------------------ */
+  // Registered before the "busy" handler: it cancels the submit until the browser has answered.
+  const b64 = {
+    decode: (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)),
+    encode: (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  };
+  const passkeyError = (form, err) => {
+    const box = $("[data-passkey-error]", form.parentNode);
+    if (!box) return;
+    const cancelled = err && (err.name === "NotAllowedError" || err.name === "AbortError");
+    $("span", box).textContent = cancelled ? t("passkey_cancelled", "Cancelled.") : t("passkey_error", "This device could not use the fingerprint.");
+    box.classList.remove("hidden");
+  };
+  const platformReady = async () => {
+    try {
+      return !!window.PublicKeyCredential && window.isSecureContext &&
+        await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch (_) { return false; }
+  };
+
+  $$("form[data-passkey-login]").forEach((form) => {
+    const o = JSON.parse(form.dataset.passkeyLogin);
+    let running = false;
+    const run = async (auto) => {
+      if (running) return;
+      running = true;
+      try {
+        const cred = await navigator.credentials.get({ publicKey: {
+          challenge: b64.decode(o.challenge), rpId: o.rpId, timeout: 60000, userVerification: "required",
+          allowCredentials: [{ type: "public-key", id: b64.decode(o.credential), transports: ["internal"] }],
+        } });
+        form.elements.credential_id.value = b64.encode(cred.rawId);
+        form.elements.client_data.value = b64.encode(cred.response.clientDataJSON);
+        form.elements.authenticator_data.value = b64.encode(cred.response.authenticatorData);
+        form.elements.signature.value = b64.encode(cred.response.signature);
+        form.submit();
+      } catch (err) {
+        if (!auto) passkeyError(form, err);
+        running = false;
+      }
+    };
+    form.addEventListener("submit", (e) => { e.preventDefault(); run(false); });
+    if (!window.PublicKeyCredential) { location.replace("/login/code"); return; }
+    if (form.dataset.passkeyAuto === "1") run(true);
+  });
+
+  $$("form[data-passkey-register]").forEach(async (form) => {
+    const o = JSON.parse(form.dataset.passkeyRegister);
+    const never = $("[data-passkey-never]");
+    if (localStorage.getItem("homeroster-passkey-skip") === o.rpId) { location.replace("/people"); return; }
+    if (never) never.addEventListener("click", () => localStorage.setItem("homeroster-passkey-skip", o.rpId));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const cred = await navigator.credentials.create({ publicKey: {
+          challenge: b64.decode(o.challenge), timeout: 120000, attestation: "none",
+          rp: { id: o.rpId, name: o.rpName },
+          user: { id: b64.decode(o.userId), name: o.user, displayName: o.user },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+          excludeCredentials: o.exclude.map((id) => ({ type: "public-key", id: b64.decode(id), transports: ["internal"] })),
+        } });
+        form.elements.credential_id.value = b64.encode(cred.rawId);
+        form.elements.client_data.value = b64.encode(cred.response.clientDataJSON);
+        form.elements.attestation_object.value = b64.encode(cred.response.attestationObject);
+        form.submit();
+      } catch (err) { passkeyError(form, err); }
+    });
+    if (!(await platformReady())) {
+      $("[data-passkey-unsupported]").classList.remove("hidden");
+      $("button[type=submit]", form).disabled = true;
+    }
+  });
+
   /* --- "Busy" state on submit ------------------------------------------------------------------------------------ */
   $$("form").forEach((f) => f.addEventListener("submit", (e) => {
     if (e.defaultPrevented) return;

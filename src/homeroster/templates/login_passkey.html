@@ -1,0 +1,18 @@
+{% extends "auth_base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}{{ t('passkey.login_title') }}{% endblock %}
+{% block card %}
+<div class="card">
+  <h1>{{ t('passkey.login_title') }}</h1>
+  <p class="lead">{{ t('passkey.login_lead') }}</p>
+  {% if error %}<div class="flash error mt-16">{{ icon('alert') }}<span>{{ error }}</span></div>{% endif %}
+  <div class="flash error mt-16 hidden" data-passkey-error>{{ icon('alert') }}<span></span></div>
+  <form method="post" action="/login/passkey" class="mt-16" data-passkey-login='{{ options|tojson }}' data-passkey-auto="{{ '0' if error else '1' }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="credential_id"><input type="hidden" name="client_data">
+    <input type="hidden" name="authenticator_data"><input type="hidden" name="signature">
+    <button class="btn primary lg block" type="submit">{{ icon('fingerprint') }}{{ t('passkey.login_button') }}</button>
+  </form>
+  <p class="center mt-16"><a href="/login/code" class="small">{{ t('passkey.use_code') }}</a> · <a href="/login" class="small">{{ t('auth.start_over') }}</a></p>
+</div>
+{% endblock %}

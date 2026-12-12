@@ -9,7 +9,7 @@ import time
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from ... import db
+from ... import db, passkeys
 from ... import security as sec
 from ...i18n import set_language, t
 from ..deps import admin_exists, back, config, page, qr_svg, session, set_session_cookie, ui_language
@@ -120,7 +120,8 @@ async def login_submit(request: Request, username: str = Form(...), password: st
         sec.record_failure(ip)
         db.audit("login_failed", username[:40], ip, ok=False)
         return page(request, "login.html", error=t("auth.wrong_credentials"), status=401)
-    response = RedirectResponse("/login/code", 303)
+    # A device that already holds a passkey signs in with the fingerprint, the others with the 6-digit code
+    response = RedirectResponse("/login/passkey" if passkeys.for_device(request) else "/login/code", 303)
     set_session_cookie(request, response, sec.create_session("totp", ip))
     return response
 
@@ -146,8 +147,9 @@ async def login_code_submit(request: Request, code: str = Form(...), csrf: str =
         return page(request, "login_code.html", s, error=t("auth.code_wrong"), status=401)
     sec.clear_failures(ip)
     db.audit("login", "", ip)
-    response = RedirectResponse("/people", 303)
-    set_session_cookie(request, response, sec.promote_session(s))
+    # First time on this device: offer the fingerprint for the next sign-ins
+    response = RedirectResponse("/people" if passkeys.for_device(request) else "/passkey/offer", 303)
+    set_session_cookie(request, response, sec.promote_session(s, with_code=True))
     return response
 
 

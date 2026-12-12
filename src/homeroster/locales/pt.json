@@ -323,7 +323,10 @@
     "services_changed": "Serviços alterados",
     "account_adopted": "Conta associada",
     "account_disabled": "Conta desativada",
-    "account_enabled": "Conta ativada"
+    "account_enabled": "Conta ativada",
+    "login_passkey": "Entrada com impressão digital",
+    "passkey_added": "Dispositivo com impressão digital adicionado",
+    "passkey_removed": "Dispositivo com impressão digital removido"
   },
   "settings": {
     "title": "Configurações",
@@ -487,7 +490,9 @@
     "running": "Em andamento…",
     "load_error": "Não foi possível carregar esta parte: recarregue a página.",
     "erase_wait": "Leia com atenção… {s} s",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "passkey_cancelled": "Cancelado.",
+    "passkey_error": "Este dispositivo não conseguiu usar a impressão digital."
   },
   "vpn": {
     "invite_server_key": "Servidor: {server}\nChave: {secret}",
@@ -537,5 +542,31 @@
     "created_from": "a partir de uma conta {app} existente",
     "choose_person": "Escolha a quem pertence esta conta.",
     "adopted": "{login} ({app}) é agora a conta de {name}, gerida pelo HomeRoster."
+  },
+  "passkey": {
+    "login_title": "Impressão digital",
+    "login_lead": "Este dispositivo é conhecido: confirme com a sua impressão digital (ou Windows Hello).",
+    "login_button": "Usar a minha impressão digital",
+    "use_code": "Usar antes o código de 6 dígitos",
+    "failed": "Não foi possível verificar a impressão digital. Tente de novo ou use o código.",
+    "offer_title": "Entrar com a impressão digital?",
+    "offer_lead": "Da próxima vez neste dispositivo, a sua senha e a impressão digital (ou rosto, Windows Hello) bastam: sem código de 6 dígitos.",
+    "offer_device": "Este dispositivo: {device}",
+    "offer_button": "Usar a minha impressão digital neste dispositivo",
+    "not_now": "Agora não",
+    "never_here": "Não perguntar mais neste dispositivo",
+    "unsupported": "Este navegador não pode usar impressão digital aqui: precisa de HTTPS e de um leitor de impressões, Windows Hello ou bloqueio de ecrã.",
+    "code_expired": "Digite de novo o seu código 2FA para adicionar este dispositivo.",
+    "register_failed": "Não foi possível adicionar este dispositivo.",
+    "registered": "Impressão digital guardada: este dispositivo deixa de pedir o código.",
+    "removed": "Dispositivo removido: voltará a pedir o código 2FA.",
+    "settings_title": "Entrada com impressão digital",
+    "settings_lead": "Dispositivos que pedem a impressão digital em vez do código 2FA.",
+    "this_device": "Este dispositivo",
+    "last_used": "Último uso: {when}",
+    "remove": "Remover este dispositivo",
+    "remove_confirm": "Remover {name}? Voltará a pedir o código 2FA.",
+    "none": "Nenhum dispositivo: a próxima entrada com o código propõe adicioná-lo.",
+    "add_here": "Usar a minha impressão digital neste dispositivo"
   }
 }

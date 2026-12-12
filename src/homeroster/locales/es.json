@@ -323,7 +323,10 @@
     "services_changed": "Servicios modificados",
     "account_adopted": "Cuenta vinculada",
     "account_disabled": "Cuenta desactivada",
-    "account_enabled": "Cuenta activada"
+    "account_enabled": "Cuenta activada",
+    "login_passkey": "Sesión iniciada con huella",
+    "passkey_added": "Dispositivo con huella añadido",
+    "passkey_removed": "Dispositivo con huella eliminado"
   },
   "settings": {
     "title": "Ajustes",
@@ -487,7 +490,9 @@
     "running": "En curso…",
     "load_error": "No se pudo cargar esta parte: recarga la página.",
     "erase_wait": "Lee con atención… {s} s",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "passkey_cancelled": "Cancelado.",
+    "passkey_error": "Este dispositivo no pudo usar la huella."
   },
   "vpn": {
     "invite_server_key": "Servidor: {server}\nClave: {secret}",
@@ -537,5 +542,31 @@
     "created_from": "desde una cuenta de {app} existente",
     "choose_person": "Elige a quién pertenece esta cuenta.",
     "adopted": "{login} ({app}) es ahora la cuenta de {name}, gestionada por HomeRoster."
+  },
+  "passkey": {
+    "login_title": "Huella digital",
+    "login_lead": "Este dispositivo es conocido: confirma con tu huella (o Windows Hello).",
+    "login_button": "Usar mi huella",
+    "use_code": "Usar mi código de 6 dígitos",
+    "failed": "No se pudo verificar la huella. Inténtalo de nuevo o usa tu código.",
+    "offer_title": "¿Iniciar sesión con tu huella?",
+    "offer_lead": "La próxima vez en este dispositivo bastarán tu contraseña y tu huella (o cara, Windows Hello): sin código de 6 dígitos.",
+    "offer_device": "Este dispositivo: {device}",
+    "offer_button": "Usar mi huella en este dispositivo",
+    "not_now": "Ahora no",
+    "never_here": "No volver a preguntar en este dispositivo",
+    "unsupported": "Este navegador no puede usar una huella aquí: necesita HTTPS y un lector de huellas, Windows Hello o un bloqueo de pantalla.",
+    "code_expired": "Vuelve a escribir tu código 2FA para añadir este dispositivo.",
+    "register_failed": "No se pudo añadir este dispositivo.",
+    "registered": "Huella guardada: este dispositivo ya no pedirá el código.",
+    "removed": "Dispositivo eliminado: volverá a pedir el código 2FA.",
+    "settings_title": "Inicio de sesión con huella",
+    "settings_lead": "Dispositivos que piden tu huella en lugar del código 2FA.",
+    "this_device": "Este dispositivo",
+    "last_used": "Último uso: {when}",
+    "remove": "Eliminar este dispositivo",
+    "remove_confirm": "¿Eliminar {name}? Volverá a pedir el código 2FA.",
+    "none": "Ningún dispositivo: el próximo inicio de sesión con tu código propondrá añadirlo.",
+    "add_here": "Usar mi huella en este dispositivo"
   }
 }

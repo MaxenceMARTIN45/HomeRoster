@@ -323,7 +323,10 @@
     "services_changed": "Servizi modificati",
     "account_adopted": "Account collegato",
     "account_disabled": "Account disattivato",
-    "account_enabled": "Account attivato"
+    "account_enabled": "Account attivato",
+    "login_passkey": "Accesso con impronta",
+    "passkey_added": "Dispositivo con impronta aggiunto",
+    "passkey_removed": "Dispositivo con impronta rimosso"
   },
   "settings": {
     "title": "Impostazioni",
@@ -487,7 +490,9 @@
     "running": "In corso…",
     "load_error": "Impossibile caricare questa parte: ricarica la pagina.",
     "erase_wait": "Leggi bene… {s} s",
-    "copied": "Copiato"
+    "copied": "Copiato",
+    "passkey_cancelled": "Annullato.",
+    "passkey_error": "Questo dispositivo non ha potuto usare l'impronta."
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nChiave: {secret}",
@@ -537,5 +542,31 @@
     "created_from": "da un account {app} esistente",
     "choose_person": "Scegli a chi appartiene questo account.",
     "adopted": "{login} ({app}) è ora l'account di {name}, gestito da HomeRoster."
+  },
+  "passkey": {
+    "login_title": "Impronta digitale",
+    "login_lead": "Questo dispositivo è conosciuto: conferma con la tua impronta (o Windows Hello).",
+    "login_button": "Usa la mia impronta",
+    "use_code": "Usa invece il codice a 6 cifre",
+    "failed": "Impossibile verificare l'impronta. Riprova o usa il codice.",
+    "offer_title": "Accedere con l'impronta?",
+    "offer_lead": "La prossima volta su questo dispositivo basteranno la password e l'impronta (o il volto, Windows Hello): niente più codice a 6 cifre.",
+    "offer_device": "Questo dispositivo: {device}",
+    "offer_button": "Usa la mia impronta su questo dispositivo",
+    "not_now": "Non ora",
+    "never_here": "Non chiedere più su questo dispositivo",
+    "unsupported": "Questo browser non può usare un'impronta qui: servono HTTPS e un lettore di impronte, Windows Hello o un blocco schermo.",
+    "code_expired": "Digita di nuovo il codice 2FA per aggiungere questo dispositivo.",
+    "register_failed": "Impossibile aggiungere questo dispositivo.",
+    "registered": "Impronta salvata: questo dispositivo non chiederà più il codice.",
+    "removed": "Dispositivo rimosso: chiederà di nuovo il codice 2FA.",
+    "settings_title": "Accesso con impronta",
+    "settings_lead": "Dispositivi che chiedono l'impronta invece del codice 2FA.",
+    "this_device": "Questo dispositivo",
+    "last_used": "Ultimo uso: {when}",
+    "remove": "Rimuovi questo dispositivo",
+    "remove_confirm": "Rimuovere {name}? Chiederà di nuovo il codice 2FA.",
+    "none": "Nessun dispositivo: il prossimo accesso con il codice proporrà di aggiungerlo.",
+    "add_here": "Usa la mia impronta su questo dispositivo"
   }
 }

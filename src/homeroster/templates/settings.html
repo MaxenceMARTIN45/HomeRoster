@@ -58,6 +58,34 @@
       <button class="btn block mt-16" type="submit">{{ icon('key') }}{{ t('settings.change_password') }}</button>
     </form>
   </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>{{ t('passkey.settings_title') }}</h2><p class="faint sub">{{ t('passkey.settings_lead') }}</p></div></div>
+    <div class="list">
+      {% for pk in passkeys %}
+      <div class="list-row">
+        <div class="device-icon">{{ icon('fingerprint') }}</div>
+        <div class="meta">
+          <div class="title">{{ pk.name }}{% if pk.id == this_passkey %} <span class="chip accent">{{ t('passkey.this_device') }}</span>{% endif %}</div>
+          <div class="faint small">{{ pk.rp_id }} · {{ t('passkey.last_used', when=pk.last_used|relative) }}</div>
+        </div>
+        <form method="post" action="/settings/passkeys/{{ pk.id }}/delete" data-confirm="{{ t('passkey.remove_confirm', name=pk.name) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn sm icon-only ghost" type="submit" aria-label="{{ t('passkey.remove') }}" title="{{ t('passkey.remove') }}">{{ icon('trash') }}</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="muted small">{{ t('passkey.none') }}</p>
+      {% endfor %}
+    </div>
+    {% if not this_passkey %}
+    <form method="post" action="/settings/passkeys/add" class="mt-16" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ code_field('passkey_code', t('auth.your_code')) }}
+      <button class="btn block mt-16" type="submit">{{ icon('fingerprint') }}{{ t('passkey.add_here') }}</button>
+    </form>
+    {% endif %}
+  </div>
 </div>
 
 <form method="post" action="/logout"><button class="btn ghost block" type="submit">{{ icon('logout') }}{{ t('nav.sign_out') }}</button></form>

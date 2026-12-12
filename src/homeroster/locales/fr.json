@@ -323,7 +323,10 @@
     "services_changed": "Services modifiés",
     "account_adopted": "Compte rattaché",
     "account_disabled": "Compte désactivé",
-    "account_enabled": "Compte activé"
+    "account_enabled": "Compte activé",
+    "login_passkey": "Connexion par empreinte",
+    "passkey_added": "Appareil à empreinte ajouté",
+    "passkey_removed": "Appareil à empreinte retiré"
   },
   "settings": {
     "title": "Réglages",
@@ -487,7 +490,9 @@
     "running": "En cours…",
     "load_error": "Impossible de charger cette partie : rechargez la page.",
     "erase_wait": "Lis bien… {s} s",
-    "copied": "Copié"
+    "copied": "Copié",
+    "passkey_cancelled": "Annulé.",
+    "passkey_error": "Cet appareil n'a pas pu utiliser l'empreinte."
   },
   "vpn": {
     "invite_server_key": "Serveur : {server}\nClé : {secret}",
@@ -537,5 +542,31 @@
     "created_from": "depuis un compte {app} existant",
     "choose_person": "Choisissez à qui appartient ce compte.",
     "adopted": "{login} ({app}) est maintenant le compte de {name}, géré par HomeRoster."
+  },
+  "passkey": {
+    "login_title": "Empreinte digitale",
+    "login_lead": "Cet appareil est connu : confirmez avec votre empreinte (ou Windows Hello).",
+    "login_button": "Utiliser mon empreinte",
+    "use_code": "Utiliser plutôt mon code à 6 chiffres",
+    "failed": "L'empreinte n'a pas pu être vérifiée. Réessayez ou utilisez votre code.",
+    "offer_title": "Se connecter avec votre empreinte ?",
+    "offer_lead": "La prochaine fois sur cet appareil, votre mot de passe puis votre empreinte (ou visage, Windows Hello) suffiront : plus de code à 6 chiffres.",
+    "offer_device": "Cet appareil : {device}",
+    "offer_button": "Utiliser mon empreinte sur cet appareil",
+    "not_now": "Pas maintenant",
+    "never_here": "Ne plus demander sur cet appareil",
+    "unsupported": "Ce navigateur ne peut pas utiliser d'empreinte ici : il faut HTTPS et un lecteur d'empreinte, Windows Hello ou un verrouillage d'écran.",
+    "code_expired": "Retapez votre code 2FA pour ajouter cet appareil.",
+    "register_failed": "Cet appareil n'a pas pu être ajouté.",
+    "registered": "Empreinte enregistrée : cet appareil ne demandera plus le code.",
+    "removed": "Appareil retiré : il redemandera le code 2FA.",
+    "settings_title": "Connexion par empreinte",
+    "settings_lead": "Appareils qui demandent votre empreinte au lieu du code 2FA.",
+    "this_device": "Cet appareil",
+    "last_used": "Dernière utilisation : {when}",
+    "remove": "Retirer cet appareil",
+    "remove_confirm": "Retirer {name} ? Il redemandera le code 2FA.",
+    "none": "Aucun appareil : la prochaine connexion avec votre code proposera de l'ajouter.",
+    "add_here": "Utiliser mon empreinte sur cet appareil"
   }
 }

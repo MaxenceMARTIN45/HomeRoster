@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Fingerprint sign-in: on a device where the 2FA code was typed once, HomeRoster offers to register a passkey
+  (Windows Hello, Android screen lock, Touch ID). That device then asks for the password and the fingerprint instead
+  of the 6-digit code. Other devices still ask for the code. Devices are listed and removed in *Settings*.
 - Last name: logins are `first_last` (`julia_martin`, then `julia_martin_2`), VPN devices `julia_martin - phone`;
   the apps show the first name only (Immich, Open WebUI, Seerr, Navidrome, Home Assistant, Nextcloud). Jellyfin
   and Emby, which show their login, get "Julia Martin". Existing people keep their logins.

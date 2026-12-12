@@ -34,7 +34,20 @@ CREATE TABLE IF NOT EXISTS sessions (
     stage TEXT NOT NULL,              -- 'setup', 'totp' (password ok, code expected) or 'ok'
     created_at REAL NOT NULL,
     last_seen REAL NOT NULL,
-    ip TEXT
+    ip TEXT,
+    code_at REAL NOT NULL DEFAULT 0,  -- when the 2FA code was last typed in this session (passkey registration)
+    challenge TEXT NOT NULL DEFAULT ''  -- pending WebAuthn challenge, single use
+);
+CREATE TABLE IF NOT EXISTS passkeys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    credential_id TEXT NOT NULL UNIQUE,  -- base64url
+    public_key TEXT NOT NULL,         -- JSON: {"alg": -7, "x", "y"} or {"alg": -257, "n", "e"}
+    sign_count INTEGER NOT NULL DEFAULT 0,
+    rp_id TEXT NOT NULL,              -- host name it was created for
+    device_hash TEXT NOT NULL UNIQUE, -- sha256 of the homeroster_device cookie of the device holding it
+    name TEXT NOT NULL DEFAULT '',
+    created_at REAL NOT NULL,
+    last_used REAL
 );
 CREATE TABLE IF NOT EXISTS login_failures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,9 +103,11 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
-MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),)
+MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
+              ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
+              ("sessions", "challenge", "TEXT NOT NULL DEFAULT ''"))
 
 
 def connect(path: str) -> sqlite3.Connection:
