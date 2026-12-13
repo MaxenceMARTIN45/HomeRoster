@@ -175,6 +175,7 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
         run(roster.ensure_account(pid, app_id, "Correct-Horse-12"))
     jf_user = next(u for u in homelab.jf_users if u["Name"] == "Ana")
     assert jf_user["Configuration"]["AudioLanguagePreference"] == "por"
+    assert jf_user["Configuration"]["PlayDefaultAudioTrack"] is False      # the file's default track must not win
     seerr_id = db.accounts_of(pid)["seerr"]["external_id"]
     assert homelab.seerr_settings[seerr_id]["locale"] == "pt-BR" and homelab.seerr_settings[seerr_id]["username"]
     assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BR"           # streaming country follows
