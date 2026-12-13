@@ -87,13 +87,17 @@ class Jellyfin(AppConnector):
         await self.http.request("POST", f"/Users/{account.external_id}/Policy", json=policy, expect=(200, 204))
 
     async def set_language(self, account: Account, language: str) -> None:
-        """Preferred audio and subtitle language (the interface language is chosen in each Jellyfin app)."""
+        """Preferred audio and subtitle language (the interface language is chosen in each Jellyfin app).
+
+        PlayDefaultAudioTrack is turned off: when on (Jellyfin's default), the track flagged default in the file
+        wins whatever its language, and multi-language releases usually flag their local dub.
+        """
         user = await self.http.request("GET", f"/Users/{account.external_id}")
         settings = dict((user or {}).get("Configuration") or {})
         code = JELLYFIN_LANGUAGES.get(language)
         if not code:
             return
-        settings.update(AudioLanguagePreference=code, SubtitleLanguagePreference=code)
+        settings.update(AudioLanguagePreference=code, SubtitleLanguagePreference=code, PlayDefaultAudioTrack=False)
         await self.http.request("POST", "/Users/Configuration", params={"userId": account.external_id},
                                 json=settings, expect=(200, 204))
 
