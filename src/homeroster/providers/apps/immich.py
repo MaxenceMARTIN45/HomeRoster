@@ -2,11 +2,12 @@
 
 The API key must belong to an admin and have the permissions
 ``adminUser.create``, ``adminUser.read``, ``adminUser.update`` and ``adminUser.delete``.
-  POST /api/admin/users        {email, name, password, shouldChangePassword: false, notify: false}
+  POST /api/admin/users        {email, name, password, storageLabel, shouldChangePassword: false, notify: false}
   PUT  /api/admin/users/{id}   {password}
   DELETE /api/admin/users/{id} {force: true}      (deleted at once with their photos: no Immich trash)
   GET  /api/admin/users · GET /api/server/version
-People sign in to Immich with their e-mail address.
+People sign in to Immich with their e-mail address. It is also their storage label: with the storage template
+enabled, their photos are stored in ``library/<e-mail>/`` instead of a folder named after their user id.
 Disabling an account: impossible. Immich's admin API has no disabled or locked state (UserAdminUpdateDto:
 email, password, pinCode, name, avatarColor, storageLabel, shouldChangePassword, quotaSizeInBytes, isAdmin);
 its only other way is a soft delete, purged after the trash delay. HomeRoster never deletes to disable, so
@@ -64,6 +65,7 @@ class Immich(AppConnector):
             raise ServiceError(self.label, "errors.account_exists", login=person.email)
         user = await self.http.request("POST", "/api/admin/users", expect=(200, 201), json={
             "email": person.email, "name": person.name, "password": password,
+            "storageLabel": person.email.lower(),
             "shouldChangePassword": False, "notify": False})
         if not isinstance(user, dict) or not user.get("id"):
             raise ServiceError(self.label, "errors.missing_id")

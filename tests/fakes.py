@@ -554,7 +554,8 @@ class FakeHomelab:
         if path == "/api/admin/users" and m == "POST":
             if any(u["email"] == body["email"] for u in self.immich_users + self.immich_trash):
                 return self.j({"message": "Failed to create user admin"}, 500)
-            user = {"id": f"im-{len(self.immich_users) + len(self.immich_trash)}", "email": body["email"]}
+            user = {"id": f"im-{len(self.immich_users) + len(self.immich_trash)}", "email": body["email"],
+                    "storageLabel": body.get("storageLabel")}
             self.immich_users.append(user)
             return self.j(user, 201)
         if m == "DELETE":

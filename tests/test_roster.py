@@ -183,6 +183,8 @@ def test_children_and_apps_that_cannot_disable(roster, homelab, run):
     with pytest.raises(ServiceError):
         run(roster.set_account_enabled(pid, "immich", False))
     assert homelab.immich_users and db.accounts_of(pid)["immich"]["status"] == "active"
+    # Its photos go to a folder named after the e-mail address, not the Immich user id.
+    assert homelab.immich_users[0]["storageLabel"] == homelab.immich_users[0]["email"].lower()
     # A "disabled" left by an older HomeRoster (proxy-only) can still be cleared.
     db.set_account_status(pid, "immich", "disabled")
     assert run(roster.set_account_enabled(pid, "immich", True)) == "account enabled"
