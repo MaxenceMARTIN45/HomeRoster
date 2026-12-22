@@ -42,7 +42,7 @@ src/homeroster/
     proxy/traefik.py     Traefik: reads routers from the API, writes ipAllowList middlewares to a file
     proxy/files.py       nginx, SWAG, Caddy, HAProxy: one allow-list file per managed site + "admins"
     proxy/zoraxy.py      Zoraxy access rules (session + CSRF token)
-    mail/base.py         Mailer interface, InlineImage
+    mail/base.py         Mailer interface, InlineImage, Attachment
     mail/smtp.py         SMTP (implicit TLS or STARTTLS), inline CID images
     apps/base.py         AppConnector interface, Person, Account
     apps/{jellyfin,seerr,immich,openwebui}.py
@@ -58,7 +58,7 @@ src/homeroster/
   web/app.py             create_app() factory, security headers, language middleware
   web/deps.py            require_admin, CSRF, flash messages, page rendering
   web/routes/            auth.py (setup, login), people.py, system.py (status, activity, settings)
-  templates/             pages and emails/ (welcome.html, welcome.txt, alert.html)
+  templates/             pages and emails/ (welcome.html, welcome.txt, device.html, device.txt, alert.html)
   static/                app.css, app.js, icons.svg (sprite), icon.svg (logo), apps/*.png (e-mail logos)
   locales/               en, fr, es, de, it, pt, ru, zh, hi, ar (.json; _meta.direction = rtl for Arabic)
 config/homeroster.example.yaml   annotated configuration (copied to config/homeroster.yaml)
@@ -285,6 +285,8 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Granting an app to a non-admin who can sign in to it sends the new-app e-mail (`send_welcome(pid, new_app=...)`):
   the new app first, then the others. Without an account, the admin is asked to create it first (creating it
   then sends the e-mail); with the account disabled, no e-mail is sent and the admin is told to enable it.
+* `Roster.send_device_config` is the only e-mail carrying a secret (the device's private key or invitation): only
+  sent on the admin's click, to the owner's address, audited as `config_sent` without the content.
 * Keep dependencies minimal and pinned in `requirements.txt` (ranges in `pyproject.toml`).
 * Code, comments, docs and commit messages are in English.
 

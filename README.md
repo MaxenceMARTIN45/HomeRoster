@@ -267,6 +267,7 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 | Give or take an app | Their page → *Apps* → **Give VPN access** / **Remove VPN access**: only the app's address through the VPN, at once; their account is not touched |
 | Lock or unlock an account | Their page → *Apps* → **Disable account** / **Enable account**: only signing in to the app; their access and data stay (greyed out when the app cannot disable an account) |
 | Add a device (TV, laptop…) | Their page → *VPN devices* → *Add a device* → QR code |
+| Send a device its VPN config | Their page → *VPN devices* → ✉️ → QR code and `.conf` file by e-mail (it holds the private key: only send it to a mailbox you trust) |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |
 | Remove someone | Their page → *Remove* → type their name and your 2FA code |
 | Check everything | *Server status*: every service, the last access sync and what needs attention |

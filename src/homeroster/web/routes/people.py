@@ -164,6 +164,7 @@ async def person_page(request: Request, pid: int):
                 needs_pw={a: r.needs_password(pid, a) for a in r.apps},
                 devices=devices.get(person["slug"], []), vpn_error=vpn_error, suggestion=sec.generate_password(),
                 tv_apps=[r.app(a).label for a in r.tv_apps(person)],
+                mail_ready=bool(r.mail and r.mail.configured()),
                 open_qr=request.query_params.get("qr", ""))
 
 
@@ -327,6 +328,18 @@ async def person_device_conf(request: Request, pid: int, device: str):
     filename = re.sub(r"[^a-z0-9_-]+", "-", name.lower()).strip("-") + extension
     return Response(conf, media_type="application/octet-stream",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@router.post("/people/{pid}/devices/email")
+async def person_email_device(request: Request, pid: int, csrf: str = Form(""), device_id: str = Form(...)):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    person_or_404(pid)
+    try:
+        message = await roster(request).send_device_config(pid, device_id)
+    except ServiceError as e:
+        return back(f"/people/{pid}", e.message, "error")
+    return back(f"/people/{pid}", message)
 
 
 @router.post("/people/{pid}/welcome")

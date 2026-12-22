@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- E-mail button next to each VPN device: sends its owner the QR code and the `.conf` file (or the invitation), in
+  their language, after a confirmation. It is greyed out without an e-mail address or SMTP settings.
 - Fingerprint sign-in: on a device where the 2FA code was typed once, HomeRoster offers to register a passkey
   (Windows Hello, Android screen lock, Touch ID). That device then asks for the password and the fingerprint instead
   of the 6-digit code. Other devices still ask for the code. Devices are listed and removed in *Settings*.

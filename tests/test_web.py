@@ -211,3 +211,45 @@ def test_confirmation_tokens_are_single_use_and_scoped(roster):
     assert not sec.use_confirmation(token, "delete:1")
     token = sec.issue_confirmation("delete:1")
     assert sec.use_confirmation(token, "delete:1") and not sec.use_confirmation(token, "delete:1")
+
+
+def test_device_config_is_emailed_to_its_owner(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        client.post("/settings/import", data={"csrf": _csrf(client.get("/settings").text),
+                                              "toml": 'admins = ["alex"]\n[users]\nsam = ["jellyfin"]\n'})
+        pid = db.person_by_slug("sam")["id"]
+        url = f"/people/{pid}/devices/email"
+        page = client.get(f"/people/{pid}").text
+        assert url not in page and "No e-mail address: add one" in page              # greyed out without an address
+        data = {"csrf": _csrf(page), "device_id": "PK-sam"}
+        assert "no e-mail address" in client.post(url, data=data).text and not homelab.mails
+
+        db.run("UPDATE people SET email = 'sam@example.com', language = 'fr' WHERE id = ?", (pid,))
+        assert url in client.get(f"/people/{pid}").text
+        assert client.post(url, data={**data, "csrf": "forged"}, follow_redirects=False).status_code != 200
+        client.post(url, data={**data, "device_id": "PK-alex"})                       # somebody else's device
+        assert not homelab.mails
+
+        r = client.post(url, data=data)
+        assert "sent to sam@example.com" in r.text and len(homelab.mails) == 1
+        mail = homelab.mails[0]
+        assert mail["To"] == "sam@example.com" and "accès VPN" in mail["Subject"]     # the person's language
+        [conf] = mail.iter_attachments()
+        assert conf.get_content() == b"[Interface]\nPrivateKey = test-PK-sam\n"
+        assert re.fullmatch(r"[a-z0-9_-]{1,15}\.conf", conf.get_filename())           # WireGuard's tunnel name limit
+        [qr] = [p for p in mail.walk() if p.get_content_type() == "image/png"]
+        assert qr.get_content().startswith(b"\x89PNG") and qr["Content-ID"] == "<qr>"
+        html = mail.get_body(("html",)).get_content()
+        assert 'src="cid:qr"' in html and "PrivateKey" not in html
+        assert "PrivateKey" not in str([tuple(row) for row in db.query("SELECT * FROM audit")])
+        assert db.query("SELECT target FROM audit WHERE action = 'config_sent'")[0]["target"].startswith("sam - ")
+
+
+def test_device_email_button_needs_smtp(make_roster):
+    with _client(make_roster(mail={})) as client:
+        _setup(client)
+        pid = db.create_person("alex", "Alex", "alex@example.com") if not db.person_by_slug("alex") else db.person_by_slug("alex")["id"]
+        db.run("UPDATE people SET email = 'alex@example.com' WHERE id = ?", (pid,))
+        page = client.get(f"/people/{pid}").text
+        assert "/devices/email" not in page and "E-mail is not set up" in page
