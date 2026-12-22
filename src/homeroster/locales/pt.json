@@ -187,6 +187,10 @@
     "devices_lead": "Todos os dispositivos compartilham os mesmos direitos, exceto um chamado «tv…»: só Jellyfin.",
     "device_delete": "Excluir o dispositivo",
     "device_delete_confirm": "Excluir o dispositivo \"{name}\"? Ele perderá o acesso VPN.",
+    "device_email": "Enviar a configuração VPN por e-mail",
+    "device_email_confirm": "Enviar a configuração VPN de \"{name}\" para {email}? Qualquer pessoa com este e-mail poderá usar este acesso.",
+    "device_email_no_address": "Sem endereço de e-mail: adicione um no perfil",
+    "device_email_no_smtp": "O e-mail não está configurado: veja Serviços",
     "no_devices": "Nenhum dispositivo.",
     "add_device": "Adicionar um dispositivo",
     "device_placeholder": "tv, notebook, tablet…",
@@ -304,6 +308,7 @@
     "accounts_linked": "Contas vinculadas",
     "admin_password_changed": "Senha de administrador alterada",
     "config_downloaded": "Configuração baixada",
+    "config_sent": "Configuração VPN enviada por e-mail",
     "device_added": "Dispositivo adicionado",
     "device_removed": "Dispositivo removido",
     "grant_added": "Acesso VPN dado",
@@ -425,6 +430,16 @@
       "not_sent": "e-mail não enviado: {error}",
       "create_account_first": "ainda não há conta em {app}: crie-a primeiro (campo de senha abaixo) e a pessoa receberá um e-mail",
       "account_disabled": "a conta {app} está desativada: ative-a para que possa entrar (nenhum e-mail enviado)"
+    },
+    "device": {
+      "subject": "Servidor de {owner}: acesso VPN para {device}",
+      "title": "Acesso VPN para {device}",
+      "lead": "Olá {name}, aqui está o acesso {vpn} do seu dispositivo \"{device}\".",
+      "file": "Neste dispositivo: abra o arquivo anexo \"{file}\" com o {vpn}, ou importe-o pelo app, e ative o túnel.",
+      "scan": "Se estiver lendo em outra tela: no {vpn}, toque em \"+\" e depois em \"Escanear código QR\".",
+      "invite": "Siga o convite abaixo, ou escaneie o código QR com a câmera do telefone, e depois entre no {vpn}.",
+      "private": "Este acesso é pessoal e só vale para este dispositivo: não encaminhe este e-mail e apague-o quando a VPN funcionar.",
+      "sent": "Configuração VPN de \"{name}\" enviada para {email}."
     }
   },
   "alerts": {

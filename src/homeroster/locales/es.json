@@ -187,6 +187,10 @@
     "devices_lead": "Todos sus dispositivos comparten los mismos derechos, salvo uno llamado «tv…»: solo Jellyfin.",
     "device_delete": "Eliminar el dispositivo",
     "device_delete_confirm": "¿Eliminar el dispositivo «{name}»? Perderá el acceso VPN.",
+    "device_email": "Enviar la configuración VPN por correo",
+    "device_email_confirm": "¿Enviar la configuración VPN de «{name}» a {email}? Cualquiera que tenga este correo podrá usar este acceso.",
+    "device_email_no_address": "Sin correo: añade una dirección en el perfil",
+    "device_email_no_smtp": "El correo no está configurado: consulta Servicios",
     "no_devices": "Ningún dispositivo.",
     "add_device": "Añadir un dispositivo",
     "device_placeholder": "tv, portátil, tableta…",
@@ -304,6 +308,7 @@
     "accounts_linked": "Cuentas vinculadas",
     "admin_password_changed": "Contraseña de administrador cambiada",
     "config_downloaded": "Configuración descargada",
+    "config_sent": "Configuración VPN enviada por correo",
     "device_added": "Dispositivo añadido",
     "device_removed": "Dispositivo eliminado",
     "grant_added": "Acceso VPN dado",
@@ -425,6 +430,16 @@
       "not_sent": "correo no enviado: {error}",
       "create_account_first": "todavía no hay cuenta en {app}: créala primero (campo de contraseña abajo) y la persona recibirá un correo",
       "account_disabled": "la cuenta de {app} está desactivada: actívala para que pueda iniciar sesión (no se envió ningún e-mail)"
+    },
+    "device": {
+      "subject": "Servidor de {owner}: acceso VPN para {device}",
+      "title": "Acceso VPN para {device}",
+      "lead": "Hola {name}, aquí tienes el acceso {vpn} de tu dispositivo «{device}».",
+      "file": "En este dispositivo: abre el archivo adjunto «{file}» con {vpn}, o impórtalo desde la app, y activa el túnel.",
+      "scan": "Si lees este correo en otra pantalla: en {vpn}, toca «+» y luego «Escanear código QR».",
+      "invite": "Sigue la invitación de abajo, o escanea el código QR con la cámara del teléfono, y luego inicia sesión en {vpn}.",
+      "private": "Este acceso es personal y solo para este dispositivo: no reenvíes este correo y elimínalo cuando la VPN funcione.",
+      "sent": "Configuración VPN de «{name}» enviada a {email}."
     }
   },
   "alerts": {

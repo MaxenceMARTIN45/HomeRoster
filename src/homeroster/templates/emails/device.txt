@@ -1,0 +1,16 @@
+{{ t('email.device.title', device=device) }}
+
+{{ t('email.device.lead', name=person.name, device=device, vpn=vpn_app) }}
+
+- {{ t('email.welcome.step1_title', vpn=vpn_app) }}: {{ t('email.welcome.step1_text', vpn=vpn_app) }}
+{% if invite %}
+- {{ t('email.device.invite', vpn=vpn_app) }}
+
+{{ invite }}
+{% else %}
+- {{ t('email.device.file', vpn=vpn_app, file=filename) }}
+{% endif %}
+
+{{ t('email.device.private') }}
+
+{{ t('email.welcome.help', owner=owner) }}

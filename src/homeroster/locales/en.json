@@ -187,6 +187,10 @@
     "devices_lead": "All their devices share the same rights, except a device named \"tv…\": Jellyfin only.",
     "device_delete": "Delete the device",
     "device_delete_confirm": "Delete the device \"{name}\"? It will lose VPN access.",
+    "device_email": "Send the VPN config by e-mail",
+    "device_email_confirm": "Send the VPN config of \"{name}\" to {email}? Anyone who gets this e-mail can use this access.",
+    "device_email_no_address": "No e-mail address: add one in the profile first",
+    "device_email_no_smtp": "E-mail is not set up: see Services",
     "no_devices": "No device.",
     "add_device": "Add a device",
     "device_placeholder": "tv, laptop, tablet…",
@@ -304,6 +308,7 @@
     "accounts_linked": "Accounts linked",
     "admin_password_changed": "Admin password changed",
     "config_downloaded": "Config downloaded",
+    "config_sent": "VPN config e-mailed",
     "device_added": "Device added",
     "device_removed": "Device removed",
     "grant_added": "VPN access given",
@@ -425,6 +430,16 @@
       "not_sent": "no e-mail sent: {error}",
       "create_account_first": "no account in {app} yet: create it first (password field below), then the person gets an e-mail",
       "account_disabled": "the {app} account is disabled: enable it so they can sign in (no e-mail sent)"
+    },
+    "device": {
+      "subject": "{owner}'s server: VPN access for {device}",
+      "title": "VPN access for {device}",
+      "lead": "Hi {name}, here is the {vpn} access for your device \"{device}\".",
+      "file": "On this device: open the attached file \"{file}\" with {vpn}, or import it from the app, then turn the tunnel on.",
+      "scan": "If you are reading this on another screen: in {vpn}, tap \"+\" then \"Scan from QR code\".",
+      "invite": "Follow the invitation below, or scan the QR code with the phone's camera, then sign in to {vpn}.",
+      "private": "This access is personal and works for this device only: do not forward this e-mail, and delete it once the VPN works.",
+      "sent": "VPN config of \"{name}\" sent to {email}."
     }
   },
   "alerts": {

@@ -10,8 +10,10 @@ Rules that matter:
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import logging
+import re
 import sqlite3
 import time
 import tomllib
@@ -19,13 +21,15 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
+import segno
+
 from .. import db, logos
 from ..config import Config
 from ..i18n import localized, t
 from ..naming import SLUG_RE, device_name, is_tv, parse_device_name
 from ..providers.apps.base import Account, AppConnector, Person
 from ..providers.base import Health, ServiceError, error_message
-from ..providers.mail.base import InlineImage, Mailer
+from ..providers.mail.base import Attachment, InlineImage, Mailer
 from ..providers.proxy.base import AccessPolicy, AccessProxy
 from ..providers.registry import (
     APP_CONNECTORS,
@@ -510,6 +514,35 @@ class Roster:
         if device.pending:
             return device.name, self._invitations()[device_id]["invite"]
         return device.name, await self.vpn.client_config(device_id)
+
+    async def send_device_config(self, pid: int, device_id: str) -> str:
+        """E-mail the person one device's access: the QR code in the message, the file attached."""
+        row = db.person_by_id(pid)
+        if row is None:
+            raise ServiceError("HomeRoster", "errors.person_missing")
+        person, lang = self._person(row), row["language"]
+        if not person.email:
+            raise ServiceError(t("steps.email"), "errors.no_email")
+        if not self.mail or not self.mail.configured():
+            raise ServiceError(t("steps.email"), "errors.not_configured")
+        device = await self.person_device(pid, device_id)
+        name, access = await self.device_access(pid, device_id)
+        label = device.extra["device"]
+        # The WireGuard phone apps name the tunnel after the file and refuse more than 15 characters.
+        stem = re.sub(r"[^a-z0-9_-]+", "-", label.lower())[:15].strip("-") or "vpn"
+        filename = stem + (".txt" if device.pending else ".conf")
+        png = io.BytesIO()
+        segno.make(access, error="m").save(png, kind="png", scale=8, border=4)
+        qr = InlineImage("qr", png.getvalue())
+        subject = t("email.device.subject", lang, owner=self.config.owner, device=label)
+        ctx = {"person": person, "owner": self.config.owner, "device": label, "vpn_app": self.vpn.client_app,
+               "invite": access if device.pending else "", "filename": filename, "qr_src": qr.src,
+               "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
+        await self.mail.send(person.email, subject, render("emails/device.html", lang=lang, **ctx),
+                             render("emails/device.txt", lang=lang, **ctx), [qr],
+                             [Attachment(filename, access.encode())])
+        db.audit("config_sent", name, person.email)
+        return t("email.device.sent", name=name, email=person.email)
 
     async def delete_device(self, pid: int, device_id: str) -> str:
         device = await self.person_device(pid, device_id)

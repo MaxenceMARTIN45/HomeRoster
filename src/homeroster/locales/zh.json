@@ -187,6 +187,10 @@
     "devices_lead": "其所有设备共享相同的权限，名为“tv…”的设备除外：仅 Jellyfin。",
     "device_delete": "删除设备",
     "device_delete_confirm": "删除设备“{name}”？它将失去 VPN 访问。",
+    "device_email": "通过邮件发送 VPN 配置",
+    "device_email_confirm": "将“{name}”的 VPN 配置发送至 {email}？任何拿到这封邮件的人都可以使用此访问权限。",
+    "device_email_no_address": "没有电子邮件地址：请先在个人资料中添加",
+    "device_email_no_smtp": "邮件未配置：请查看“服务”",
     "no_devices": "没有设备。",
     "add_device": "添加设备",
     "device_placeholder": "tv、laptop、tablet…",
@@ -304,6 +308,7 @@
     "accounts_linked": "账户已关联",
     "admin_password_changed": "管理员密码已修改",
     "config_downloaded": "配置已下载",
+    "config_sent": "已通过邮件发送 VPN 配置",
     "device_added": "设备已添加",
     "device_removed": "设备已移除",
     "grant_added": "已授予 VPN 访问",
@@ -425,6 +430,16 @@
       "not_sent": "邮件未发送：{error}",
       "create_account_first": "{app} 中还没有账户：请先创建（下方的密码栏），之后此人会收到邮件",
       "account_disabled": "{app} 账户已停用：启用后才能登录（未发送邮件）"
+    },
+    "device": {
+      "subject": "{owner} 的服务器：{device} 的 VPN 访问",
+      "title": "{device} 的 VPN 访问",
+      "lead": "你好 {name}，这是你的设备“{device}”的 {vpn} 访问配置。",
+      "file": "在此设备上：用 {vpn} 打开附件“{file}”，或在应用中导入，然后打开隧道。",
+      "scan": "如果你在另一块屏幕上阅读：在 {vpn} 中点“+”，再选“扫描二维码”。",
+      "invite": "按照下面的邀请操作，或用手机相机扫描二维码，然后登录 {vpn}。",
+      "private": "此访问仅供你本人在此设备上使用：请勿转发这封邮件，VPN 正常工作后请将其删除。",
+      "sent": "“{name}”的 VPN 配置已发送至 {email}。"
     }
   },
   "alerts": {

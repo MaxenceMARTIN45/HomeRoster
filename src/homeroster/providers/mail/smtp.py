@@ -16,7 +16,7 @@ from typing import Any
 
 from ..base import Health, ServiceError
 from ..registry import register_mail
-from .base import InlineImage, Mailer
+from .base import Attachment, InlineImage, Mailer
 
 # The tests replace this with a function that captures messages instead of sending them.
 SENDER: Callable[[EmailMessage], None] | None = None
@@ -61,7 +61,8 @@ class SmtpMailer(Mailer):
             server.send_message(message)
 
     def build(self, to: str, subject: str, html: str, text: str,
-              images: list[InlineImage] | tuple[InlineImage, ...] = ()) -> EmailMessage:
+              images: list[InlineImage] | tuple[InlineImage, ...] = (),
+              attachments: list[Attachment] | tuple[Attachment, ...] = ()) -> EmailMessage:
         message = EmailMessage()
         message["Subject"] = subject
         message["From"] = formataddr((self.from_name, self.from_address))
@@ -76,13 +77,16 @@ class SmtpMailer(Mailer):
             if not image.url:
                 html_part.add_related(image.data, maintype="image", subtype=image.subtype, cid=f"<{image.cid}>",
                                       disposition="inline")
+        for file in attachments:
+            message.add_attachment(file.data, maintype="application", subtype="octet-stream", filename=file.filename)
         return message
 
     async def send(self, to: str, subject: str, html: str, text: str,
-                   images: list[InlineImage] | tuple[InlineImage, ...] = ()) -> None:
+                   images: list[InlineImage] | tuple[InlineImage, ...] = (),
+                   attachments: list[Attachment] | tuple[Attachment, ...] = ()) -> None:
         if not self.configured():
             raise ServiceError(self.label, "errors.not_configured")
-        message = self.build(to, subject, html, text, images)
+        message = self.build(to, subject, html, text, images, attachments)
         try:
             await asyncio.to_thread(self._send_sync, message)
         except smtplib.SMTPAuthenticationError as e:

@@ -87,6 +87,21 @@ def test_headscale(make_roster, homelab, run):
     assert report["ok"] and device.ip in homelab.acl("jellyfin") and device.ip not in homelab.acl("radarr")
 
 
+def test_invitation_is_emailed(make_roster, homelab, run):
+    """An invitation VPN has no file: the invitation is written in the e-mail and attached as text."""
+    roster = make_roster(vpn={"provider": "headscale", "url": "http://headscale.test", "api_key": "hs-key",
+                              "server_url": "https://hs.example.com"})
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("julia", "Julia", "julia@example.com")
+    device = run(roster.add_device(pid, "phone"))
+    _name, invite = run(roster.device_access(pid, device.id))
+    run(roster.send_device_config(pid, device.id))
+    [mail] = [m for m in homelab.mails if m["To"] == "julia@example.com"]
+    [file] = mail.iter_attachments()
+    assert file.get_filename() == "phone.txt" and file.get_content().decode() == invite
+    assert invite.split()[-1] in mail.get_body(("plain",)).get_content()
+
+
 def test_tailscale(make_roster, homelab, run):
     homelab.ts_devices.append({"id": "d1", "hostname": "alex-phone", "user": "alex@example.com", "addresses": ["100.70.0.1"],
                                "connectedToControl": True, "created": "2026-01-01T00:00:00Z"})

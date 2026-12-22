@@ -187,6 +187,10 @@
     "devices_lead": "Alle Geräte teilen dieselben Rechte, außer einem Gerät namens „tv…“: nur Jellyfin.",
     "device_delete": "Gerät löschen",
     "device_delete_confirm": "Gerät „{name}“ löschen? Es verliert den VPN-Zugang.",
+    "device_email": "VPN-Konfiguration per E-Mail senden",
+    "device_email_confirm": "VPN-Konfiguration von „{name}“ an {email} senden? Wer diese E-Mail hat, kann diesen Zugang nutzen.",
+    "device_email_no_address": "Keine E-Mail-Adresse: zuerst im Profil eintragen",
+    "device_email_no_smtp": "E-Mail ist nicht eingerichtet: siehe Dienste",
     "no_devices": "Kein Gerät.",
     "add_device": "Gerät hinzufügen",
     "device_placeholder": "tv, laptop, tablet…",
@@ -304,6 +308,7 @@
     "accounts_linked": "Konten verknüpft",
     "admin_password_changed": "Admin-Passwort geändert",
     "config_downloaded": "Konfiguration heruntergeladen",
+    "config_sent": "VPN-Konfiguration per E-Mail gesendet",
     "device_added": "Gerät hinzugefügt",
     "device_removed": "Gerät entfernt",
     "grant_added": "VPN-Zugang gegeben",
@@ -425,6 +430,16 @@
       "not_sent": "keine E-Mail gesendet: {error}",
       "create_account_first": "noch kein Konto in {app}: lege es zuerst an (Passwortfeld unten), dann bekommt die Person eine E-Mail",
       "account_disabled": "das {app}-Konto ist deaktiviert: aktiviere es, damit die Anmeldung klappt (keine E-Mail gesendet)"
+    },
+    "device": {
+      "subject": "Server von {owner}: VPN-Zugang für {device}",
+      "title": "VPN-Zugang für {device}",
+      "lead": "Hallo {name}, hier ist der {vpn}-Zugang für dein Gerät „{device}“.",
+      "file": "Auf diesem Gerät: Öffne die angehängte Datei „{file}“ mit {vpn} oder importiere sie in der App, und schalte den Tunnel ein.",
+      "scan": "Wenn du dies auf einem anderen Bildschirm liest: Tippe in {vpn} auf „+“ und dann auf „QR-Code scannen“.",
+      "invite": "Folge der Einladung unten oder scanne den QR-Code mit der Handykamera, und melde dich dann bei {vpn} an.",
+      "private": "Dieser Zugang ist persönlich und gilt nur für dieses Gerät: Leite diese E-Mail nicht weiter und lösche sie, sobald das VPN läuft.",
+      "sent": "VPN-Konfiguration von „{name}“ an {email} gesendet."
     }
   },
   "alerts": {
