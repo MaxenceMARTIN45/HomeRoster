@@ -117,7 +117,8 @@
     "linked": "Cuentas vinculadas: {apps}",
     "linked_none": "ninguna encontrada",
     "confirm_name": "Para confirmar, escribe el nombre exactamente.",
-    "deleted": "{name} eliminado. {detail}"
+    "deleted": "{name} eliminado. {detail}",
+    "deleting": "{name} eliminado. Sus datos aún se están borrando: síguelo en la página Estado."
   },
   "new": {
     "title": "Nueva persona",
@@ -254,6 +255,7 @@
     "follows": "sigue la contraseña de {app}",
     "password_replaced": "contraseña sustituida",
     "deleted": "cuenta eliminada",
+    "erase_retry": "HomeRoster lo reintenta hasta borrarlo",
     "access_given": "acceso VPN dado"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "Las últimas 300 acciones. Aquí nunca aparece ninguna contraseña.",
     "empty": "Todavía nada."
   },
+  "erasures": {
+    "title": "Datos en proceso de borrado",
+    "lead": "Cuentas de personas eliminadas que una app no ha terminado de borrar. HomeRoster lo reintenta solo hasta que desaparezcan.",
+    "retry": "Reintentar ahora",
+    "done": "Todo está borrado.",
+    "left": "Aún sin borrar: {n}. HomeRoster sigue intentándolo."
+  },
   "audit": {
     "accounts_linked": "Cuentas vinculadas",
     "admin_password_changed": "Contraseña de administrador cambiada",
@@ -327,6 +336,7 @@
     "new_app_sent": "Correo de nueva app",
     "services_changed": "Servicios modificados",
     "account_adopted": "Cuenta vinculada",
+    "data_erased": "Datos de la app borrados",
     "account_disabled": "Cuenta desactivada",
     "account_enabled": "Cuenta activada",
     "login_passkey": "Sesión iniciada con huella",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "La sincronización de accesos sigue fallando",
+    "erase_failing": "Los datos de {name} en {app} aún no se han borrado",
     "footer": "Abre HomeRoster, página Estado, para saber más.",
     "test_subject": "Prueba de HomeRoster",
     "test_body": "HomeRoster puede enviar correos.",
@@ -472,6 +483,9 @@
     "missing_id": "cuenta creada pero falta su identificador en la respuesta",
     "cannot_disable_admin": "no se puede desactivar a un administrador",
     "parent_required": "se necesita la cuenta principal",
+    "still_erasing": "{app} no ha terminado de borrar los archivos; si persiste, reinicia {app}: puede tener uno abierto",
+    "still_listed": "{app} aún muestra esta cuenta",
+    "erase_after": "a la espera de que se elimine antes la cuenta de {app}",
     "database": "base de datos: {detail}",
     "import_empty": "la importación no devolvió nada",
     "unknown_permissions": "permisos desconocidos: {names}",

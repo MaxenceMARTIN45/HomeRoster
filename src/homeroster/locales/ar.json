@@ -117,7 +117,8 @@
     "linked": "الحسابات المرتبطة: {apps}",
     "linked_none": "لم يُعثر على شيء",
     "confirm_name": "للتأكيد، اكتب الاسم كما هو تمامًا.",
-    "deleted": "تمت إزالة {name}. {detail}"
+    "deleted": "تمت إزالة {name}. {detail}",
+    "deleting": "تمت إزالة {name}. ما زالت البيانات قيد المحو: تابع ذلك في صفحة الحالة."
   },
   "new": {
     "title": "شخص جديد",
@@ -254,6 +255,7 @@
     "follows": "يتبع كلمة مرور {app}",
     "password_replaced": "تم استبدال كلمة المرور",
     "deleted": "تم حذف الحساب",
+    "erase_retry": "يواصل HomeRoster المحاولة حتى يكتمل المحو",
     "access_given": "تم منح وصول VPN"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "آخر 300 إجراء. لا تظهر هنا أي كلمة مرور أبدًا.",
     "empty": "لا شيء بعد."
   },
+  "erasures": {
+    "title": "بيانات قيد المحو",
+    "lead": "حسابات أشخاص تمت إزالتهم ولم ينتهِ أحد التطبيقات من محوها. يعيد HomeRoster المحاولة تلقائيًا حتى تختفي.",
+    "retry": "أعد المحاولة الآن",
+    "done": "تم محو كل شيء.",
+    "left": "لم يُمحَ بعد: {n}. يواصل HomeRoster المحاولة."
+  },
   "audit": {
     "accounts_linked": "حسابات مرتبطة",
     "admin_password_changed": "تغيير كلمة مرور المشرف",
@@ -327,6 +336,7 @@
     "new_app_sent": "بريد التطبيق الجديد",
     "services_changed": "تغيير الخدمات",
     "account_adopted": "تم ربط الحساب",
+    "data_erased": "تم محو بيانات التطبيق",
     "account_disabled": "تم تعطيل الحساب",
     "account_enabled": "تم تفعيل الحساب",
     "login_passkey": "تسجيل دخول بالبصمة",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "مزامنة الوصول تستمر في الفشل",
+    "erase_failing": "لم تُمحَ بعد بيانات {name} في {app}",
     "footer": "افتح HomeRoster، صفحة الحالة، لمعرفة المزيد.",
     "test_subject": "اختبار HomeRoster",
     "test_body": "يستطيع HomeRoster إرسال الرسائل.",
@@ -472,6 +483,9 @@
     "missing_id": "أُنشئ الحساب لكن معرّفه غير موجود في الاستجابة",
     "cannot_disable_admin": "لا يمكن تعطيل مشرف",
     "parent_required": "الحساب الرئيسي مطلوب",
+    "still_erasing": "لم ينتهِ {app} من محو الملفات؛ إذا استمر ذلك فأعد تشغيل {app}: ربما ما زال أحدها مفتوحًا",
+    "still_listed": "ما زال {app} يعرض هذا الحساب",
+    "erase_after": "بانتظار حذف حساب {app} أولًا",
     "database": "قاعدة البيانات: {detail}",
     "import_empty": "لم يُرجع الاستيراد شيئًا",
     "unknown_permissions": "صلاحيات غير معروفة: {names}",

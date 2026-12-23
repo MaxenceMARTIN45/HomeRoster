@@ -117,7 +117,8 @@
     "linked": "Verknüpfte Konten: {apps}",
     "linked_none": "keine gefunden",
     "confirm_name": "Gib zur Bestätigung den Vornamen genau ein.",
-    "deleted": "{name} entfernt. {detail}"
+    "deleted": "{name} entfernt. {detail}",
+    "deleting": "{name} entfernt. Die Daten werden noch gelöscht: Verlauf auf der Statusseite."
   },
   "new": {
     "title": "Neue Person",
@@ -254,6 +255,7 @@
     "follows": "folgt dem {app}-Passwort",
     "password_replaced": "Passwort ersetzt",
     "deleted": "Konto gelöscht",
+    "erase_retry": "HomeRoster versucht es weiter, bis alles gelöscht ist",
     "access_given": "VPN-Zugang gegeben"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "Die letzten 300 Aktionen. Hier erscheint nie ein Passwort.",
     "empty": "Noch nichts."
   },
+  "erasures": {
+    "title": "Daten werden gelöscht",
+    "lead": "Konten entfernter Personen, die eine App noch nicht fertig gelöscht hat. HomeRoster versucht es von selbst weiter, bis sie weg sind.",
+    "retry": "Jetzt erneut versuchen",
+    "done": "Alles ist gelöscht.",
+    "left": "Noch nicht gelöscht: {n}. HomeRoster versucht es weiter."
+  },
   "audit": {
     "accounts_linked": "Konten verknüpft",
     "admin_password_changed": "Admin-Passwort geändert",
@@ -327,6 +336,7 @@
     "new_app_sent": "E-Mail zu neuer App",
     "services_changed": "Dienste geändert",
     "account_adopted": "Konto verknüpft",
+    "data_erased": "App-Daten gelöscht",
     "account_disabled": "Konto deaktiviert",
     "account_enabled": "Konto aktiviert",
     "login_passkey": "Mit Fingerabdruck angemeldet",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "Die Zugriffssynchronisierung schlägt weiterhin fehl",
+    "erase_failing": "Die Daten von {name} in {app} sind noch nicht gelöscht",
     "footer": "Öffne HomeRoster, Seite Status, für mehr Details.",
     "test_subject": "HomeRoster-Test",
     "test_body": "HomeRoster kann E-Mails senden.",
@@ -472,6 +483,9 @@
     "missing_id": "Konto erstellt, aber seine Kennung fehlt in der Antwort",
     "cannot_disable_admin": "ein Administrator kann nicht deaktiviert werden",
     "parent_required": "das übergeordnete Konto wird benötigt",
+    "still_erasing": "{app} hat die Dateien noch nicht fertig gelöscht; falls das anhält, {app} neu starten: Vielleicht ist noch eine Datei geöffnet",
+    "still_listed": "{app} führt dieses Konto noch auf",
+    "erase_after": "wartet, bis zuerst das {app}-Konto gelöscht ist",
     "database": "Datenbank: {detail}",
     "import_empty": "der Import hat nichts geliefert",
     "unknown_permissions": "unbekannte Berechtigungen: {names}",

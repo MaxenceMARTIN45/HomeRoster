@@ -117,7 +117,8 @@
     "linked": "Linked accounts: {apps}",
     "linked_none": "none found",
     "confirm_name": "To confirm, type the first name exactly.",
-    "deleted": "{name} removed. {detail}"
+    "deleted": "{name} removed. {detail}",
+    "deleting": "{name} removed. Their data is still being erased: follow it on the Status page."
   },
   "new": {
     "title": "New person",
@@ -254,6 +255,7 @@
     "follows": "follows the {app} password",
     "password_replaced": "password replaced",
     "deleted": "account deleted",
+    "erase_retry": "HomeRoster keeps trying until it is erased",
     "access_given": "VPN access given"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "The last 300 actions. No password ever shows up here.",
     "empty": "Nothing yet."
   },
+  "erasures": {
+    "title": "Data being erased",
+    "lead": "Accounts of removed people that an app has not finished erasing. HomeRoster tries again on its own until they are gone.",
+    "retry": "Try again now",
+    "done": "Everything is erased.",
+    "left": "Not erased yet: {n}. HomeRoster keeps trying."
+  },
   "audit": {
     "accounts_linked": "Accounts linked",
     "admin_password_changed": "Admin password changed",
@@ -327,6 +336,7 @@
     "new_app_sent": "New app e-mail",
     "services_changed": "Services changed",
     "account_adopted": "Account linked",
+    "data_erased": "App data erased",
     "account_disabled": "Account disabled",
     "account_enabled": "Account enabled",
     "login_passkey": "Signed in with fingerprint",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "The access sync keeps failing",
+    "erase_failing": "{name}'s data in {app} is not erased yet",
     "footer": "Open HomeRoster, Status page, to learn more.",
     "test_subject": "HomeRoster test",
     "test_body": "HomeRoster can send e-mails.",
@@ -472,6 +483,9 @@
     "missing_id": "account created but its id is missing from the response",
     "cannot_disable_admin": "an administrator cannot be disabled",
     "parent_required": "the parent account is required",
+    "still_erasing": "{app} has not finished erasing the files; if this lasts, restart {app}: it may be keeping one of them open",
+    "still_listed": "{app} still lists this account",
+    "erase_after": "waiting for the {app} account to be deleted first",
     "database": "database: {detail}",
     "import_empty": "import returned nothing",
     "unknown_permissions": "unknown permissions: {names}",

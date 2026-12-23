@@ -4,23 +4,35 @@ The API key must belong to an admin and have the permissions
 ``adminUser.create``, ``adminUser.read``, ``adminUser.update`` and ``adminUser.delete``.
   POST /api/admin/users        {email, name, password, storageLabel, shouldChangePassword: false, notify: false}
   PUT  /api/admin/users/{id}   {password}
-  DELETE /api/admin/users/{id} {force: true}      (deleted at once with their photos: no Immich trash)
-  GET  /api/admin/users · GET /api/server/version
+  DELETE /api/admin/users/{id} {force: true}      (no Immich trash: the photos are erased by a background job)
+  POST /api/admin/users/{id}/restore              (only to start a failed deletion again, see below)
+  GET  /api/admin/users[?withDeleted=true] · GET /api/server/version
 People sign in to Immich with their e-mail address. It is also their storage label: with the storage template
 enabled, their photos are stored in ``library/<e-mail>/`` instead of a folder named after their user id.
 Disabling an account: impossible. Immich's admin API has no disabled or locked state (UserAdminUpdateDto:
 email, password, pinCode, name, avatarColor, storageLabel, shouldChangePassword, quotaSizeInBytes, isAdmin);
 its only other way is a soft delete, purged after the trash delay. HomeRoster never deletes to disable, so
 ``supports_disable`` is False: removing the access is the way to block someone.
+Deleting: Immich answers at once, then a job erases the folders and, last, the user. When the job fails (a photo
+still open on a FUSE or network disk: ``ENOTEMPTY``), Immich logs it, leaves the user "removing" with files on the
+disk, and refuses another DELETE. ``delete`` therefore succeeds only once the user is gone from the list; a retry
+restores the stuck user and deletes them again straight away, the only way to queue the job through the API.
 """
 
 from __future__ import annotations
 
+import asyncio
+import time
+from datetime import datetime
 from typing import Any, ClassVar
 
 from ..base import HttpService, ServiceError
 from ..registry import register_app
 from .base import Account, AppConnector, Person
+
+ERASE_WAIT = 30.0    # seconds given to Immich to erase everything before reporting it as unfinished
+ERASE_POLL = 1.0
+ERASE_STALLED = 60.0  # a deletion asked for longer ago than this is started again
 
 
 @register_app("immich")
@@ -74,6 +86,32 @@ class Immich(AppConnector):
     async def set_password(self, account: Account, password: str) -> None:
         await self.http.request("PUT", f"/api/admin/users/{account.external_id}", json={"password": password})
 
+    async def _any_state(self, user_id: str) -> dict[str, Any] | None:
+        """The user, even deleted; None once Immich has erased their files and forgotten them."""
+        users = await self.http.request("GET", "/api/admin/users", params={"withDeleted": "true"})
+        if not isinstance(users, list):
+            raise ServiceError(self.label, "errors.unexpected_response")
+        return next((u for u in users if u.get("id") == user_id), None)
+
     async def delete(self, account: Account) -> None:
-        await self.http.request("DELETE", f"/api/admin/users/{account.external_id}", json={"force": True},
-                                expect=(200, 204, 404))
+        path = f"/api/admin/users/{account.external_id}"
+        user = await self._any_state(account.external_id)
+        if user is None:
+            return
+        if not _being_erased(user):
+            if user.get("deletedAt"):
+                await self.http.request("POST", f"{path}/restore", expect=(200, 201, 204))
+            await self.http.request("DELETE", path, json={"force": True}, expect=(200, 204))
+        deadline = time.monotonic() + ERASE_WAIT
+        while await self._any_state(account.external_id):
+            if time.monotonic() >= deadline:
+                raise ServiceError(self.label, "errors.still_erasing", app=self.label)
+            await asyncio.sleep(ERASE_POLL)
+
+
+def _being_erased(user: dict[str, Any]) -> bool:
+    """A forced deletion asked for recently: its job is probably still running."""
+    if user.get("status") != "removing" or not user.get("deletedAt"):
+        return False
+    asked = datetime.fromisoformat(str(user["deletedAt"]).replace("Z", "+00:00"))
+    return time.time() - asked.timestamp() < ERASE_STALLED

@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx2
@@ -64,6 +65,8 @@ class FakeHomelab:
         self.jf_users = [{"Id": "jf-admin", "Name": "Alex", "Policy": {"IsAdministrator": True, "IsDisabled": False}}]
         self.seerr_users: list[dict] = []
         self.immich_users: list[dict] = []
+        self.immich_file_open = False       # a photo is still open: Immich's deletion job fails, silently
+        self.nc_delete_ignored = False      # Nextcloud answers OK but keeps the user
         self.immich_trash: list[dict] = []   # deleted without force: hidden, but the e-mail stays taken
         self.owui_users: list[dict] = []
         self.nc_users: dict[str, dict] = {}
@@ -95,7 +98,8 @@ class FakeHomelab:
         self.vw_users: list[dict] = []
         self.ha_socket: FakeHomeAssistantSocket | None = None
         self.ha_flows: dict[str, str] = {}
-        self.fail: set[str] = set()
+        self.fail: set[str] = set()         # hosts answering 404 (wrong address)
+        self.down: set[str] = set()         # hosts answering 503 (app stopped behind its proxy)
         self.calls: list[str] = []
 
     def acl(self, site: str, prefix: str = "homeroster-") -> list[str]:
@@ -106,6 +110,8 @@ class FakeHomelab:
         self.calls.append(f"{req.method} {req.url.host}{req.url.path}")
         if req.url.host in self.fail:
             return httpx2.Response(404, json={"message": "simulated outage"})
+        if req.url.host in self.down:
+            return httpx2.Response(503, json={"message": "simulated outage"})
         body: Any = None
         if req.content:
             ctype = req.headers.get("content-type", "")
@@ -550,7 +556,8 @@ class FakeHomelab:
         if path == "/api/server/version":
             return self.j({"major": 1, "minor": 132, "patch": 3, "prerelease": None})
         if path == "/api/admin/users" and m == "GET":
-            return self.j(self.immich_users)
+            deleted = self.immich_trash if req.url.params.get("withDeleted") == "true" else []
+            return self.j(self.immich_users + deleted)
         if path == "/api/admin/users" and m == "POST":
             if any(u["email"] == body["email"] for u in self.immich_users + self.immich_trash):
                 return self.j({"message": "Failed to create user admin"}, 500)
@@ -559,10 +566,21 @@ class FakeHomelab:
             self.immich_users.append(user)
             return self.j(user, 201)
         if m == "DELETE":
-            user = next(u for u in self.immich_users if u["id"] == path.rsplit("/", 1)[-1])
+            user = next((u for u in self.immich_users if u["id"] == path.rsplit("/", 1)[-1]), None)
+            if user is None:                            # unknown or already deleted
+                return self.j({"message": "User not found"}, 400)
             self.immich_users.remove(user)
-            if not (body or {}).get("force"):
+            force = (body or {}).get("force")
+            user.update(status="removing" if force else "deleted",
+                        deletedAt=datetime.now(UTC).isoformat().replace("+00:00", "Z"))
+            if not force or self.immich_file_open:
                 self.immich_trash.append(user)
+            return self.j(user)
+        if m == "POST" and path.endswith("/restore"):
+            user = next(u for u in self.immich_trash if u["id"] == path.split("/")[-2])
+            self.immich_trash.remove(user)
+            user.update(status="active", deletedAt=None)
+            self.immich_users.append(user)
             return self.j(user)
         if m == "PUT":
             return self.j({})
@@ -614,7 +632,8 @@ class FakeHomelab:
                 user[body["key"]] = body["value"]
                 return ok()
             if m == "DELETE":
-                del self.nc_users[match.group(1)]
+                if not self.nc_delete_ignored:
+                    del self.nc_users[match.group(1)]
                 return ok()
         return None
 

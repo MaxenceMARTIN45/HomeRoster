@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 
 from fastapi import APIRouter, Form, Request
@@ -16,6 +17,8 @@ from ...templating import render
 from ..deps import back, check_csrf, config, page, require_admin, roster, ui_language
 
 router = APIRouter()
+ERASE_WAIT = 45.0  # seconds: reverse proxies give up after 60; the attempt goes on in the background
+_tasks: set[asyncio.Task] = set()  # keeps the background attempts from being garbage-collected
 
 
 @router.get("/status", response_class=HTMLResponse)
@@ -23,7 +26,9 @@ async def status_page(request: Request, fresh: bool = False):
     """Opens at once: the service cards come from a recent test, or load right after (``/status/health``)."""
     s = require_admin(request)
     health = None if fresh else roster(request).recent_health()
-    return page(request, "status.html", s, health=health, fresh=fresh, last_sync=db.kv_get("last_sync"))
+    apps = roster(request).apps
+    return page(request, "status.html", s, health=health, fresh=fresh, last_sync=db.kv_get("last_sync"),
+                erasures=[{**e, "app": apps[e["app"]].label if e["app"] in apps else e["app"]} for e in db.erasures()])
 
 
 @router.get("/status/health", response_class=HTMLResponse)
@@ -43,6 +48,20 @@ async def status_sync(request: Request, csrf: str = Form("")):
         changed = report["changed"]
         return back("/status", t("sync.done_changed", sites=", ".join(changed)) if changed else t("sync.done_unchanged"))
     return back("/status", t("sync.failed", error=report.get("error", "")), "error")
+
+
+@router.post("/status/erase")
+async def status_erase(request: Request, csrf: str = Form("")):
+    """Try the pending erasures now instead of waiting for their next turn."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    task = asyncio.create_task(roster(request).retry_erasures(force=True))
+    _tasks.add(task)
+    task.add_done_callback(_tasks.discard)
+    done, _ = await asyncio.wait({task}, timeout=ERASE_WAIT)
+    if done and not task.result():
+        return back("/status", t("erasures.done"))
+    return back("/status", t("erasures.left", n=len(db.erasures())), "warn")
 
 
 @router.post("/status/test-mail")

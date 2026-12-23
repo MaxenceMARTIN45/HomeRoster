@@ -117,7 +117,8 @@
     "linked": "Contas vinculadas: {apps}",
     "linked_none": "nenhuma encontrada",
     "confirm_name": "Para confirmar, digite o nome exatamente.",
-    "deleted": "{name} removido. {detail}"
+    "deleted": "{name} removido. {detail}",
+    "deleting": "{name} removido. Os dados ainda estão sendo apagados: acompanhe na página Status."
   },
   "new": {
     "title": "Nova pessoa",
@@ -254,6 +255,7 @@
     "follows": "segue a senha do {app}",
     "password_replaced": "senha substituída",
     "deleted": "conta excluída",
+    "erase_retry": "o HomeRoster tenta de novo até apagar",
     "access_given": "acesso VPN dado"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "As últimas 300 ações. Nenhuma senha aparece aqui.",
     "empty": "Nada ainda."
   },
+  "erasures": {
+    "title": "Dados sendo apagados",
+    "lead": "Contas de pessoas removidas que um app não terminou de apagar. O HomeRoster tenta de novo sozinho até que sumam.",
+    "retry": "Tentar de novo agora",
+    "done": "Tudo foi apagado.",
+    "left": "Ainda não apagado: {n}. O HomeRoster continua tentando."
+  },
   "audit": {
     "accounts_linked": "Contas vinculadas",
     "admin_password_changed": "Senha de administrador alterada",
@@ -327,6 +336,7 @@
     "new_app_sent": "E-mail de novo app",
     "services_changed": "Serviços alterados",
     "account_adopted": "Conta associada",
+    "data_erased": "Dados do app apagados",
     "account_disabled": "Conta desativada",
     "account_enabled": "Conta ativada",
     "login_passkey": "Entrada com impressão digital",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "A sincronização de acessos continua falhando",
+    "erase_failing": "Os dados de {name} em {app} ainda não foram apagados",
     "footer": "Abra o HomeRoster, página Estado, para saber mais.",
     "test_subject": "Teste do HomeRoster",
     "test_body": "O HomeRoster consegue enviar e-mails.",
@@ -472,6 +483,9 @@
     "missing_id": "conta criada, mas o identificador não veio na resposta",
     "cannot_disable_admin": "um administrador não pode ser desativado",
     "parent_required": "a conta principal é necessária",
+    "still_erasing": "{app} não terminou de apagar os arquivos; se persistir, reinicie {app}: talvez mantenha um deles aberto",
+    "still_listed": "{app} ainda lista esta conta",
+    "erase_after": "aguardando a exclusão da conta {app} primeiro",
     "database": "banco de dados: {detail}",
     "import_empty": "a importação não retornou nada",
     "unknown_permissions": "permissões desconhecidas: {names}",

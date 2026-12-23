@@ -117,7 +117,8 @@
     "linked": "Comptes reliés : {apps}",
     "linked_none": "aucun trouvé",
     "confirm_name": "Pour confirmer, tape exactement le prénom.",
-    "deleted": "{name} supprimé. {detail}"
+    "deleted": "{name} supprimé. {detail}",
+    "deleting": "{name} supprimé. Ses données sont encore en cours d'effacement : suis ça sur la page État du serveur."
   },
   "new": {
     "title": "Nouvel utilisateur",
@@ -254,6 +255,7 @@
     "follows": "suit le mot de passe {app}",
     "password_replaced": "mot de passe remplacé",
     "deleted": "compte supprimé",
+    "erase_retry": "HomeRoster réessaie jusqu'à l'effacement complet",
     "access_given": "accès VPN donné"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "Les 300 dernières actions. Aucun mot de passe n'y figure.",
     "empty": "Rien pour l'instant."
   },
+  "erasures": {
+    "title": "Données en cours d'effacement",
+    "lead": "Comptes de personnes supprimées qu'une appli n'a pas fini d'effacer. HomeRoster réessaie tout seul jusqu'à ce qu'ils aient disparu.",
+    "retry": "Réessayer maintenant",
+    "done": "Tout est effacé.",
+    "left": "Pas encore effacé : {n}. HomeRoster continue d'essayer."
+  },
   "audit": {
     "accounts_linked": "Comptes reliés",
     "admin_password_changed": "Mot de passe admin changé",
@@ -327,6 +336,7 @@
     "new_app_sent": "E-mail de nouvelle appli",
     "services_changed": "Services modifiés",
     "account_adopted": "Compte rattaché",
+    "data_erased": "Données d'appli effacées",
     "account_disabled": "Compte désactivé",
     "account_enabled": "Compte activé",
     "login_passkey": "Connexion par empreinte",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "La synchronisation des droits échoue",
+    "erase_failing": "Les données de {name} dans {app} ne sont pas encore effacées",
     "footer": "Ouvre HomeRoster, rubrique « État », pour en savoir plus.",
     "test_subject": "Test de HomeRoster",
     "test_body": "Les e-mails de HomeRoster fonctionnent.",
@@ -472,6 +483,9 @@
     "missing_id": "compte créé mais identifiant absent de la réponse",
     "cannot_disable_admin": "un administrateur ne peut pas être désactivé",
     "parent_required": "le compte parent est nécessaire",
+    "still_erasing": "{app} n'a pas fini d'effacer les fichiers ; si cela dure, redémarre {app} : il garde peut-être un fichier ouvert",
+    "still_listed": "{app} affiche encore ce compte",
+    "erase_after": "attend d'abord la suppression du compte {app}",
     "database": "base de données : {detail}",
     "import_empty": "l'import n'a rien renvoyé",
     "unknown_permissions": "permissions inconnues : {names}",
