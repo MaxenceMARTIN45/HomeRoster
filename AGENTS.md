@@ -13,7 +13,8 @@ e-mails. Read this file entirely before changing anything. Humans: see [README.m
 * Every user-visible string goes through `t("key")` and exists in **every** `locales/*.json`.
 * Run `pytest` and `ruff check src tests scripts` before you finish. Tests simulate the whole homelab
   (`tests/fakes.py`), they never touch the network.
-* Never log, store or e-mail a user password. Never put a secret in `homeroster.yaml`, a test or a commit.
+* Never log or e-mail a user password. The only place it is stored is `accounts.password`, encrypted by `vault.py`;
+  it is only sent to the browser by `/people/{id}/password/show`, never inside a page. Never put a secret in `homeroster.yaml`, a test or a commit.
 
 ## Repository map
 
@@ -25,6 +26,7 @@ src/homeroster/
   db.py                  SQLite schema and queries (people, grants, accounts, erasures, jobs, audit, kv)
   security.py            argon2, TOTP, sessions, CSRF, brute-force throttling
   passkeys.py            fingerprint sign-in: WebAuthn checks in pure Python (CBOR, ES256, RS256), device cookie
+  vault.py               the passwords given to people, encrypted (Fernet, key in <data>/passwords.key)
   naming.py              "<person> - <device>" convention, slugify
   templating.py          Jinja2 environment (filters, globals)
   logos.py               e-mail logos: dashboard-icons name, URL or file, cached in <data>/logos

@@ -34,7 +34,7 @@ CRITICAL_DATA = ("photos", "files", "vault")
 
 @dataclass(frozen=True)
 class Person:
-    """What a connector knows about the person (never the stored password: there is none)."""
+    """What a connector knows about the person (never their password)."""
 
     id: int
     #: The login: "julia_martin" (numbered "julia_martin_2" when taken), also the prefix of the VPN devices.

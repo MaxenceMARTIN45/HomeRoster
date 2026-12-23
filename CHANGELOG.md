@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Person page: the current password, hidden, with an eye button to show it (for 30 seconds) and a copy button. Only the
+  passwords set in HomeRoster from now on: they are kept encrypted, and each display is in the activity log.
 - E-mail button next to each VPN device: sends its owner the QR code and the `.conf` file (or the invitation), in
   their language, after a confirmation. It is greyed out without an e-mail address or SMTP settings.
 - Fingerprint sign-in: on a device where the 2FA code was typed once, HomeRoster offers to register a passkey
