@@ -81,6 +81,7 @@ def test_full_web_journey(roster, homelab):
         assert homelab.jf_users[-1]["Name"] == "Léa Martin"                       # Jellyfin shows its login: readable
         assert 'data-erase="erase-dialog"' in person_page and 'id="erase-go" disabled' in person_page
         assert f"/static/app.js?v={templating.env.globals['assets']}" in person_page   # new code, new URL
+        assert "/static/icons.svg?v=" in person_page and "/static/icons.svg#" not in person_page   # new icons too
         qr = client.get(f"/people/{pid}/devices/qr", params={"device": data["result"]["device_id"]})
         assert qr.status_code == 200 and qr.text.startswith("<svg")
         assert client.get(f"/people/{pid}/devices/qr", params={"device": "PK-sam"}).status_code == 502   # not hers

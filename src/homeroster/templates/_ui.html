@@ -1,5 +1,5 @@
 {% macro icon(name, cls="") -%}
-<svg class="icon {{ cls }}" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"></use></svg>
+<svg class="icon {{ cls }}" aria-hidden="true"><use href="/static/icons.svg?v={{ assets }}#{{ name }}"></use></svg>
 {%- endmacro %}
 
 {% macro logo(cls="") -%}

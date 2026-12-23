@@ -8,6 +8,8 @@
   let I18N = {};
   try { I18N = JSON.parse(($("#i18n") || {}).textContent || "{}"); } catch (e) { I18N = {}; }
   const t = (key, fallback) => I18N[key] || fallback || key;
+  // Same "?v=" as this script: a browser holding an older icons.svg would miss the new icons.
+  const ICONS = "/static/icons.svg" + new URL(document.currentScript.src).search + "#";
 
   /* --- Show / hide a password ----------------------------------------------------------------------- */
   $$("[data-toggle-password]").forEach((btn) => {
@@ -15,7 +17,7 @@
       const input = document.getElementById(btn.dataset.togglePassword);
       const show = input.type === "password";
       input.type = show ? "text" : "password";
-      btn.querySelector("use").setAttribute("href", "/static/icons.svg#" + (show ? "eye-off" : "eye"));
+      btn.querySelector("use").setAttribute("href", ICONS + (show ? "eye-off" : "eye"));
       btn.setAttribute("aria-label", show ? t("hide_password") : t("show_password"));
     });
   });
@@ -26,7 +28,7 @@
     const input = $("input", box), eye = $("[data-secret-show]", box), copy = $("[data-secret-copy]", box);
     const error = $("[data-secret-error]", box), dots = input.value;
     let shown = false, timer = null;
-    const use = (btn, name) => btn.querySelector("use").setAttribute("href", "/static/icons.svg#" + name);
+    const use = (btn, name) => btn.querySelector("use").setAttribute("href", ICONS + name);
     const display = (value) => {
       shown = value !== null;
       input.value = shown ? value : dots;
@@ -460,7 +462,7 @@
         row.className = "step " + s.status;
         const bullet = $(".bullet", row);
         bullet.innerHTML = s.status === "running" ? '<span class="spinner"></span>'
-          : icons[s.status] ? `<svg class="icon"><use href="/static/icons.svg#${icons[s.status]}"></use></svg>` : "";
+          : icons[s.status] ? `<svg class="icon"><use href="${ICONS}${icons[s.status]}"></use></svg>` : "";
         $(".msg", row).textContent = s.message || (s.status === "pending" ? t("pending") : s.status === "running" ? t("running") : "");
       });
     };
