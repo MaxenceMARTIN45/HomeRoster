@@ -56,7 +56,7 @@ async def people_page(request: Request):
 
 def _new_form(request: Request, s: dict, form: dict, errors: dict, status: int = 200) -> HTMLResponse:
     return page(request, "person_new.html", s, form=form, errors=errors, status=status,
-                suggestion=sec.generate_password(), default_device=config(request).default_device)
+                default_device=config(request).default_device)
 
 
 @router.get("/people/new", response_class=HTMLResponse)
@@ -165,7 +165,7 @@ async def person_page(request: Request, pid: int):
                 states=states, unavailable=unavailable, through=through,
                 needs_pw={a: r.needs_password(pid, a) for a in r.apps},
                 passwords=[{"app": k["app"], "apps": k["apps"]} for k in r.known_passwords(pid)],  # never in the HTML
-                devices=devices.get(person["slug"], []), vpn_error=vpn_error, suggestion=sec.generate_password(),
+                devices=devices.get(person["slug"], []), vpn_error=vpn_error,
                 tv_apps=[r.app(a).label for a in r.tv_apps(person)],
                 mail_ready=bool(r.mail and r.mail.configured()),
                 open_qr=request.query_params.get("qr", ""))

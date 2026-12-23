@@ -50,7 +50,7 @@ Issues = "https://github.com/MaxenceMARTIN45/HomeRoster/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-homeroster = ["locales/*.json", "templates/*.html", "templates/emails/*", "static/*", "static/apps/*"]
+homeroster = ["locales/*.json", "words/*", "templates/*.html", "templates/emails/*", "static/*", "static/apps/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

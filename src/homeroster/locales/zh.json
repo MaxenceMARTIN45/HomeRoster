@@ -72,7 +72,6 @@
     "done": "欢迎！添加第一位成员，或在设置中导入现有权限。"
   },
   "password": {
-    "words": "tiger lamp orchard cliff storm peony moon compass cherry volcano comet fox pebble muffin cloud lemon lighthouse pine owl cactus marmot coral iceberg thunder olive waterfall lagoon pirate tulip zebra camel dune jungle breeze ship panda quartz",
     "generate": "生成密码",
     "show": "显示密码",
     "copy": "复制密码",

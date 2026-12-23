@@ -89,6 +89,4 @@ def client_strings(lang: str | None = None) -> dict[str, str]:
     """The subset of strings needed by ``app.js`` (keys under ``js.``)."""
     lang = normalize(lang) if lang else _current.get()
     merged = {**catalogs()[FALLBACK], **catalogs().get(lang, {})}
-    strings = {k[3:]: v for k, v in merged.items() if k.startswith("js.")}
-    strings["password_words"] = merged.get("password.words", "")
-    return strings
+    return {k[3:]: v for k, v in merged.items() if k.startswith("js.")}

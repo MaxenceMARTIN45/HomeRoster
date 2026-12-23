@@ -31,14 +31,14 @@
 </select>
 {%- endmacro %}
 
-{% macro password_field(id, label, hint="", pair=False, match=None, required=True, name=None) -%}
+{% macro password_field(id, label, hint="", pair=False, match=None, required=True, name=None, lang="") -%}
 <div class="field">
   <label for="{{ id }}">{{ label }}</label>
-  <div class="input-group">
+  <div class="input-group roomy">
     <input type="password" id="{{ id }}" name="{{ name or id }}" autocomplete="new-password" {{ 'required' if required }}
            autocapitalize="off" spellcheck="false" {% if match %}data-match="{{ match }}"{% endif %}>
     <div class="addons">
-      {% if not match %}<button type="button" class="btn" data-generate="{{ id }}{% if pair %},{{ id }}2{% endif %}" aria-label="{{ t('password.generate') }}" title="{{ t('password.generate') }}">{{ icon('wand') }}</button>{% endif %}
+      {% if not match %}<button type="button" class="btn" data-generate="{{ id }}{% if pair %},{{ id }}2{% endif %}" data-lang="{{ lang }}" aria-label="{{ t('password.generate') }}" title="{{ t('password.generate') }}">{{ icon('wand') }}</button>{% endif %}
       <button type="button" class="btn" data-toggle-password="{{ id }}" aria-label="{{ t('password.show') }}">{{ icon('eye') }}</button>
     </div>
   </div>

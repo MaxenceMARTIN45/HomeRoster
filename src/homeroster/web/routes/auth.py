@@ -7,7 +7,7 @@ import secrets
 import time
 
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from ... import db, passkeys
 from ... import security as sec
@@ -28,6 +28,15 @@ async def root(request: Request):
         return RedirectResponse("/setup", 303)
     s = session(request)
     return RedirectResponse("/people" if s and s["stage"] == "ok" else "/login", 303)
+
+
+@router.get("/password/new")
+async def password_new(lang: str = ""):
+    """A random password for the magic wand buttons, with words of ``lang`` (default: the interface's language).
+
+    Open: the setup page uses it before any account exists, and it is neither kept nor tied to anybody.
+    """
+    return JSONResponse({"password": sec.generate_password(lang)})
 
 
 # ======================================================================= first-run setup
