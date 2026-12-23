@@ -164,6 +164,7 @@ async def person_page(request: Request, pid: int):
     return page(request, "person.html", s, p=person, grants=db.grants_of(pid), accounts=accounts,
                 states=states, unavailable=unavailable, through=through,
                 needs_pw={a: r.needs_password(pid, a) for a in r.apps},
+                passwords=[{"app": k["app"], "apps": k["apps"]} for k in r.known_passwords(pid)],  # never in the HTML
                 devices=devices.get(person["slug"], []), vpn_error=vpn_error, suggestion=sec.generate_password(),
                 tv_apps=[r.app(a).label for a in r.tv_apps(person)],
                 mail_ready=bool(r.mail and r.mail.configured()),
@@ -251,6 +252,19 @@ async def _announce(request: Request, pid: int, app_id: str, message: str) -> Re
     except ServiceError as e:
         return back(f"/people/{pid}", f"{message} · {t('email.new_app.not_sent', error=e.message)}", "warn")
     return back(f"/people/{pid}", message)
+
+
+@router.post("/people/{pid}/password/show")
+async def person_password_show(request: Request, pid: int, csrf: str = Form(""), app: str = Form("")):
+    """One password, fetched when the admin clicks the eye or the copy button. Each time is in the activity log."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    person = person_or_404(pid)
+    found = next((k for k in roster(request).known_passwords(pid) if k["app"] == app), None)
+    if not found:
+        return JSONResponse({"error": t("person.password_unknown")}, status_code=404)
+    db.audit("password_shown", person["slug"], ", ".join(found["apps"]))
+    return JSONResponse({"password": found["password"]})
 
 
 @router.post("/people/{pid}/password")

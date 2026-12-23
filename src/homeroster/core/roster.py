@@ -4,7 +4,7 @@ Rules that matter:
 - Access rights (reverse proxy allow-lists) are rebuilt from HomeRoster's database: it is the source of truth.
 - A sync is NEVER applied when no admin device is found, so the admin can never lock themselves out.
 - Every step is independent: if one app fails, the VPN, the other apps and the e-mail are still done.
-- User passwords are neither stored nor logged.
+- User passwords are never logged, and only stored encrypted (``vault.py``), for the person page.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from typing import Any
 
 import segno
 
-from .. import db, logos
+from .. import db, logos, vault
 from ..config import Config
 from ..i18n import localized, t
 from ..naming import SLUG_RE, device_name, is_tv, parse_device_name
@@ -296,6 +296,8 @@ class Roster:
         app.check_new(person, password)
         account = await app.create(person, password if app.manages_password else None, parent)
         db.link_account(pid, app_id, account.external_id, account.login)
+        if app.manages_password and password:
+            vault.remember(pid, app_id, password)
         await self._set_language(app, account, person.language)
         return account
 
@@ -430,12 +432,24 @@ class Roster:
                 continue
             try:
                 await app.set_password(self._account(row), password)  # type: ignore[arg-type]
+                vault.remember(pid, app_id, password)
                 results.append({"app": app_id, "label": app.label, "ok": True, "message": t("accounts.password_replaced")})
             except Exception as e:
                 results.append({"app": app_id, "label": app.label, "ok": False, "message": error_message(e)})
         db.audit("password_reset", self.person(pid).slug,
                  ", ".join(f"{r['app']}:{'ok' if r['ok'] else 'error'}" for r in results), all(r["ok"] for r in results))
         return results
+
+    def known_passwords(self, pid: int) -> list[dict[str, Any]]:
+        """The passwords HomeRoster gave the person, one entry per different password: {"app": the first app id
+        using it, "apps": every label signing in with it, "password"}."""
+        known = vault.recall(pid)
+        entries: dict[str, dict[str, Any]] = {}
+        for app in self.apps.values():
+            if app.id in known:
+                entry = entries.setdefault(known[app.id], {"app": app.id, "apps": [], "password": known[app.id]})
+                entry["apps"] += [app.label] + [c.label for c in self.apps.values() if self.signs_in_through(c.id) == app.id]
+        return list(entries.values())
 
     async def link_existing(self, pid: int) -> list[str]:
         """Link the accounts that already exist in the apps (people created before HomeRoster)."""

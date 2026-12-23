@@ -61,7 +61,7 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
   <tr><td>📱 <b>Mobile first</b></td><td>Built for your phone, next to a relative or a friend: QR code full screen, <code>.conf</code> download, installable as a web app. Light and dark themes.</td></tr>
   <tr><td>🌍 <b>10 languages</b></td><td>English, 中文, हिन्दी, Español, Français, العربية (right to left), Português, Русский, Deutsch, Italiano. Picked at setup, changed anytime from the sidebar; each person gets e-mails in their own language.</td></tr>
   <tr><td>✉️ <b>Beautiful welcome e-mail</b></td><td>Your homelab's logo, the official icon of each app, sign-in ids and step-by-step VPN instructions. Never the password.</td></tr>
-  <tr><td>🛡️ <b>Secure by default</b></td><td>Admin only, mandatory TOTP, argon2, strict CSP, CSRF tokens, brute-force throttling, hardened container or systemd service, no password ever stored.</td></tr>
+  <tr><td>🛡️ <b>Secure by default</b></td><td>Admin only, mandatory TOTP, argon2, strict CSP, CSRF tokens, brute-force throttling, hardened container or systemd service, people's passwords encrypted at rest.</td></tr>
   <tr><td>🧯 <b>Safe operations</b></td><td>Each step is independent, errors are readable, a sync never runs without an admin device (you cannot lock yourself out), access (the app's address) and account (signing in) are two separate switches, and neither deletes anything.</td></tr>
 </table>
 
@@ -437,7 +437,9 @@ URL (`https://…/logo.png`).
 * Every form carries a CSRF token; destructive actions also require a fresh 2FA code.
 * Strict Content-Security-Policy (no inline script or style), `X-Frame-Options: DENY`, no third-party resource.
 * Secrets live in `.env` (mode 600), or in `services.yaml` (mode 600, data directory) once entered in
-  the *Services* and *Apps* pages; never in the database, the logs or a page. User passwords are never stored.
+  the *Services* and *Apps* pages; never in the database, the logs or a page. The passwords you give to people are
+  kept encrypted, so you can show or copy them on their page (each time is in the activity log). The key is
+  `passwords.key`, next to the database: whoever can read the whole data directory, or a backup of it, can read them.
 * Docker: an unprivileged user on a read-only filesystem with every capability dropped. Proxmox LXC: an
   unprivileged container and a dedicated system user with a hardened systemd unit.
 

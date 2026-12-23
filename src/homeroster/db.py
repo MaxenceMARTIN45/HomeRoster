@@ -1,6 +1,6 @@
 """SQLite storage: admin, sessions, people, grants, linked accounts, erasures, jobs, activity log and settings.
 
-User passwords are never stored: they are sent to the apps, then forgotten.
+The passwords given to people are only stored encrypted (``accounts.password``, see ``vault.py``).
 """
 
 from __future__ import annotations
@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     login TEXT NOT NULL DEFAULT '',   -- what the person types to sign in
     status TEXT NOT NULL DEFAULT 'active',
     created_at REAL NOT NULL,
+    password TEXT NOT NULL DEFAULT '',  -- encrypted (vault.py); '' = unknown
     PRIMARY KEY (person_id, app)
 );
 CREATE TABLE IF NOT EXISTS erasures (  -- app accounts of deleted people, until the app confirms they are gone
@@ -116,11 +117,12 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
 MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
               ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
-              ("sessions", "challenge", "TEXT NOT NULL DEFAULT ''"))
+              ("sessions", "challenge", "TEXT NOT NULL DEFAULT ''"),
+              ("accounts", "password", "TEXT NOT NULL DEFAULT ''"))
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -143,6 +145,11 @@ def connect(path: str) -> sqlite3.Connection:
         _conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         _path = path
     return _conn
+
+
+def directory() -> str:
+    """The data directory: where the open database is."""
+    return os.path.dirname(os.path.abspath(_path or ""))
 
 
 def _db() -> sqlite3.Connection:
@@ -240,11 +247,16 @@ def accounts_of(pid: int) -> dict[str, sqlite3.Row]:
 
 def link_account(pid: int, app: str, external_id: str, login: str, status: str = "active") -> None:
     run("""INSERT INTO accounts(person_id, app, external_id, login, status, created_at) VALUES(?, ?, ?, ?, ?, ?)
-           ON CONFLICT(person_id, app) DO UPDATE SET external_id = excluded.external_id,
-               login = excluded.login, status = excluded.status""",
+           ON CONFLICT(person_id, app) DO UPDATE SET
+               password = CASE WHEN external_id = excluded.external_id THEN password ELSE '' END,
+               external_id = excluded.external_id, login = excluded.login, status = excluded.status""",
         (pid, app, str(external_id), login, status, time.time()))
     # The account belongs to somebody (again): a pending erasure must never delete it.
     run("DELETE FROM erasures WHERE app = ? AND external_id = ?", (app, str(external_id)))
+
+
+def set_account_password(pid: int, app: str, encrypted: str) -> None:
+    run("UPDATE accounts SET password = ? WHERE person_id = ? AND app = ?", (encrypted, pid, app))
 
 
 def set_account_status(pid: int, app: str, status: str) -> None:

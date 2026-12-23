@@ -20,6 +20,59 @@
     });
   });
 
+  /* --- A person's password: fetched on a click, hidden again after a while --------------------------------- */
+  const SECRET_SECONDS = 30;
+  $$("[data-secret]").forEach((box) => {
+    const input = $("input", box), eye = $("[data-secret-show]", box), copy = $("[data-secret-copy]", box);
+    const error = $("[data-secret-error]", box), dots = input.value;
+    let shown = false, timer = null;
+    const use = (btn, name) => btn.querySelector("use").setAttribute("href", "/static/icons.svg#" + name);
+    const display = (value) => {
+      shown = value !== null;
+      input.value = shown ? value : dots;
+      use(eye, shown ? "eye-off" : "eye");
+      eye.setAttribute("aria-label", shown ? t("hide_password") : t("show_password"));
+      eye.title = eye.getAttribute("aria-label");
+      clearTimeout(timer);
+      if (shown) timer = setTimeout(() => display(null), SECRET_SECONDS * 1000);
+    };
+    const read = async () => {
+      if (shown) return input.value;
+      const body = new FormData();
+      body.append("csrf", box.dataset.csrf); body.append("app", box.dataset.app);
+      error.hidden = true;
+      let answer = {};
+      try {
+        const r = await fetch(box.dataset.secret, { method: "POST", body, credentials: "same-origin" });
+        answer = await r.json();
+      } catch (_) { /* signed out or offline: no JSON */ }
+      if (answer.password) return answer.password;
+      error.textContent = answer.error || t("load_error", "Error");
+      error.hidden = false;
+      return null;
+    };
+    eye.addEventListener("click", async () => {
+      if (shown) return display(null);
+      const value = await read();
+      if (value !== null) display(value);
+    });
+    copy.addEventListener("click", async () => {
+      const value = await read();
+      if (value === null) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (_) {  // no clipboard over plain HTTP: show it selected so Ctrl+C copies it
+        display(value);
+        input.focus(); input.select();
+        return;
+      }
+      const before = copy.title;
+      use(copy, "check"); copy.title = t("copied", "Copied"); copy.setAttribute("aria-label", copy.title);
+      setTimeout(() => { use(copy, "copy"); copy.title = before; copy.setAttribute("aria-label", before); }, 2000);
+    });
+    window.addEventListener("pagehide", () => display(null));
+  });
+
   /* --- Selects that apply right away (language of the setup page) ------------------------------------ */
   $$("select[data-autosubmit]").forEach((select) => {
     select.addEventListener("change", () => select.form.submit());

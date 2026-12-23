@@ -152,10 +152,25 @@
 
   <!-- ======================== PASSWORD -->
   <div class="card">
-    <div class="card-head"><div><h2>{{ t('auth.password') }}</h2><p class="faint sub">{{ t('person.password_lead') }}</p></div></div>
-    <form method="post" action="/people/{{ p.id }}/password" autocomplete="off">
+    <div class="card-head"><h2>{{ t('auth.password') }}</h2></div>
+    {% for k in passwords %}
+    <div class="field" data-secret="/people/{{ p.id }}/password/show" data-app="{{ k.app }}" data-csrf="{{ csrf }}">
+      <label for="secret_{{ k.app }}">{{ t('person.password_current') }} · <span class="faint">{{ k.apps|join(', ') }}</span></label>
+      <div class="input-group">
+        <input type="text" id="secret_{{ k.app }}" value="••••••••••••" readonly autocomplete="off" spellcheck="false">
+        <div class="addons">
+          <button type="button" class="btn" data-secret-show aria-label="{{ t('password.show') }}" title="{{ t('password.show') }}">{{ icon('eye') }}</button>
+          <button type="button" class="btn" data-secret-copy aria-label="{{ t('password.copy') }}" title="{{ t('password.copy') }}">{{ icon('copy') }}</button>
+        </div>
+      </div>
+      <p class="error-text" data-secret-error role="alert" hidden></p>
+    </div>
+    {% endfor %}
+    <p class="hint {{ 'mt-8' if passwords }}">{{ t('person.password_current_hint') if passwords else t('person.password_unknown') }}</p>
+    <form method="post" action="/people/{{ p.id }}/password" autocomplete="off" class="mt-16">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <div class="stack">
+      <p class="muted small">{{ t('person.password_lead') }}</p>
+      <div class="stack mt-8">
         {% for app in apps.values() if app.manages_password %}
         {% set followers = apps.values()|selectattr('parent', 'equalto', app.id)|map(attribute='label')|list %}
         <label class="check"><input type="checkbox" name="app_{{ app.id }}" value="1" {{ 'checked' if accounts.get(app.id) else 'disabled' }}>
