@@ -1,4 +1,4 @@
-"""SQLite storage: admin, sessions, people, grants, linked accounts, jobs, activity log and settings.
+"""SQLite storage: admin, sessions, people, grants, linked accounts, erasures, jobs, activity log and settings.
 
 User passwords are never stored: they are sent to the apps, then forgotten.
 """
@@ -79,6 +79,19 @@ CREATE TABLE IF NOT EXISTS accounts (
     created_at REAL NOT NULL,
     PRIMARY KEY (person_id, app)
 );
+CREATE TABLE IF NOT EXISTS erasures (  -- app accounts of deleted people, until the app confirms they are gone
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL,
+    name TEXT NOT NULL,
+    app TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    login TEXT NOT NULL DEFAULT '',
+    linked INTEGER NOT NULL DEFAULT 1,  -- 0: external_id and login are the parent account's, look the account up
+    attempts INTEGER NOT NULL DEFAULT 0,
+    error TEXT NOT NULL DEFAULT '',
+    created_at REAL NOT NULL,
+    next_try REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS jobs (
     id TEXT PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -103,7 +116,7 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
 MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
               ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
@@ -230,10 +243,47 @@ def link_account(pid: int, app: str, external_id: str, login: str, status: str =
            ON CONFLICT(person_id, app) DO UPDATE SET external_id = excluded.external_id,
                login = excluded.login, status = excluded.status""",
         (pid, app, str(external_id), login, status, time.time()))
+    # The account belongs to somebody (again): a pending erasure must never delete it.
+    run("DELETE FROM erasures WHERE app = ? AND external_id = ?", (app, str(external_id)))
 
 
 def set_account_status(pid: int, app: str, status: str) -> None:
     run("UPDATE accounts SET status = ? WHERE person_id = ? AND app = ?", (status, pid, app))
+
+
+# ---------------------------------------------------------------- erasures (accounts of deleted people)
+
+
+def delete_person(pid: int, erasures: list[tuple[str, str, str, bool]], first_retry: float) -> list[int]:
+    """Forget the person and remember, in the same transaction, the accounts left to erase:
+    (app, external id, login, linked). Returns the ids of the erasures."""
+    now = time.time()
+    with transaction() as conn:
+        person = conn.execute("SELECT slug, display_name FROM people WHERE id = ?", (pid,)).fetchone()
+        ids = [conn.execute("INSERT INTO erasures(slug, name, app, external_id, login, linked, created_at, next_try) "
+                            "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+                            (person["slug"], person["display_name"], app, external_id, login, int(linked), now,
+                             now + first_retry)).lastrowid
+               for app, external_id, login, linked in erasures]
+        conn.execute("DELETE FROM people WHERE id = ?", (pid,))
+    return ids
+
+
+def erasures() -> list[sqlite3.Row]:
+    return query("SELECT * FROM erasures ORDER BY id")
+
+
+def erasure(erasure_id: int) -> sqlite3.Row | None:
+    return one("SELECT * FROM erasures WHERE id = ?", (erasure_id,))
+
+
+def erasure_failed(erasure_id: int, error: str, delay: float) -> None:
+    run("UPDATE erasures SET attempts = attempts + 1, error = ?, next_try = ? WHERE id = ?",
+        (error[:500], time.time() + delay, erasure_id))
+
+
+def erasure_done(erasure_id: int) -> None:
+    run("DELETE FROM erasures WHERE id = ?", (erasure_id,))
 
 
 # ---------------------------------------------------------------- jobs (live creation progress)

@@ -45,6 +45,9 @@ from ..templating import render
 log = logging.getLogger("homeroster")
 
 SYNC_ALERT_AFTER = 3  # consecutive failed syncs before e-mailing the admin
+ERASE_FIRST_RETRY = 900.0  # an erasure interrupted by a restart is resumed after this
+ERASE_RETRY_MAX = 6 * 3600.0  # failed erasures are retried after 1, 2, 4... minutes, then at this pace, until done
+ERASE_ALERT_AFTER = 5  # failed attempts (about 15 minutes) before e-mailing the admin
 INVITATION_TTL = 7 * 24 * 3600  # an unused VPN invitation is forgotten after a week
 PROBE_TIMEOUT = 6.0  # a service that does not answer within this is reported as such (Status, Accounts pages)
 HEALTH_MAX_AGE = 60.0  # the Status page reuses a health report this recent (its Test button forces a new one)
@@ -89,6 +92,10 @@ def _order_by_dependency(apps: dict[str, AppConnector]) -> dict[str, AppConnecto
     for root in sorted((a for a in apps.values() if not a.parent), key=key):
         add(root)
     return ordered
+
+
+#: Erasures being run right now. Shared by every Roster: the Services page may replace it mid-run.
+_erasing: set[int] = set()
 
 
 class Roster:
@@ -702,34 +709,73 @@ class Roster:
             results.append({"label": t("people.devices"), "ok": True, "message": t("people.devices_deleted", n=len(own))})
         except Exception as e:
             results.append({"label": t("people.devices"), "ok": False, "message": error_message(e)})
-        if delete_accounts:
-            accounts = db.accounts_of(pid)
-            # Children before parents; apps mirroring their parent after it (deleted before, they come back).
-            order = sorted(reversed(list(self.apps.values())), key=lambda a: a.mirrors_parent)
-            deleted: dict[str, Account] = {}
-            for app in order:
-                account = self._account(accounts.get(app.id))
-                if account is None and app.mirrors_parent and app.parent in deleted:
-                    try:  # data kept on the parent's account even though the app was never given
-                        account = await app.find(person, deleted[app.parent])
-                    except Exception as e:
-                        results.append({"label": app.label, "ok": False, "message": error_message(e)})
-                        continue
-                if account is None:
-                    continue
-                try:
-                    await app.delete(account)
-                    deleted[app.id] = account
-                    results.append({"label": app.label, "ok": True, "message": t("accounts.deleted")})
-                except Exception as e:
-                    results.append({"label": app.label, "ok": False, "message": error_message(e)})
-        db.run("DELETE FROM people WHERE id = ?", (pid,))
+        # Remembered before anything is erased: a crash, a restart or a failing app never leaves data behind.
+        ids = db.delete_person(pid, self._to_erase(pid) if delete_accounts else [], ERASE_FIRST_RETRY)
         sync = await self.sync_access(reason=f"removal of {person.slug}")
         results.append({"label": t("steps.access"), "ok": sync["ok"],
                         "message": t("sync.rebuilt") if sync["ok"] else sync.get("error", "")})
+        results += [r for r in [await self._erase(i) for i in ids] if r]
         db.audit("person_deleted", person.slug,
                  ", ".join(f"{r['label']}:{'ok' if r['ok'] else 'error'}" for r in results), all(r["ok"] for r in results))
         return results
+
+    def _to_erase(self, pid: int) -> list[tuple[str, str, str, bool]]:
+        """The person's app accounts, children before parents. Apps mirroring their parent come after it (deleted
+        before, their data comes back), even never given: they are looked up from the parent's account."""
+        accounts = db.accounts_of(pid)
+        found = []
+        for app in sorted(reversed(list(self.apps.values())), key=lambda a: a.mirrors_parent):
+            row, linked = accounts.get(app.id), True
+            if row is None and app.mirrors_parent and app.parent:
+                row, linked = accounts.get(app.parent), False
+            if row is not None:
+                found.append((app.id, row["external_id"], row["login"], linked))
+        return found
+
+    async def _erase(self, erasure_id: int) -> dict[str, Any] | None:
+        """Erase one account of a deleted person. It stays in ``db.erasures`` until the app confirms it is gone.
+        Returns the step's result, None when there was nothing to do."""
+        row = db.erasure(erasure_id)
+        if row is None or erasure_id in _erasing:
+            return None
+        app = self.apps.get(row["app"])
+        label = app.label if app else row["app"]
+        _erasing.add(erasure_id)
+        try:
+            if app is None:
+                raise ServiceError(label, "errors.unknown_app")
+            if app.mirrors_parent and any(e["app"] == app.parent and e["slug"] == row["slug"] for e in db.erasures()):
+                raise ServiceError(label, "errors.erase_after", app=self.app(app.parent or "").label)
+            account: Account | None = Account(row["external_id"], row["login"])
+            if not row["linked"]:
+                account = await app.find(Person(0, row["slug"], row["name"], "", self.config.language), account)
+            if account:
+                await app.delete(account)
+            db.erasure_done(erasure_id)
+            return {"label": label, "ok": True, "message": t("accounts.deleted")} if account else None
+        except Exception as e:
+            message = error_message(e)
+            log.warning("%s: %s not erased yet (%s)", label, row["slug"], message)
+            db.erasure_failed(erasure_id, message, min(60.0 * 2 ** min(row["attempts"], 20), ERASE_RETRY_MAX))
+            return {"label": label, "ok": False, "message": f"{message} ({t('accounts.erase_retry')})"}
+        finally:
+            _erasing.discard(erasure_id)
+
+    async def retry_erasures(self, *, force: bool = False) -> int:
+        """Try the pending erasures that are due (all of them with ``force``). Returns how many are left."""
+        for row in db.erasures():
+            if not force and row["next_try"] > time.time():
+                continue
+            result = await self._erase(row["id"])
+            if result is None:
+                continue
+            if result["ok"]:
+                db.audit("data_erased", row["slug"], result["label"])
+            elif row["attempts"] + 1 == ERASE_ALERT_AFTER:
+                db.audit("data_erased", row["slug"], f"{result['label']}: {result['message']}", False)
+                await self.alert_admin(t("alerts.erase_failing", name=row["name"], app=result["label"]),
+                                       result["message"])
+        return len(db.erasures())
 
     # ================================================================== bulk import
 

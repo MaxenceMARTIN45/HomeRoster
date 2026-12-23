@@ -39,6 +39,19 @@ async def sync_loop(app: FastAPI) -> None:
         await asyncio.sleep(max(60, roster.config.sync_interval))
 
 
+async def erase_loop(app: FastAPI) -> None:
+    """Retries the erasures an app has not confirmed. Apart from the sync: erasing a big library takes long."""
+    await asyncio.sleep(30)
+    while True:
+        roster: Roster = app.state.roster
+        set_language(roster.config.language)
+        try:
+            await roster.retry_erasures()
+        except Exception:
+            log.exception("could not retry the pending erasures")
+        await asyncio.sleep(60)
+
+
 def create_app(config: Config | None = None, *, roster: Roster | None = None, background_sync: bool | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     roster = roster or Roster(config or load_config())
@@ -48,10 +61,10 @@ def create_app(config: Config | None = None, *, roster: Roster | None = None, ba
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.connect(roster.config.db_path)
-        task = asyncio.create_task(sync_loop(app)) if background_sync else None
+        tasks = [asyncio.create_task(loop(app)) for loop in (sync_loop, erase_loop)] if background_sync else []
         log.info("HomeRoster ready: %d app(s), VPN %s, proxy %s", len(roster.apps), roster.vpn.label, roster.proxy.label)
         yield
-        if task:
+        for task in tasks:
             task.cancel()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)

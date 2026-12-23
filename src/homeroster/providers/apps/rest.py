@@ -44,6 +44,9 @@ id) and ``email`` dotted paths.
 ``language`` (one endpoint or a list) runs after the account is created and whenever the person's language
 changes, with ``{language}`` (HomeRoster code, or its value in ``languages: {pt: pt_BR}``) and ``{locale}``
 (regional format such as ``fr_FR``, overridable with ``locales: {en: en_GB}``).
+
+``delete`` may take long: Nextcloud erases the files before it answers. With an ``accounts`` endpoint, a file cloud
+(``FILE_CLOUDS``) is also asked whether the user is really gone.
 """
 
 from __future__ import annotations
@@ -53,7 +56,7 @@ from urllib.parse import quote
 
 import httpx2
 
-from ..base import HttpService, ServiceError
+from ..base import ERASE_TIMEOUT, TIMEOUT, HttpService, ServiceError
 from ..registry import register_app
 from .base import Account, AppConnector, Person
 
@@ -101,7 +104,8 @@ class RestConnector(AppConnector):
 
     def __init__(self, app_id: str, options: dict[str, Any], *, domain: str):
         super().__init__(app_id, options, domain=domain)
-        if not options.get("data_kind") and {app_id, self.label.lower(), self.logo.lower()} & set(FILE_CLOUDS):
+        self.file_cloud = bool({app_id, self.label.lower(), self.logo.lower()} & set(FILE_CLOUDS))
+        if not options.get("data_kind") and self.file_cloud:
             self.data_kind = "files"
         self.endpoints: dict[str, Any] = options.get("endpoints") or {}
         for required in ("create", "delete"):
@@ -143,16 +147,18 @@ class RestConnector(AppConnector):
             ctx.update(id=account.external_id, login=account.login)
         return ctx
 
-    async def _call(self, name: str, context: dict[str, str], *, allow_404: bool = False) -> Any:
+    async def _call(self, name: str, context: dict[str, str], *, allow_404: bool = False,
+                    time_limit: httpx2.Timeout = TIMEOUT) -> Any:
         spec = self.endpoints.get(name)
         if not spec:
             raise ServiceError(self.label, "errors.unsupported")
-        return await self._request(spec, context, allow_404=allow_404)
+        return await self._request(spec, context, allow_404=allow_404, time_limit=time_limit)
 
-    async def _request(self, spec: dict[str, Any], context: dict[str, str], *, allow_404: bool = False) -> Any:
+    async def _request(self, spec: dict[str, Any], context: dict[str, str], *, allow_404: bool = False,
+                       time_limit: httpx2.Timeout = TIMEOUT) -> Any:
         expect = tuple(int(c) for c in spec.get("expect") or DEFAULT_EXPECT) + ((404,) if allow_404 else ())
         path = render(str(spec.get("path") or "/"), context, url=True)
-        kwargs: dict[str, Any] = {"expect": expect}
+        kwargs: dict[str, Any] = {"expect": expect, "time_limit": time_limit}
         if "json" in spec:
             kwargs["json"] = render(spec["json"], context)
         if "form" in spec:
@@ -252,4 +258,18 @@ class RestConnector(AppConnector):
         await self._call("enable" if enabled else "disable", self._context(account=account))
 
     async def delete(self, account: Account) -> None:
-        await self._call("delete", self._context(account=account), allow_404=True)
+        if await self._listed(account) is False:  # e.g. a deletion that finished after its answer was lost
+            return
+        await self._call("delete", self._context(account=account), allow_404=True, time_limit=ERASE_TIMEOUT)
+        if await self._listed(account):
+            raise ServiceError(self.label, "errors.still_listed", app=self.label)
+
+    async def _listed(self, account: Account) -> bool | None:
+        """Whether a file cloud still knows the user. None when it cannot say (another API may list by pages)."""
+        if not self.file_cloud:
+            return None
+        try:
+            ids = {a.external_id.lower() for a in await self.accounts() or []}
+        except ServiceError:
+            return None
+        return account.external_id.lower() in ids if ids else None

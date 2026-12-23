@@ -28,6 +28,7 @@ All notable changes to this project are documented here. The format follows
 - Deleting a person with their accounts opens a red warning that lists every app and what it erases (photos,
   files, passwords first); the delete button stays disabled for 10 seconds. A `rest` app sets what it erases
   with `data_kind` (`files` for Nextcloud).
+- Status page: the accounts of removed people that an app has not finished erasing, with a *Try again now* button.
 
 ### Changed
 
@@ -52,6 +53,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Deleting a person really erases their data. Immich answers "OK" before erasing the photos and may fail afterwards
+  (a file still open): HomeRoster now waits until the user is gone, and starts the deletion again when it stalls.
+  Nextcloud, which erases the files before answering, is no longer cut off after 20 seconds. Whatever an app has not
+  finished is remembered, retried until it is done, even after a restart, and e-mailed to the admin when it lasts.
 - Wide logos (Nextcloud's) keep their proportions in the welcome e-mail instead of being squashed into a square.
 - The deletion warning's scrollbar sits exactly halfway between the app cards and the red border.
 - Nextcloud (and ownCloud) is shown in red in the deletion warning without `data_kind`: an app saved from the

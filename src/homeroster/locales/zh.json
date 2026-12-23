@@ -117,7 +117,8 @@
     "linked": "已关联账户：{apps}",
     "linked_none": "未找到",
     "confirm_name": "请准确输入名字以确认。",
-    "deleted": "已移除 {name}。{detail}"
+    "deleted": "已移除 {name}。{detail}",
+    "deleting": "已移除 {name}。其数据仍在清除中：请在状态页查看进度。"
   },
   "new": {
     "title": "新成员",
@@ -254,6 +255,7 @@
     "follows": "沿用 {app} 的密码",
     "password_replaced": "密码已替换",
     "deleted": "账户已删除",
+    "erase_retry": "HomeRoster 会不断重试直到清除完成",
     "access_given": "已授予 VPN 访问"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "最近 300 条操作。这里绝不会出现任何密码。",
     "empty": "暂无内容。"
   },
+  "erasures": {
+    "title": "正在清除的数据",
+    "lead": "已移除人员的账户，应用尚未清除完毕。HomeRoster 会自动重试，直到它们消失。",
+    "retry": "立即重试",
+    "done": "全部已清除。",
+    "left": "尚未清除：{n}。HomeRoster 会继续重试。"
+  },
   "audit": {
     "accounts_linked": "账户已关联",
     "admin_password_changed": "管理员密码已修改",
@@ -327,6 +336,7 @@
     "new_app_sent": "新应用邮件",
     "services_changed": "服务已更改",
     "account_adopted": "账户已关联",
+    "data_erased": "应用数据已清除",
     "account_disabled": "账户已停用",
     "account_enabled": "账户已启用",
     "login_passkey": "使用指纹登录",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "访问同步持续失败",
+    "erase_failing": "{name} 在 {app} 中的数据尚未清除",
     "footer": "打开 HomeRoster 的状态页面了解详情。",
     "test_subject": "HomeRoster 测试",
     "test_body": "HomeRoster 可以发送邮件。",
@@ -472,6 +483,9 @@
     "missing_id": "账户已创建，但响应中缺少其标识",
     "cannot_disable_admin": "不能停用管理员",
     "parent_required": "需要主账户",
+    "still_erasing": "{app} 尚未清除完文件；如果持续如此，请重启 {app}：它可能仍打开着某个文件",
+    "still_listed": "{app} 仍列出此账户",
+    "erase_after": "等待先删除 {app} 账户",
     "database": "数据库：{detail}",
     "import_empty": "导入没有返回任何内容",
     "unknown_permissions": "未知权限：{names}",

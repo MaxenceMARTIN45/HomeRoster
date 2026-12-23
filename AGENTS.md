@@ -22,7 +22,7 @@ src/homeroster/
   __main__.py            CLI: `python -m homeroster check|serve`
   config.py              YAML loading, ${VAR} interpolation, Config dataclass
   i18n.py                locales loader, t(), current language (contextvar)
-  db.py                  SQLite schema and queries (people, grants, accounts, jobs, audit, kv)
+  db.py                  SQLite schema and queries (people, grants, accounts, erasures, jobs, audit, kv)
   security.py            argon2, TOTP, sessions, CSRF, brute-force throttling
   passkeys.py            fingerprint sign-in: WebAuthn checks in pure Python (CBOR, ES256, RS256), device cookie
   naming.py              "<person> - <device>" convention, slugify
@@ -202,7 +202,9 @@ Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lo
    soft-delete to disable; write the method in the module docstring), `manages_password`, `default_parent` as
    needed, and `default_data_kind` (what deleting
    the account erases, `base.DATA_KINDS`; `photos`, `files` and `vault` are shown in red before a person is deleted).
-   `delete` must delete for good (no trash in the app): a trashed account usually keeps its e-mail taken.
+   `delete` must delete for good (no trash in the app): a trashed account usually keeps its e-mail taken. It returns
+   only once the account and its data are gone, raises otherwise (an app may answer OK, then fail in a background job,
+   see `immich.py`), and must succeed when called again on an account already gone: failures are retried.
 2. Names: log the person in with `person.slug` (`julia_martin`, numbered `julia_martin_2` when taken) and show
    `person.name` (the first name only) wherever the app has a display name. An app whose login *is* the name it
    shows (Jellyfin, Emby) uses `person.login_name` ("Julia Martin"). To link an existing account, match
@@ -270,6 +272,10 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * The web layer never calls providers directly for business actions: it calls `Roster` methods.
 * `Roster` methods never raise for a single failing service during multi-step operations: they collect
   per-step results (`run_creation`, `delete_person`, `reset_password`).
+* Deleting a person with their accounts writes them to `erasures` in the transaction that forgets the person
+  (`db.delete_person`), then `Roster._erase` runs each connector's `delete`. A row only leaves the table once `delete`
+  returns: anything it raises is retried by `web/app.py: erase_loop` (1, 2, 4... minutes, then every 6 hours, admin
+  e-mailed once) and listed on the Status page. Linking an account (`db.link_account`) cancels its erasure.
 * Audit entries store a key (`db.audit("grant_added", ...)`) translated at display time (`audit.<key>`).
 * Templates must not contain inline `style=""` or `<script>` code (CSP); the only inline script is the JSON
   data block `#i18n`. E-mail templates are the exception (they are not served by the app, except the

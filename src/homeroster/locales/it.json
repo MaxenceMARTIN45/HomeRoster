@@ -117,7 +117,8 @@
     "linked": "Account collegati: {apps}",
     "linked_none": "nessuno trovato",
     "confirm_name": "Per confermare, scrivi il nome esattamente.",
-    "deleted": "{name} rimosso. {detail}"
+    "deleted": "{name} rimosso. {detail}",
+    "deleting": "{name} rimosso. I suoi dati sono ancora in fase di cancellazione: segui la pagina Stato."
   },
   "new": {
     "title": "Nuova persona",
@@ -254,6 +255,7 @@
     "follows": "segue la password di {app}",
     "password_replaced": "password sostituita",
     "deleted": "account eliminato",
+    "erase_retry": "HomeRoster riprova finché non è cancellato",
     "access_given": "accesso VPN dato"
   },
   "qr": {
@@ -304,6 +306,13 @@
     "lead": "Le ultime 300 azioni. Qui non compare mai nessuna password.",
     "empty": "Ancora niente."
   },
+  "erasures": {
+    "title": "Dati in fase di cancellazione",
+    "lead": "Account di persone rimosse che un'app non ha finito di cancellare. HomeRoster riprova da solo finché non sono spariti.",
+    "retry": "Riprova ora",
+    "done": "Tutto è cancellato.",
+    "left": "Non ancora cancellati: {n}. HomeRoster continua a provare."
+  },
   "audit": {
     "accounts_linked": "Account collegati",
     "admin_password_changed": "Password amministratore cambiata",
@@ -327,6 +336,7 @@
     "new_app_sent": "E-mail nuova app",
     "services_changed": "Servizi modificati",
     "account_adopted": "Account collegato",
+    "data_erased": "Dati dell'app cancellati",
     "account_disabled": "Account disattivato",
     "account_enabled": "Account attivato",
     "login_passkey": "Accesso con impronta",
@@ -444,6 +454,7 @@
   },
   "alerts": {
     "sync_failing": "La sincronizzazione degli accessi continua a non riuscire",
+    "erase_failing": "I dati di {name} in {app} non sono ancora cancellati",
     "footer": "Apri HomeRoster, pagina Stato, per saperne di più.",
     "test_subject": "Prova di HomeRoster",
     "test_body": "HomeRoster può inviare e-mail.",
@@ -472,6 +483,9 @@
     "missing_id": "account creato ma il suo identificativo manca nella risposta",
     "cannot_disable_admin": "un amministratore non può essere disattivato",
     "parent_required": "serve l'account principale",
+    "still_erasing": "{app} non ha finito di cancellare i file; se continua, riavvia {app}: forse ne tiene uno aperto",
+    "still_listed": "{app} elenca ancora questo account",
+    "erase_after": "in attesa che venga prima eliminato l'account {app}",
     "database": "database: {detail}",
     "import_empty": "l'importazione non ha restituito nulla",
     "unknown_permissions": "permessi sconosciuti: {names}",

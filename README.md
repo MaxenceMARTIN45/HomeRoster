@@ -228,7 +228,7 @@ pick your language, create the admin account and scan the two-factor QR code. Th
 | **Jellyfin** | Dashboard → *API Keys* | A key named `HomeRoster`. *Disable account* sets the user's `IsDisabled` policy (Seerr and Streamystats follow it) |
 | **Seerr** | Settings → *General* | The API key |
 | **Streamystats** | Its PostgreSQL (no API key) | A database role allowed to delete one person's data, see [Streamystats](#streamystats) below. People sign in with their Jellyfin account |
-| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete`. Immich cannot disable an account without deleting it: use *Remove VPN access* |
+| **Immich** | Account settings → *API Keys* (admin) | Permissions `adminUser.create`, `adminUser.read`, `adminUser.update`, `adminUser.delete`. Immich cannot disable an account without deleting it: use *Remove VPN access*. Deleting one is only reported as done once Immich has erased the photos, see [Removing a person](#-removing-a-person) |
 | **Open WebUI** | Admin panel → Settings → *General* | Enable API keys, then create one in your account settings (`sk-…`). *Disable account* sets the role to `pending` |
 | **Plex** | Your server's XML, or a browser session | Your `X-Plex-Token`. Family and friends are invited to your server by e-mail and sign in with their own Plex account |
 | **Emby** | Settings → *API Keys* | A new key |
@@ -402,6 +402,18 @@ SQL
 Then let PostgreSQL listen on the network (`listen_addresses = '*'` in `postgresql.conf`), accept that role from
 HomeRoster only (`host streamystats homeroster <HomeRoster IP>/32 scram-sha-256` in `pg_hba.conf`), restart it,
 and open TCP 5432 from HomeRoster in the firewall. Put the password in `.env` as `STREAMYSTATS_DB_PASSWORD`.
+
+## 🧹 Removing a person
+
+Removing a person with their accounts cuts their access first, then erases each account and what it holds: photos,
+files, passwords, history. HomeRoster does not take an app's "OK" for granted: Immich answers before it erases
+anything, so HomeRoster waits until the user has disappeared from Immich. An account that is not gone yet is listed on
+the *Status* page and retried on its own (after 1, 2, 4… minutes, then every 6 hours), even if HomeRoster restarts; the
+admin gets an e-mail after about 15 minutes. If Immich stays stuck, restart it: it is probably keeping a photo open,
+which some disks (NTFS and other FUSE mounts, network shares) then refuse to erase.
+
+HomeRoster only sees what the apps' APIs say. Nextcloud erases the person's folder before it answers, but does not
+report a file its disk refused to delete.
 
 ## ✉️ Logos in the e-mail
 

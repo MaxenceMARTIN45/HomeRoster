@@ -23,6 +23,8 @@ from ..deps import EMAIL_RE, back, check_csrf, config, page, person_or_404, qr_s
 router = APIRouter()
 PAGE_DEVICES_MAX_AGE = 10.0  # seconds: moving between people pages does not list the VPN each time
 
+DELETE_WAIT = 45.0  # seconds: reverse proxies give up after 60; a longer deletion goes on in the background
+
 # Keep a reference to background jobs so they are not garbage-collected mid-run.
 _jobs: set[asyncio.Task] = set()
 
@@ -425,7 +427,13 @@ async def person_delete(request: Request, pid: int, csrf: str = Form(""), confir
         return back(f"/people/{pid}", problem, "error")
     if not (sec.use_confirmation(token, f"delete:{pid}") if token else sec.verify_totp(code)):
         return back(f"/people/{pid}", t("auth.code_wrong_nothing_deleted"), "error")
-    results = await roster(request).delete_person(pid, delete_accounts=bool(delete_accounts))
+    task = asyncio.create_task(roster(request).delete_person(pid, delete_accounts=bool(delete_accounts)))
+    _jobs.add(task)
+    task.add_done_callback(_jobs.discard)
+    done, _ = await asyncio.wait({task}, timeout=DELETE_WAIT)
+    if not done:
+        return back("/people", t("people.deleting", name=person["display_name"]), "warn")
+    results = task.result()
     detail = " · ".join(f"{x['label']}: {x['message']}" for x in results)
     kind = "ok" if all(x["ok"] for x in results) else "warn"
     return back("/people", t("people.deleted", name=person["display_name"], detail=detail), kind)

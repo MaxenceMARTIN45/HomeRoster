@@ -16,6 +16,8 @@ from ..i18n import t
 # The tests replace this with an ``httpx2.MockTransport`` that simulates every service.
 TRANSPORT: httpx2.AsyncBaseTransport | None = None
 TIMEOUT = httpx2.Timeout(20.0, connect=5.0)
+#: Deleting an account that erases its files before answering (Nextcloud): cutting it short would leave files.
+ERASE_TIMEOUT = httpx2.Timeout(1800.0, connect=5.0)
 
 
 class ServiceError(Exception):
@@ -73,12 +75,13 @@ class HttpService:
                                  headers={"Accept": "application/json", **self.headers, **(extra_headers or {})})
 
     async def request(self, method: str, path: str, *, expect: tuple[int, ...] = (200,), json: Any = None,
-                      params: dict | None = None, data: Any = None, headers: dict[str, str] | None = None) -> Any:
+                      params: dict | None = None, data: Any = None, headers: dict[str, str] | None = None,
+                      time_limit: httpx2.Timeout = TIMEOUT) -> Any:
         if not self.base_url:
             raise NotConfigured(self.label)
         try:
             async with self.client(headers) as client:
-                response = await client.request(method, path, json=json, params=params, data=data)
+                response = await client.request(method, path, json=json, params=params, data=data, timeout=time_limit)
         except httpx2.ConnectError as e:
             raise ServiceError(self.label, "errors.unreachable") from e
         except httpx2.TimeoutException as e:
