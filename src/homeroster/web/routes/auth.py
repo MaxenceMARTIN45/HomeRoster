@@ -31,10 +31,12 @@ async def root(request: Request):
 
 
 @router.get("/password/new")
-async def password_new():
-    """A random password for the magic wand buttons. Open: the setup page uses it before any account exists, and it is
-    neither kept nor tied to anybody."""
-    return JSONResponse({"password": sec.generate_password()})
+async def password_new(lang: str = ""):
+    """A random password for the magic wand buttons, with words of ``lang`` (default: the interface's language).
+
+    Open: the setup page uses it before any account exists, and it is neither kept nor tied to anybody.
+    """
+    return JSONResponse({"password": sec.generate_password(lang)})
 
 
 # ======================================================================= first-run setup

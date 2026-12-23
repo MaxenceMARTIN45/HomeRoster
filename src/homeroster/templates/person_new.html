@@ -62,10 +62,10 @@
       <div class="card-head">
         <div><h2>{{ t('auth.password') }}</h2><p class="faint sub">{{ t('new.password_lead') }}</p></div>
       </div>
-      {{ password_field('password', t('auth.password'), hint=t('password.min_user'), pair=True, required=False) }}
+      {{ password_field('password', t('auth.password'), hint=t('password.min_user'), pair=True, required=False, lang='#language') }}
       <div class="field">
         <label for="password2">{{ t('password.confirm') }}</label>
-        <div class="input-group">
+        <div class="input-group roomy">
           <input type="password" id="password2" name="password2" autocomplete="new-password" data-match="password">
           <div class="addons"><button type="button" class="btn" data-toggle-password="password2" aria-label="{{ t('password.show') }}">{{ icon('eye') }}</button></div>
         </div>

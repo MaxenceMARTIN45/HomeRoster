@@ -34,9 +34,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Generated passwords are far stronger and hardly longer: four words among thousands (37 before) and a three-digit number
-  at a random place, `Tiger-Lamp-482-Orchard-Cloud`. More than 2^55 possibilities instead of 2^22, even for someone who
-  knows the word lists.
+- Generated passwords are far stronger: four words among 12,000 (37 before) and two three-digit numbers
+  at random places, `Tiger-482-Lamp-Orchard-307-Cloud`. 2^77 possibilities instead of 2^22, even for someone who knows
+  the code and the word lists. The words are in the language of the person, not of the interface.
 - Apps are listed in the same order on every page and in the e-mails: films (Seerr right after Jellyfin), photos,
   files, passwords, AI chats, home.
 - New-app e-mail reworded in French and English ("Julia, une nouvelle appli t'attend"). The emoji of the e-mail

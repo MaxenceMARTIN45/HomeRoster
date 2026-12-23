@@ -253,7 +253,7 @@ example config and the choice to `scripts/install.sh`.
 
 Copy `src/homeroster/locales/en.json` to `<code>.json`, set `_meta.name` to the language's own name, translate
 every value, keep every `{placeholder}`. Set `_meta.direction` to `rtl` for right-to-left scripts. `pytest tests/test_config_i18n.py` checks keys and placeholders.
-Generated passwords use `words/<code>.txt` (see `words/README.md`): lowercase ASCII words, at least 1,900 of them, easy to type
+Generated passwords use `words/<code>.txt` (see `words/README.md`): lowercase ASCII words, 12,000 of them, easy to type
 on any keyboard. Without that file they use the English words, as non-Latin scripts do.
 
 ### Apply the person's language to an app

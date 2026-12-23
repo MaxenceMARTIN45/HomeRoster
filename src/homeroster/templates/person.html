@@ -90,7 +90,7 @@
       <summary>{{ icon('plus', 'sm') }}{{ t('person.create_account') if has_access else t('person.grant_app', app=app.label) }}</summary>
       <form method="post" action="/people/{{ p.id }}/apps/{{ app.id }}" class="stack">
         <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ 'create' if has_access else 'grant' }}">
-        {{ password_field('pw_' ~ app.id, t('person.new_account_password'), name='password') }}
+        {{ password_field('pw_' ~ app.id, t('person.new_account_password'), name='password', lang=p.language) }}
         <button class="btn primary sm" type="submit">{{ icon('check', 'sm') }}{{ t('common.confirm') }}</button>
       </form>
     </details>
@@ -156,7 +156,7 @@
     {% for k in passwords %}
     <div class="field" data-secret="/people/{{ p.id }}/password/show" data-app="{{ k.app }}" data-csrf="{{ csrf }}">
       <label for="secret_{{ k.app }}">{{ t('person.password_current') }} · <span class="faint">{{ k.apps|join(', ') }}</span></label>
-      <div class="input-group">
+      <div class="input-group roomy">
         <input type="text" id="secret_{{ k.app }}" value="••••••••••••" readonly autocomplete="off" spellcheck="false">
         <div class="addons">
           <button type="button" class="btn" data-secret-show aria-label="{{ t('password.show') }}" title="{{ t('password.show') }}">{{ icon('eye') }}</button>
@@ -178,7 +178,7 @@
           {% if not accounts.get(app.id) %}<span class="faint">· {{ t('person.no_account_short') }}</span>{% endif %}</label>
         {% endfor %}
       </div>
-      <div class="mt-16">{{ password_field('reset_pw', t('person.new_password'), name='password') }}</div>
+      <div class="mt-16">{{ password_field('reset_pw', t('person.new_password'), name='password', lang=p.language) }}</div>
       {{ code_field('reset_code', t('auth.your_code')) }}
       <button class="btn primary block mt-16" type="submit">{{ icon('key') }}{{ t('person.replace_password') }}</button>
     </form>

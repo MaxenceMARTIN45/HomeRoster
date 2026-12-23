@@ -50,14 +50,16 @@ def password_words(lang: str) -> tuple[str, ...]:
 
 
 def generate_password(lang: str | None = None) -> str:
-    """A password easy to read out loud and to remember: ``Tiger-Lamp-482-Orchard-Cloud``.
+    """A password easy to read out loud and to remember: ``Tiger-482-Lamp-Orchard-307-Cloud``.
 
-    Four words among thousands and a number (100 to 999) at a random place, all drawn with ``secrets``: more than 2^55
-    equally likely passwords, for someone who knows this code and the word lists.
+    Four words out of 12,000 and two numbers (100 to 999), never side by side, all drawn with ``secrets``: 2^77 equally
+    likely passwords, for someone who knows this code and the word lists.
     """
     words = password_words(normalize(lang) if lang else current_language())
     parts = [secrets.choice(words).capitalize() for _ in range(4)]
-    parts.insert(secrets.randbelow(5), str(secrets.randbelow(900) + 100))
+    # Two different gaps among the five around the words: the numbers never touch, and each of the 10 pairs is as likely.
+    for gap in sorted(secrets.SystemRandom().sample(range(5), 2), reverse=True):
+        parts.insert(gap, str(secrets.randbelow(900) + 100))
     return "-".join(parts)
 
 

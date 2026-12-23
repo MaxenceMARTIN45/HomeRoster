@@ -204,6 +204,11 @@ input.invalid { border-color: var(--err); }
 .input-group input { padding-right: 96px; }
 .input-group .addons { position: absolute; right: 6px; top: 6px; display: flex; gap: 2px; }
 .input-group .addons .btn { height: 36px; width: 38px; padding: 0; border: 0; background: transparent; color: var(--text-3); }
+/* Buttons above the field, next to the label: a generated password needs the whole width to be readable. */
+.input-group.roomy input { padding-right: 14px; }
+.input-group.roomy .addons { top: -38px; right: 0; }
+.input-group.roomy .addons .btn { height: 32px; }
+label:has(+ .input-group.roomy) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-height: 28px; padding-right: 84px; }
 .input-group .addons .btn:hover { background: var(--bg-hover); color: var(--text); }
 .code-input { text-align: center; font-family: var(--mono); font-size: 28px !important; letter-spacing: .4em;
               height: 64px !important; font-weight: 600; }

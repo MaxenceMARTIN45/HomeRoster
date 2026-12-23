@@ -106,9 +106,12 @@
   /* --- Generate a password that is easy to read out loud ---------------------------------------------- */
   $$("[data-generate]").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      // In the language of the person who has to remember it: a code, or "#id" of the select where it is chosen.
+      const from = btn.dataset.lang || "";
+      const lang = from.startsWith("#") ? $(from).value : from;
       let pw;
       try {
-        const r = await fetch("/password/new", { credentials: "same-origin" });
+        const r = await fetch("/password/new?lang=" + encodeURIComponent(lang), { credentials: "same-origin" });
         pw = (await r.json()).password;
       } catch (_) { return; }  // offline: the field stays as it was
       btn.dataset.generate.split(",").forEach((id) => {
