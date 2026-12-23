@@ -11,12 +11,22 @@
   // Same "?v=" as this script: a browser holding an older icons.svg would miss the new icons.
   const ICONS = "/static/icons.svg" + new URL(document.currentScript.src).search + "#";
 
+  /* A readable password must be readable whole: shrink the text when the field is too narrow for it. */
+  const fit = (input) => {
+    input.style.fontSize = "";
+    if (input.type === "password" || input.scrollWidth <= input.clientWidth) return;
+    const css = getComputedStyle(input), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+    const size = parseFloat(css.fontSize) * (input.clientWidth - padding) / (input.scrollWidth - padding);
+    input.style.fontSize = Math.max(10, Math.floor(size * 2 - 0.5) / 2) + "px";
+  };
+
   /* --- Show / hide a password ----------------------------------------------------------------------- */
   $$("[data-toggle-password]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const input = document.getElementById(btn.dataset.togglePassword);
       const show = input.type === "password";
       input.type = show ? "text" : "password";
+      fit(input);
       btn.querySelector("use").setAttribute("href", ICONS + (show ? "eye-off" : "eye"));
       btn.setAttribute("aria-label", show ? t("hide_password") : t("show_password"));
     });
@@ -32,6 +42,7 @@
     const display = (value) => {
       shown = value !== null;
       input.value = shown ? value : dots;
+      fit(input);
       use(eye, shown ? "eye-off" : "eye");
       eye.setAttribute("aria-label", shown ? t("hide_password") : t("show_password"));
       eye.title = eye.getAttribute("aria-label");
@@ -93,18 +104,16 @@
   });
 
   /* --- Generate a password that is easy to read out loud ---------------------------------------------- */
-  const WORDS = t("password_words", "tiger lamp orchard cliff storm peony moon compass").split(/\s+/);
-  const rand = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
-  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
-  const word = () => cap(WORDS[rand(WORDS.length)]);
-  const generate = () => `${word()}-${word()}-${rand(90) + 10}-${word()}`;
-
   $$("[data-generate]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const pw = generate();
+    btn.addEventListener("click", async () => {
+      let pw;
+      try {
+        const r = await fetch("/password/new", { credentials: "same-origin" });
+        pw = (await r.json()).password;
+      } catch (_) { return; }  // offline: the field stays as it was
       btn.dataset.generate.split(",").forEach((id) => {
         const input = document.getElementById(id.trim());
-        if (input) { input.value = pw; input.type = "text"; input.dispatchEvent(new Event("input")); }
+        if (input) { input.value = pw; input.type = "text"; fit(input); input.dispatchEvent(new Event("input")); }
       });
     });
   });

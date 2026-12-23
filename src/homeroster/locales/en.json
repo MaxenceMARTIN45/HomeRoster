@@ -72,7 +72,6 @@
     "done": "Welcome! Add your first person, or import existing rights from Settings."
   },
   "password": {
-    "words": "tiger lamp orchard cliff storm peony moon compass cherry volcano comet fox pebble muffin cloud lemon lighthouse pine owl cactus marmot coral iceberg thunder olive waterfall lagoon pirate tulip zebra camel dune jungle breeze ship panda quartz",
     "generate": "Generate a password",
     "show": "Show the password",
     "copy": "Copy the password",

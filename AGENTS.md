@@ -62,6 +62,7 @@ src/homeroster/
   web/routes/            auth.py (setup, login), people.py, system.py (status, activity, settings)
   templates/             pages and emails/ (welcome.html, welcome.txt, device.html, device.txt, alert.html)
   static/                app.css, app.js, icons.svg (sprite), icon.svg (logo), apps/*.png (e-mail logos)
+  words/                 word lists of the generated passwords (en, fr, es, de, it, pt)
   locales/               en, fr, es, de, it, pt, ru, zh, hi, ar (.json; _meta.direction = rtl for Arabic)
 config/homeroster.example.yaml   annotated configuration (copied to config/homeroster.yaml)
 scripts/install.sh               interactive installer for the Docker host
@@ -252,8 +253,8 @@ example config and the choice to `scripts/install.sh`.
 
 Copy `src/homeroster/locales/en.json` to `<code>.json`, set `_meta.name` to the language's own name, translate
 every value, keep every `{placeholder}`. Set `_meta.direction` to `rtl` for right-to-left scripts. `pytest tests/test_config_i18n.py` checks keys and placeholders.
-`password.words` is the word list for generated passwords (lowercase ASCII, space separated: keep English
-words for non-Latin scripts, passwords must be easy to type on any keyboard).
+Generated passwords use `words/<code>.txt` (see `words/README.md`): lowercase ASCII words, at least 1,900 of them, easy to type
+on any keyboard. Without that file they use the English words, as non-Latin scripts do.
 
 ### Apply the person's language to an app
 

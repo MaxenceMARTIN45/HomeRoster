@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import hmac
 import secrets
 import time
+from pathlib import Path
 
 import pyotp
 from argon2 import PasswordHasher
@@ -13,9 +15,10 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import Request
 
 from . import db
-from .i18n import t
+from .i18n import current_language, normalize, t
 
 _hasher = PasswordHasher()
+WORDS_DIR = Path(__file__).parent / "words"
 
 SESSION_COOKIE = "homeroster_session"
 MAX_FAILURES = 5             # failed attempts allowed...
@@ -39,11 +42,23 @@ def verify_password(password_hash: str, password: str) -> bool:
         return False
 
 
+@functools.cache
+def password_words(lang: str) -> tuple[str, ...]:
+    """The words of generated passwords in a language (``words/``), English for those without a list."""
+    path = WORDS_DIR / f"{lang}.txt"
+    return tuple((path if path.is_file() else WORDS_DIR / "en.txt").read_text(encoding="ascii").split())
+
+
 def generate_password(lang: str | None = None) -> str:
-    """A strong password that is easy to read out loud: ``Tiger-Lamp-42-Orchard``."""
-    words = t("password.words", lang).split()
-    picked = [secrets.choice(words).capitalize() for _ in range(3)]
-    return f"{picked[0]}-{picked[1]}-{secrets.randbelow(90) + 10}-{picked[2]}"
+    """A password easy to read out loud and to remember: ``Tiger-Lamp-482-Orchard-Cloud``.
+
+    Four words among thousands and a number (100 to 999) at a random place, all drawn with ``secrets``: more than 2^55
+    equally likely passwords, for someone who knows this code and the word lists.
+    """
+    words = password_words(normalize(lang) if lang else current_language())
+    parts = [secrets.choice(words).capitalize() for _ in range(4)]
+    parts.insert(secrets.randbelow(5), str(secrets.randbelow(900) + 100))
+    return "-".join(parts)
 
 
 def password_problem(password: str, minimum: int = MIN_USER_PASSWORD) -> str | None:
