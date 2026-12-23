@@ -55,6 +55,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- New icons show at once after an update (the copy button of the password was blank): `icons.svg` is now loaded with a
+  hash of its content too.
 - Deleting a person really erases their data. Immich answers "OK" before erasing the photos and may fail afterwards
   (a file still open): HomeRoster now waits until the user is gone, and starts the deletion again when it stalls.
   Nextcloud, which erases the files before answering, is no longer cut off after 20 seconds. Whatever an app has not

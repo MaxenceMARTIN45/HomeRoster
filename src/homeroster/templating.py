@@ -52,9 +52,9 @@ def _tint(name: str) -> str:
 
 env.filters.update(date=_date, relative=_relative, initials=_initials, tint=_tint, localized=localized)
 def _assets_hash() -> str:
-    """Changes with app.css and app.js, so an update reaches the browsers that cached the previous files."""
+    """Changes with app.css, app.js and the icons, so an update reaches the browsers that cached the previous files."""
     digest = hashlib.sha256()
-    for name in ("app.css", "app.js"):
+    for name in ("app.css", "app.js", "icons.svg"):
         digest.update((STATIC_DIR / name).read_bytes())
     return digest.hexdigest()[:12]
 
