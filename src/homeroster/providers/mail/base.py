@@ -50,7 +50,8 @@ class Mailer(ABC):
     @abstractmethod
     async def send(self, to: str, subject: str, html: str, text: str,
                    images: list[InlineImage] | tuple[InlineImage, ...] = (),
-                   attachments: list[Attachment] | tuple[Attachment, ...] = ()) -> None: ...
+                   attachments: list[Attachment] | tuple[Attachment, ...] = (), sender: str = "") -> None:
+        """``sender``: the sender's name, unless the options set one."""
 
     @abstractmethod
     async def health(self) -> Health: ...

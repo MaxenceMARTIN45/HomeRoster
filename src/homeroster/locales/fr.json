@@ -448,7 +448,7 @@
       "tv_ask": "Important : pour accéder à {apps} sur ta télé, demande à {owner} le fichier de configuration de ta télé."
     },
     "new_app": {
-      "subject": "Nouveau sur le serveur de {owner} : {app}",
+      "subject": "Nouvelle appli : {app}",
       "preheader": "{app} est prête pour toi.",
       "title": "{name}, une nouvelle appli t'attend",
       "lead": "{owner} t'a ouvert l'accès à {app}. Tu peux t'y connecter dès maintenant avec l'identifiant ci-dessous.",
@@ -464,7 +464,6 @@
       "account_disabled": "le compte {app} est désactivé : activez-le pour qu'il puisse se connecter (aucun e-mail envoyé)"
     },
     "device": {
-      "subject": "Serveur de {owner} : accès VPN pour {device}",
       "title": "Accès VPN pour {device}",
       "lead": "Salut {name}, voici l'accès {vpn} de ton appareil « {device} ».",
       "file": "Sur cet appareil : ouvre le fichier joint « {file} » avec {vpn}, ou importe-le depuis l'appli, puis active le tunnel.",
@@ -473,7 +472,6 @@
       "sent": "Config VPN de « {name} » envoyée à {email}."
     },
     "password": {
-      "subject": "Serveur de {owner} : ton mot de passe",
       "lead": "Salut {name}, voici ton mot de passe pour {apps}. L'identifiant à utiliser est dans ton e-mail de bienvenue.",
       "private": "Garde-le pour toi : ne transfère pas cet e-mail, et supprime-le une fois le mot de passe noté en lieu sûr.",
       "sent": "Mot de passe envoyé à {email}."

@@ -98,6 +98,14 @@ def _order_by_dependency(apps: dict[str, AppConnector]) -> dict[str, AppConnecto
 _erasing: set[int] = set()
 
 
+def _mail_options(config: Config) -> dict[str, Any]:
+    """The mail options. A sender's name that is only the owner's ("Alex") is dropped: ``Roster.sender`` is clearer."""
+    options = dict(config.mail.options) if config.mail else {}
+    if str(options.get("from_name") or "").strip().casefold() == config.owner.strip().casefold():
+        options["from_name"] = ""
+    return options
+
+
 class Roster:
     def __init__(self, config: Config):
         load_plugins(config.plugins)
@@ -105,7 +113,7 @@ class Roster:
         self.vpn: VpnProvider = lookup(VPN_PROVIDERS, "VPN provider", config.vpn.provider)(config.vpn.options)
         self.proxy: AccessProxy = lookup(PROXY_PROVIDERS, "proxy provider", config.proxy.provider)(config.proxy.options)
         self.mail: Mailer | None = (
-            lookup(MAIL_PROVIDERS, "mail provider", config.mail.provider)(config.mail.options) if config.mail else None)
+            lookup(MAIL_PROVIDERS, "mail provider", config.mail.provider)(_mail_options(config)) if config.mail else None)
         apps = {app_id: lookup(APP_CONNECTORS, "app connector", options["connector"])(app_id, options, domain=config.domain)
                 for app_id, options in config.apps.items()}
         self.apps: dict[str, AppConnector] = _order_by_dependency(apps)
@@ -116,6 +124,10 @@ class Roster:
         self._devices: tuple[float, list[Device]] | None = None
 
     # ================================================================== helpers
+
+    def sender(self, lang: str | None = None) -> str:
+        """The sender's name of the e-mails when ``mail.from_name`` gives none: "Alex's server", in ``lang``."""
+        return t("email.server_of", lang, owner=self.config.owner)
 
     def person(self, pid: int) -> Person:
         row = db.person_by_id(pid)
@@ -279,7 +291,7 @@ class Roster:
         try:
             html = render("emails/alert.html", subject=subject, detail=detail, owner=self.config.owner)
             await self.mail.send(self.mail.admin_address, f"[HomeRoster] {subject}", html,
-                                 f"{subject}\n\n{detail}\n\n{t('alerts.footer')}")
+                                 f"{subject}\n\n{detail}\n\n{t('alerts.footer')}", sender=self.sender())
         except ServiceError as e:
             log.warning("could not send the alert e-mail: %s", e)
 
@@ -559,14 +571,14 @@ class Roster:
         else:
             files = [f for f in await self.vpn_files(pid) if f["id"] == device_id]  # named as in the welcome e-mail
             filename = files[0]["file"]
-        subject = t("email.device.subject", lang, owner=self.config.owner, device=label)
+        subject = t("email.device.title", lang, device=label)  # the sender's name already says whose server
         ctx = {"person": person, "owner": self.config.owner, "device": label, "vpn_app": self.vpn.client_app,
                "invite": access if device.pending else "", "filename": filename, "files": files,
                "qr_src": images[0].src if images else "",
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
         await self.mail.send(person.email, subject, render("emails/device.html", lang=lang, **ctx),
                              render("emails/device.txt", lang=lang, **ctx), images,
-                             [Attachment(filename, access.encode())])
+                             [Attachment(filename, access.encode())], sender=self.sender(lang))
         db.audit("config_sent", name, person.email)
         return t("email.device.sent", name=name, email=person.email)
 
@@ -589,11 +601,11 @@ class Roster:
         labels = [a.label for a in self.apps.values() if a.id in rights and self.has_account(pid, a.id)
                   and (a.id in same or self.signs_in_through(a.id) in same)]
         labels = labels or [self.app(app_id).label]
-        subject = t("email.password.subject", lang, owner=self.config.owner)
+        subject = t("email.welcome.password_title", lang)
         ctx = {"person": person, "owner": self.config.owner, "password": known["password"], "apps": labels,
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
         await self.mail.send(person.email, subject, render("emails/password.html", lang=lang, **ctx),
-                             render("emails/password.txt", lang=lang, **ctx))
+                             render("emails/password.txt", lang=lang, **ctx), sender=self.sender(lang))
         db.audit("password_sent", person.slug, f"{', '.join(labels)} → {person.email}")
         return t("email.password.sent", email=person.email)
 
@@ -748,7 +760,7 @@ class Roster:
             })
         apps.sort(key=lambda a: not a["new"])  # stable: the new app first, the others keep their order
         new_label = self.app(new_app).label if new_app else ""
-        subject = (t("email.new_app.subject", lang, owner=self.config.owner, app=new_label) if new_app
+        subject = (t("email.new_app.subject", lang, app=new_label) if new_app
                    else t("email.welcome.subject", lang, owner=self.config.owner))
         ctx = {"person": person, "apps": apps, "owner": self.config.owner, "domain": self.config.domain,
                "vpn_app": self.vpn.client_app, "vpn_invite": self.vpn.invite_only,
@@ -784,7 +796,8 @@ class Roster:
                 except ServiceError as e:
                     missing.append(f"{file['device']} ({e.message})")
         subject, html, text, images = await self.welcome_message(pid, new_app, files)
-        await self.mail.send(person.email, subject, html, text, images, attachments)
+        await self.mail.send(person.email, subject, html, text, images, attachments,
+                             sender=self.sender(person.language))
         detail = f"{new_app} → {person.email}" if new_app else ", ".join([person.email, *(f["file"] for f in files)])
         db.audit("new_app_sent" if new_app else "welcome_sent", person.slug, detail)
         sent = t("email.sent_to", email=person.email)

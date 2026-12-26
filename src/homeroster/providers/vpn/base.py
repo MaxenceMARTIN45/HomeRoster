@@ -43,12 +43,13 @@ class VpnProvider(ABC):
     label: ClassVar[str] = "VPN"
     #: Name of the client app people install, shown in the welcome e-mail and the QR code dialog.
     client_app: ClassVar[str] = "WireGuard"
-    #: Where to get that app, shown as buttons in the welcome e-mail: (system, where, URL).
+    #: Where to get that app, shown as buttons in the welcome e-mail: (system, where, URL),
+    #: two per row.
     client_links: ClassVar[tuple[tuple[str, str, str], ...]] = (
         ("Android", "Play Store", "https://play.google.com/store/apps/details?id=com.wireguard.android"),
+        ("Windows", "wireguard.com", "https://download.wireguard.com/windows-client/wireguard-installer.exe"),
         ("iPhone", "App Store", "https://apps.apple.com/app/wireguard/id1441195209"),
         ("Mac", "App Store", "https://apps.apple.com/app/wireguard/id1451685025"),
-        ("Windows", "wireguard.com", "https://download.wireguard.com/windows-client/wireguard-installer.exe"),
     )
     #: True when people join with an invitation instead of a configuration file (see the module docstring).
     invite_only: ClassVar[bool] = False

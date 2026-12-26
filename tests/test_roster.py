@@ -341,7 +341,7 @@ def test_new_app_email_lists_the_new_app_first(roster, homelab, run):
     run(roster.send_welcome(pid, new_app="openwebui"))
     mail = homelab.mails[-1]
     html = mail.get_body(("html",)).get_content()
-    assert mail["Subject"] == "New on Alex's server: Open WebUI"
+    assert mail["Subject"] == "New app: Open WebUI"
     assert html.index("Open WebUI") < html.index("Jellyfin") and "Your other apps" in html
     assert "Sam, a new app is waiting for you" in html and "Install" not in html   # no VPN set-up steps: they have it
     assert 'vertical-align:3px;">\U0001F389</span>' in html                         # emoji raised by the template
@@ -488,3 +488,15 @@ def test_welcome_email_says_how_to_get_a_tv_file(roster, homelab, run):
     run(roster.delete_device(pid, next(f["id"] for f in run(roster.vpn_files(pid)) if f["kind"] == "tv")))
     db.set_grants(pid, {"immich"})
     assert "on your TV, ask" not in body()                                            # a TV would open nothing
+
+
+def test_emails_come_from_the_owner_s_server(make_roster, homelab, run):
+    def sender(slug: str, language: str, **options) -> str:
+        roster = make_roster(mail={**CONFIG["mail"], **options})
+        roster.config.owner = "Alex"
+        run(roster.send_welcome(db.create_person(slug, "Sam", "sam@example.com", language)))
+        return homelab.mails[-1]["From"].addresses[0].display_name
+
+    assert sender("a", "fr") == sender("b", "fr", from_name=CONFIG["homeroster"]["owner"]) == "Serveur de Alex"
+    assert sender("c", "en") == "Alex's server"                                       # the person's language
+    assert sender("d", "fr", from_name="The Smiths") == "The Smiths"                  # chosen by the admin: kept

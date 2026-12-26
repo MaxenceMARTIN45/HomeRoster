@@ -41,4 +41,4 @@ awk -v vpn="$VPN" -v proxy="$PROXY" -v apps=" $APPS " '
   { print }' "$EXAMPLE" |
 sed -e "s/^  owner: .*/  owner: $OWNER/" -e "s/^  domain: .*/  domain: $DOMAIN/" \
     -e "s/^  language: en .*/  language: $LANGUAGE/" -e "s/^    - 192.168.1.10$/    - $PROXY_IP/" \
-    -e "s/^  from_name: .*/  from_name: $OWNER's homelab/" -e "s/^    uses: jellyfin .*/    uses: ${PARENT:-jellyfin}/" > "$OUT"
+    -e "s/^    uses: jellyfin .*/    uses: ${PARENT:-jellyfin}/" > "$OUT"

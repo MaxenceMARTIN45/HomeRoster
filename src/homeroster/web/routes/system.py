@@ -75,7 +75,7 @@ async def status_test_mail(request: Request, csrf: str = Form("")):
     try:
         await mailer.send(mailer.admin_address, subject,
                           render("emails/alert.html", subject=subject, detail=detail, owner=config(request).owner),
-                          detail)
+                          detail, sender=roster(request).sender())
     except ServiceError as e:
         return back("/status", e.message, "error")
     return back("/status", t("alerts.test_sent", email=mailer.admin_address))
