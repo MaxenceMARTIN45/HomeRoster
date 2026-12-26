@@ -7,8 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`, or the *Advanced* part of the
-  form). A configuration with `default_device: phone` gets both too.
+- New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`): the form has a box
+  for `phone`, `laptop` and `tv`, and a field for any other name. A configuration with `default_device: phone` gets both too.
 - Welcome e-mail: the WireGuard file of each device is attached (`vpn_phone.conf`, `vpn_laptop.conf`), with buttons to
   install WireGuard on Android, iPhone, Mac and Windows, how to import the files, and a step telling the person to ask
   you for their password. These files are private keys: only use mailboxes you trust.
@@ -16,7 +16,7 @@ All notable changes to this project are documented here. The format follows
   activity log.
 - Person page: the current password, hidden, with an eye button to show it (for 30 seconds) and a copy button. Only the
   passwords set in HomeRoster from now on: they are kept encrypted, and each display is in the activity log.
-- E-mail button next to each VPN device: sends its owner the QR code and the `.conf` file (or the invitation), in
+- E-mail button next to each VPN device: sends its owner the `.conf` file (or the invitation and its QR code), in
   their language, after a confirmation. It is greyed out without an e-mail address or SMTP settings.
 - Fingerprint sign-in: on a device where the 2FA code was typed once, HomeRoster offers to register a passkey
   (Windows Hello, Android screen lock, Touch ID). That device then asks for the password and the fingerprint instead
@@ -41,6 +41,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Welcome e-mail: the install buttons and the VPN files are tiles of the same size, two per row, and people who may use
+  Jellyfin are told to ask for their TV's file.
+- The e-mail holding a password names only the apps the person has access to and an account in.
 - Suggested device names are `phone`, `laptop` and `tv` in every language.
 - Jellyfin is described as a streaming platform for movies and TV shows.
 - Generated passwords are far stronger: four words among 12,000 (37 before) and two three-digit numbers

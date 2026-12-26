@@ -242,6 +242,9 @@ label:has(+ .input-group.roomy) { display: flex; flex-wrap: wrap; align-items: c
 .switch input:checked + .track { background: var(--c, var(--accent)); }
 .switch input:checked + .track::after { transform: translateX(18px); }
 .check { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text); font-weight: 500; cursor: pointer; }
+fieldset.devices { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+fieldset.devices legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+fieldset.devices .row { column-gap: 22px; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 /* People list ------------------------------------------------------------ */

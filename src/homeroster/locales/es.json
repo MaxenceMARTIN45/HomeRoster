@@ -118,7 +118,8 @@
     "linked_none": "ninguna encontrada",
     "confirm_name": "Para confirmar, escribe el nombre exactamente.",
     "deleted": "{name} eliminado. {detail}",
-    "deleting": "{name} eliminado. Sus datos aún se están borrando: síguelo en la página Estado."
+    "deleting": "{name} eliminado. Sus datos aún se están borrando: síguelo en la página Estado.",
+    "pick_a_device": "Elige al menos un dispositivo."
   },
   "new": {
     "title": "Nueva persona",
@@ -131,7 +132,6 @@
     "email_placeholder": "sam@example.com",
     "email_hint": "Identificador de las apps que usan un correo, y destino del correo de bienvenida.",
     "language_hint": "Idioma de los correos que recibe esta persona.",
-    "advanced": "Identificador y dispositivo",
     "device_preview": "Dispositivo VPN:",
     "slug_placeholder": "nombre_apellido",
     "password_lead": "La misma para todas las apps. Podrá cambiarla después.",
@@ -141,7 +141,8 @@
     "no_apps": "Todavía no hay ninguna app configurada: añádelas en homeroster.yaml.",
     "send_email": "Enviar el correo de bienvenida",
     "submit": "Crear la cuenta",
-    "devices_hint": "Separados por comas, por ejemplo: phone, laptop, tv."
+    "devices_hint": "¿Algo más? Escribe los nombres separados por comas: tablet, tv_salon…",
+    "other_devices": "Otros dispositivos"
   },
   "jobs": {
     "title": "Creación",
@@ -430,9 +431,9 @@
       "help": "¿Un problema o una pregunta? Responde a este correo y le llegará a {owner}.",
       "step2_invite_title": "Usa tu invitación",
       "step2_invite_text": "Con {owner}: escanea el código QR de la invitación con la cámara del teléfono e inicia sesión en {vpn}. Luego actívalo.",
-      "step1_each": "Instala la app gratuita {vpn} en cada dispositivo que deba acceder al servidor (teléfono, ordenador…). Toca el botón que corresponda al dispositivo:",
+      "step1_each": "Instala la app gratuita {vpn} en cada dispositivo que deba acceder al servidor (teléfono, ordenador, TV…). Pulsa el botón que corresponda al dispositivo:",
       "step2_files_title": "Añade el archivo de cada dispositivo",
-      "step2_files_text": "Los archivos .conf están adjuntos a este correo. En cada dispositivo, abre este correo, guarda el archivo que le corresponde e impórtalo en {vpn}. Cada archivo sirve para un solo dispositivo.",
+      "step2_files_text": "Los archivos .conf están adjuntos a este correo. En cada dispositivo, guarda el archivo que le corresponde e impórtalo en {vpn}.",
       "file_phone": "para tu teléfono",
       "file_laptop": "para tu ordenador",
       "file_tv": "para tu TV",
@@ -442,7 +443,9 @@
       "files_private": "Estos archivos son personales: no reenvíes este correo.",
       "step4_title": "Pide tu contraseña a {owner}",
       "step4_text": "Para entrar en tus apps, usa el usuario indicado debajo de cada una y la contraseña de tu cuenta: pídesela a {owner}.",
-      "not_attached": "configuración VPN no adjuntada: {devices}"
+      "not_attached": "configuración VPN no adjuntada: {devices}",
+      "files_one_device": "Cada archivo sirve para un solo dispositivo.",
+      "tv_ask": "Importante: para usar {apps} en tu TV, pide a {owner} el archivo de configuración de tu TV."
     },
     "new_app": {
       "subject": "Nuevo en el servidor de {owner}: {app}",
@@ -465,7 +468,6 @@
       "title": "Acceso VPN para {device}",
       "lead": "Hola {name}, aquí tienes el acceso {vpn} de tu dispositivo «{device}».",
       "file": "En este dispositivo: abre el archivo adjunto «{file}» con {vpn}, o impórtalo desde la app, y activa el túnel.",
-      "scan": "Si lees este correo en otra pantalla: en {vpn}, toca «+» y luego «Escanear código QR».",
       "invite": "Sigue la invitación de abajo, o escanea el código QR con la cámara del teléfono, y luego inicia sesión en {vpn}.",
       "private": "Este acceso es personal y solo para este dispositivo: no reenvíes este correo y elimínalo cuando la VPN funcione.",
       "sent": "Configuración VPN de «{name}» enviada a {email}."

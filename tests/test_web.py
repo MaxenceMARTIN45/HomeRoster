@@ -60,8 +60,11 @@ def test_full_web_journey(roster, homelab):
         assert r.status_code == 200 and "Sam" in r.text
 
         page = client.get("/people/new").text
+        assert re.findall(r'name="devices" value="(\w+)" (checked)?', page) == [("phone", "checked"), ("laptop", "checked"), ("tv", "")]
+        r = client.post("/people/new", data={"csrf": _csrf(page), "display_name": "Léa", "last_name": "Martin"})
+        assert r.status_code == 400 and db.person_by_slug("lea_martin") is None           # no device picked
         r = client.post("/people/new", data={"csrf": _csrf(page), "display_name": "Léa", "email": "lea@example.com",
-                                             "last_name": "Martin",
+                                             "last_name": "Martin", "devices": ["phone", "tv"], "other_devices": "Tablette, phone",
                                              "language": "en", "password": "Peony-Moon-33", "password2": "Peony-Moon-33",
                                              "app_seerr": "1", "send_email": "1"}, follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"].startswith("/jobs/")
@@ -77,6 +80,7 @@ def test_full_web_journey(roster, homelab):
 
         pid = data["result"]["person_id"]
         person_page = client.get(f"/people/{pid}").text
+        assert all(f"lea_martin - {d}" in person_page for d in ("tv", "tablette")) and "lea_martin - laptop" not in person_page
         assert "lea_martin - phone" in person_page and "Léa Martin" in person_page   # login first_last
         assert homelab.jf_users[-1]["Name"] == "Léa Martin"                       # Jellyfin shows its login: readable
         assert 'data-erase="erase-dialog"' in person_page and 'id="erase-go" disabled' in person_page
@@ -239,10 +243,10 @@ def test_device_config_is_emailed_to_its_owner(roster, homelab):
         [conf] = mail.iter_attachments()
         assert conf.get_content() == b"[Interface]\nPrivateKey = test-PK-sam\n"
         assert re.fullmatch(r"[a-z0-9_-]{1,15}\.conf", conf.get_filename())           # WireGuard's tunnel name limit
-        [qr] = [p for p in mail.walk() if p.get_content_type() == "image/png"]
-        assert qr.get_content().startswith(b"\x89PNG") and qr["Content-ID"] == "<qr>"
+        assert conf.get_filename() == "vpn_laptop.conf"                               # as in the welcome e-mail
+        assert not [p for p in mail.walk() if p.get_content_maintype() == "image"]     # never a QR code
         html = mail.get_body(("html",)).get_content()
-        assert 'src="cid:qr"' in html and "PrivateKey" not in html
+        assert "vpn_laptop.conf" in html and "QR" not in html and "PrivateKey" not in html
         assert "PrivateKey" not in str([tuple(row) for row in db.query("SELECT * FROM audit")])
         assert db.query("SELECT target FROM audit WHERE action = 'config_sent'")[0]["target"].startswith("sam - ")
 

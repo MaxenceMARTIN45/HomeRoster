@@ -1,0 +1,28 @@
+{# Tiles of the same size, two per row (tables: the only grid every e-mail client follows).
+   ``items``: (title, second line, url or "", emoji or ""). A tile with a url is a link. #}
+{% macro tiles(items, font) %}
+{% set bg, fg = '#efecff', '#5338e0' %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 4px;table-layout:fixed;">
+{% for pair in items|batch(2) %}
+{% if not loop.first %}<tr><td colspan="3" height="8" style="height:8px;font-size:0;line-height:8px;">&nbsp;</td></tr>{% endif %}
+<tr>
+  {% for title, line, url, emoji in pair %}
+  {% if not loop.first %}<td width="8" style="width:8px;font-size:0;">&nbsp;</td>{% endif %}
+  <td class="open" {% if items|length == 1 %}colspan="3"{% endif %} align="center" valign="middle" bgcolor="{{ bg }}" style="border-radius:14px;background:{{ bg }};color:{{ fg }};font-family:{{ font }};text-align:center;">
+    {% if url %}<a href="{{ url }}" style="display:block;padding:16px 8px;color:inherit;text-decoration:none;">{% else %}<div style="padding:16px 8px;">{% endif %}
+    {% if emoji %}<span style="display:block;margin-bottom:4px;font-size:22px;line-height:1.2;">{{ emoji }}</span>{% endif %}
+    <span style="display:block;font-size:14px;line-height:1.35;font-weight:700;word-break:break-word;">{{ title }}</span>
+    {% if line %}<span style="display:block;margin-top:2px;font-size:12px;line-height:1.4;">{{ line }}</span>{% endif %}
+    {% if url %}</a>{% else %}</div>{% endif %}
+  </td>
+  {% endfor %}
+  {% if pair|length == 1 and items|length > 1 %}<td width="8" style="width:8px;font-size:0;">&nbsp;</td><td>&nbsp;</td>{% endif %}
+</tr>
+{% endfor %}
+</table>
+{% endmacro %}
+{% macro file_tiles(files, font) %}
+{% set items = [] %}
+{% for f in files %}{% set _ = items.append((f.file, t('email.welcome.file_' ~ f.kind, device=f.device), '', {'phone': '📱', 'laptop': '💻', 'tv': '📺'}.get(f.kind, '🔑'))) %}{% endfor %}
+{{ tiles(items, font) }}
+{% endmacro %}

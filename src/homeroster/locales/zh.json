@@ -118,7 +118,8 @@
     "linked_none": "未找到",
     "confirm_name": "请准确输入名字以确认。",
     "deleted": "已移除 {name}。{detail}",
-    "deleting": "已移除 {name}。其数据仍在清除中：请在状态页查看进度。"
+    "deleting": "已移除 {name}。其数据仍在清除中：请在状态页查看进度。",
+    "pick_a_device": "请至少选择一台设备。"
   },
   "new": {
     "title": "新成员",
@@ -131,7 +132,6 @@
     "email_placeholder": "sam@example.com",
     "email_hint": "用于以电子邮件登录的应用，也是欢迎邮件的收件地址。",
     "language_hint": "此人收到的邮件所用的语言。",
-    "advanced": "标识和设备",
     "device_preview": "VPN 设备：",
     "slug_placeholder": "ming_xing",
     "password_lead": "所有应用使用同一个密码，之后可以修改。",
@@ -141,7 +141,8 @@
     "no_apps": "尚未配置任何应用：请在 homeroster.yaml 中添加。",
     "send_email": "发送欢迎邮件",
     "submit": "创建账户",
-    "devices_hint": "用英文逗号分隔，例如：phone, laptop, tv。"
+    "devices_hint": "还有其他设备？输入名称，用英文逗号分隔：tablet, tv_bedroom…",
+    "other_devices": "其他设备"
   },
   "jobs": {
     "title": "创建",
@@ -430,9 +431,9 @@
       "help": "遇到问题或有疑问？直接回复这封邮件，{owner} 会收到。",
       "step2_invite_title": "使用你的邀请",
       "step2_invite_text": "和 {owner} 一起：用手机相机扫描邀请二维码，登录 {vpn}，然后打开它。",
-      "step1_each": "在每台需要访问服务器的设备（手机、电脑等）上安装免费的 {vpn} 应用。请点按与设备对应的按钮：",
+      "step1_each": "在每台需要访问服务器的设备（手机、电脑、电视等）上安装免费的 {vpn} 应用。请按与设备对应的按钮：",
       "step2_files_title": "为每台设备添加对应的文件",
-      "step2_files_text": "这封邮件附带了 .conf 文件。请在每台设备上打开这封邮件，保存对应的文件，然后导入 {vpn}。每个文件只能用于一台设备。",
+      "step2_files_text": "这封邮件附带了 .conf 文件。请在每台设备上保存对应的文件，然后导入 {vpn}。",
       "file_phone": "用于你的手机",
       "file_laptop": "用于你的电脑",
       "file_tv": "用于你的电视",
@@ -442,7 +443,9 @@
       "files_private": "这些文件仅供你个人使用：请勿转发这封邮件。",
       "step4_title": "向 {owner} 索取密码",
       "step4_text": "登录应用时，请使用每个应用下方显示的登录名和你的账户密码：密码请向 {owner} 索取。",
-      "not_attached": "未附上 VPN 配置：{devices}"
+      "not_attached": "未附上 VPN 配置：{devices}",
+      "files_one_device": "每个文件只能用于一台设备。",
+      "tv_ask": "重要：要在电视上使用 {apps}，请向 {owner} 索取电视的配置文件。"
     },
     "new_app": {
       "subject": "{owner} 的服务器上新增：{app}",
@@ -465,7 +468,6 @@
       "title": "{device} 的 VPN 访问",
       "lead": "你好 {name}，这是你的设备“{device}”的 {vpn} 访问配置。",
       "file": "在此设备上：用 {vpn} 打开附件“{file}”，或在应用中导入，然后打开隧道。",
-      "scan": "如果你在另一块屏幕上阅读：在 {vpn} 中点“+”，再选“扫描二维码”。",
       "invite": "按照下面的邀请操作，或用手机相机扫描二维码，然后登录 {vpn}。",
       "private": "此访问仅供你本人在此设备上使用：请勿转发这封邮件，VPN 正常工作后请将其删除。",
       "sent": "“{name}”的 VPN 配置已发送至 {email}。"

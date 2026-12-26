@@ -118,7 +118,8 @@
     "linked_none": "none found",
     "confirm_name": "To confirm, type the first name exactly.",
     "deleted": "{name} removed. {detail}",
-    "deleting": "{name} removed. Their data is still being erased: follow it on the Status page."
+    "deleting": "{name} removed. Their data is still being erased: follow it on the Status page.",
+    "pick_a_device": "Pick at least one device."
   },
   "new": {
     "title": "New person",
@@ -131,7 +132,6 @@
     "email_placeholder": "sam@example.com",
     "email_hint": "Sign-in id for the apps that use an e-mail address, and where the welcome e-mail goes.",
     "language_hint": "Language of the e-mails this person receives.",
-    "advanced": "Id and device",
     "device_preview": "VPN device:",
     "slug_placeholder": "first_last",
     "password_lead": "The same for every app. They can change it later.",
@@ -141,7 +141,8 @@
     "no_apps": "No app is configured yet: add some to homeroster.yaml.",
     "send_email": "Send the welcome e-mail",
     "submit": "Create the account",
-    "devices_hint": "Separated by commas, for example: phone, laptop, tv."
+    "devices_hint": "Something else? Type the names separated by commas: tablet, tv_bedroom…",
+    "other_devices": "Other devices"
   },
   "jobs": {
     "title": "Creation",
@@ -430,9 +431,9 @@
       "help": "A problem or a question? Just reply to this e-mail and {owner} will get it.",
       "step2_invite_title": "Use your invitation",
       "step2_invite_text": "With {owner}: scan the invitation QR code with your phone's camera and sign in to {vpn}. Then turn it on.",
-      "step1_each": "Install the free {vpn} app on every device that needs access to the server (phone, computer…). Tap the button matching the device:",
+      "step1_each": "Install the free {vpn} app on every device that needs access to the server (phone, computer, TV…). Press the button matching the device:",
       "step2_files_title": "Add each device's file",
-      "step2_files_text": "The .conf files are attached to this e-mail. On each device, open this e-mail, save the file meant for it, then import it into {vpn}. Each file works for one device only.",
+      "step2_files_text": "The .conf files are attached to this e-mail. On each device, save the file meant for it, then import it into {vpn}.",
       "file_phone": "for your phone",
       "file_laptop": "for your computer",
       "file_tv": "for your TV",
@@ -442,7 +443,9 @@
       "files_private": "These files are personal: do not forward this e-mail.",
       "step4_title": "Ask {owner} for your password",
       "step4_text": "To sign in to your apps, use the login shown under each of them and your account's password: ask {owner} for it.",
-      "not_attached": "VPN config not attached: {devices}"
+      "not_attached": "VPN config not attached: {devices}",
+      "files_one_device": "Each file works for one device only.",
+      "tv_ask": "Important: to use {apps} on your TV, ask {owner} for your TV's configuration file."
     },
     "new_app": {
       "subject": "New on {owner}'s server: {app}",
@@ -465,7 +468,6 @@
       "title": "VPN access for {device}",
       "lead": "Hi {name}, here is the {vpn} access for your device \"{device}\".",
       "file": "On this device: open the attached file \"{file}\" with {vpn}, or import it from the app, then turn the tunnel on.",
-      "scan": "If you are reading this on another screen: in {vpn}, tap \"+\" then \"Scan from QR code\".",
       "invite": "Follow the invitation below, or scan the QR code with the phone's camera, then sign in to {vpn}.",
       "private": "This access is personal and works for this device only: do not forward this e-mail, and delete it once the VPN works.",
       "sent": "VPN config of \"{name}\" sent to {email}."

@@ -23,6 +23,8 @@ from ..deps import EMAIL_RE, back, check_csrf, page, person_or_404, qr_svg, requ
 router = APIRouter()
 PAGE_DEVICES_MAX_AGE = 10.0  # seconds: moving between people pages does not list the VPN each time
 
+DEVICE_CHOICES = ("phone", "laptop", "tv")  # suggested for every person, others can be typed
+
 DELETE_WAIT = 45.0  # seconds: reverse proxies give up after 60; a longer deletion goes on in the background
 
 # Keep a reference to background jobs so they are not garbage-collected mid-run.
@@ -56,7 +58,8 @@ async def people_page(request: Request):
 
 def _new_form(request: Request, s: dict, form: dict, errors: dict, status: int = 200) -> HTMLResponse:
     return page(request, "person_new.html", s, form=form, errors=errors, status=status,
-                default_devices=roster(request).default_devices)
+                default_devices=roster(request).default_devices,
+                device_choices=list(dict.fromkeys([*DEVICE_CHOICES, *roster(request).default_devices])))
 
 
 @router.get("/people/new", response_class=HTMLResponse)
@@ -76,8 +79,8 @@ async def new_person_submit(request: Request):
     email = str(form.get("email") or "").strip()
     password = str(form.get("password") or "")
     language = normalize(str(form.get("language") or current_language()))
-    typed = (device_slug(d) for d in str(form.get("devices") or "").split(","))
-    devices = [d for d in dict.fromkeys(typed) if d] or r.default_devices
+    typed = str(form.get("other_devices") or "")
+    devices = [d for d in dict.fromkeys(device_slug(str(v)) for v in [*form.getlist("devices"), *typed.split(",")]) if d]
     app_ids = {a for a in r.apps if form.get(f"app_{a}")}
     # An app signing in through another one needs that account too (Seerr -> Jellyfin).
     for app_id in list(app_ids):
@@ -98,6 +101,8 @@ async def new_person_submit(request: Request):
         errors["slug"] = t("people.slug_invalid")
     elif chosen and db.person_by_slug(slug):
         errors["slug"] = t("people.slug_taken", slug=slug)
+    if not devices:
+        errors["devices"] = t("people.pick_a_device")
     if email and not EMAIL_RE.fullmatch(email):
         errors["email"] = t("people.email_invalid")
     needs_email = [r.apps[a].label for a in app_ids if r.apps[a].requires_email]
@@ -110,8 +115,9 @@ async def new_person_submit(request: Request):
         elif password != str(form.get("password2") or ""):
             errors["password"] = t("password.mismatch")
     if errors:
-        kept = {k: form.get(k) for k in ("display_name", "last_name", "slug", "email", "devices")}
-        return _new_form(request, s, {**kept, "apps": app_ids, "send_email": send_email, "language": language},
+        kept = {k: form.get(k) for k in ("display_name", "last_name", "slug", "email", "other_devices")}
+        return _new_form(request, s, {**kept, "devices": form.getlist("devices"), "apps": app_ids, "send_email": send_email,
+                                      "language": language},
                          errors, status=400)
     pid = db.create_person(slug, name, email, language, last_name=last_name)
     db.set_grants(pid, app_ids)

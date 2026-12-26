@@ -163,20 +163,22 @@
   /* --- Live preview of the id and device name ------------------------------------------------------------ */
   const slugify = (s) => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_").toLowerCase().slice(0, 32);
-  const nameInput = $("#display_name"), lastInput = $("#last_name"), slugInput = $("#slug"), devicesInput = $("#devices");
+  const nameInput = $("#display_name"), lastInput = $("#last_name"), slugInput = $("#slug"), otherDevices = $("#other_devices");
+  const deviceBoxes = $$("input[name=devices]");
   if (nameInput && slugInput) {
     // The id is first_last (the server numbers it when taken); typing one in the field overrides it
     const preview = () => {
       slugInput.placeholder = slugify(`${nameInput.value} ${lastInput ? lastInput.value : ""}`);
       const s = slugInput.value || slugInput.placeholder || t("slug_placeholder", "name");
-      const typed = ((devicesInput && devicesInput.value) || "").split(",").map((d) => slugify(d).slice(0, 24)).filter(Boolean);
-      const devices = typed.length ? typed : (devicesInput ? devicesInput.defaultValue.split(", ") : []);
-      $$("[data-peer-preview]").forEach((el) => { el.textContent = [...new Set(devices)].map((d) => `${s} - ${d}`).join(", "); });
+      const devices = [...deviceBoxes.filter((b) => b.checked).map((b) => b.value), ...(otherDevices ? otherDevices.value.split(",") : [])]
+        .map((d) => slugify(d).slice(0, 24)).filter(Boolean);
+      $$("[data-peer-preview]").forEach((el) => { el.textContent = [...new Set(devices)].map((d) => `${s} - ${d}`).join(", ") || "—"; });
     };
     nameInput.addEventListener("input", preview);
     if (lastInput) lastInput.addEventListener("input", preview);
     slugInput.addEventListener("input", () => { slugInput.value = slugify(slugInput.value); preview(); });
-    if (devicesInput) devicesInput.addEventListener("input", preview);
+    if (otherDevices) otherDevices.addEventListener("input", preview);
+    deviceBoxes.forEach((b) => b.addEventListener("change", preview));
     preview();
   }
 
