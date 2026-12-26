@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import smtplib
 import ssl
+import uuid
 from collections.abc import Callable
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
@@ -67,7 +68,12 @@ class SmtpMailer(Mailer):
         message["Subject"] = subject
         message["From"] = formataddr((self.from_name or sender or "HomeRoster", self.from_address))
         message["To"] = to
-        message["Message-ID"] = make_msgid(domain=self.from_address.rsplit("@", 1)[-1] or None)
+        domain = self.from_address.rsplit("@", 1)[-1] or None
+        message["Message-ID"] = make_msgid(domain=domain)
+        # Gmail groups e-mails with the same subject into a conversation, then folds what they have in common behind
+        # "..." buttons in the middle of the page. A reference of its own keeps each e-mail apart, and whole.
+        message["References"] = make_msgid(domain=domain)
+        message["X-Entity-Ref-ID"] = uuid.uuid4().hex
         message.set_content(text)
         message.add_alternative(html, subtype="html")
         html_part = message.get_payload()[-1]

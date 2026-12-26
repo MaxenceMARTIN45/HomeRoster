@@ -500,3 +500,14 @@ def test_emails_come_from_the_owner_s_server(make_roster, homelab, run):
     assert sender("a", "fr") == sender("b", "fr", from_name=CONFIG["homeroster"]["owner"]) == "Serveur de Alex"
     assert sender("c", "en") == "Alex's server"                                       # the person's language
     assert sender("d", "fr", from_name="The Smiths") == "The Smiths"                  # chosen by the admin: kept
+
+
+def test_gmail_does_not_group_the_same_email_sent_twice(roster, homelab, run):
+    pid = db.create_person("sam", "Sam", "sam@example.com")
+    for _ in range(2):
+        run(roster.send_welcome(pid))
+    first, second = homelab.mails
+    assert first["Subject"] == second["Subject"]
+    for header in ("Message-ID", "References", "X-Entity-Ref-ID"):
+        assert first[header] and second[header] and first[header] != second[header], header
+    assert second["References"] != first["Message-ID"]
