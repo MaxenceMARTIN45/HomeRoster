@@ -12,9 +12,11 @@
     .card { background: #171a22 !important; border-color: #262b37 !important; }
     .t1 { color: #eef0f6 !important; } .t2 { color: #b3b9c9 !important; } .t3 { color: #7d8497 !important; }
     .soft { background: #1d212b !important; }
+    .open { background: #262052 !important; color: #b9adff !important; }
   }
 </style>
 </head>
+{% from 'emails/_tiles.html' import file_tiles with context %}
 {% set font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" %}
 <body style="margin:0;padding:0;background:#f4f5f9;" class="bg">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#f4f5f9;">
@@ -32,13 +34,17 @@
         <li style="margin-bottom:8px;">{{ t('email.device.invite', vpn=vpn_app) }}</li>
         {% else %}
         <li style="margin-bottom:8px;">{{ t('email.device.file', vpn=vpn_app, file=filename) }}</li>
-        <li style="margin-bottom:8px;">{{ t('email.device.scan', vpn=vpn_app) }}</li>
         {% endif %}
       </ul>
       {% if invite %}
       <p class="t1 soft" style="margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#f6f7fb;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.5;color:#11131a;white-space:pre-wrap;word-break:break-all;">{{ invite }}</p>
       {% endif %}
+      {% if files %}
+      <div style="margin:0 0 16px;">{{ file_tiles(files, font) }}</div>
+      {% endif %}
+      {% if qr_src %}
       <p align="center" style="margin:20px 0;text-align:center;"><img src="{{ qr_src }}" width="280" height="280" alt="{{ t('qr.title') }}" style="display:inline-block;width:280px;height:280px;border:0;border-radius:14px;background:#ffffff;"></p>
+      {% endif %}
       <p class="t2 soft" style="margin:0;padding:16px 18px;border-radius:16px;background:#f6f7fb;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">🔒 {{ t('email.device.private') }}</p>
       <p class="t3" style="margin:22px 0 0;font-family:{{ font }};font-size:13px;line-height:1.5;color:#8a90a2;">{{ t('email.welcome.help', owner=owner) }}</p>
     </td></tr>

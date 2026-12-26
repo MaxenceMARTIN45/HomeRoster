@@ -17,6 +17,7 @@
   @media (max-width: 520px) { .pad { padding: 24px 20px !important; } .h1 { font-size: 24px !important; } .hide-sm { display: none !important; } }
 </style>
 </head>
+{% from 'emails/_tiles.html' import tiles, file_tiles with context %}
 {% set font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" %}
 {# One identity for the whole e-mail: violet to cyan, like the server's logo. #}
 {% set brand, brand_soft, brand_text = '#6647f5', '#efecff', '#5338e0' %}
@@ -101,20 +102,19 @@
           </td>
           <td valign="top">
             <p class="t1" style="margin:5px 0 0;font-family:{{ font }};font-size:15px;line-height:1.3;font-weight:700;color:#11131a;">{{ title }}</p>
-            <p class="t2" style="margin:3px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ text }}</p>
+            <p class="t2" style="margin:3px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ text }}{% if loop.index == 2 and files and not vpn_invite %} <strong class="t1" style="color:#11131a;">{{ t('email.welcome.files_one_device') }}</strong>{% endif %}</p>
             {% if loop.index == 1 %}
-            <p style="margin:8px 0 0;">
-              {% for label, url in vpn_links %}
-              <a href="{{ url }}" class="open" style="display:inline-block;margin:0 4px 8px 0;padding:10px 14px;border-radius:11px;background:{{ brand_soft }};color:{{ brand_text }};font-family:{{ font }};font-size:13px;font-weight:700;text-decoration:none;">{{ label }}</a>
-              {% endfor %}
-            </p>
+            {% set links = [] %}
+            {% for name, store, url in vpn_links %}{% set _ = links.append((name, '↓ ' ~ store, url, '')) %}{% endfor %}
+            {{ tiles(links, font) }}
             {% elif loop.index == 2 and files and not vpn_invite %}
-            {% for f in files %}
-            <p class="t2 soft" style="margin:8px 0 0;padding:10px 14px;border-radius:11px;background:#f6f7fb;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">📎 <strong class="t1" style="color:#11131a;">{{ f.file }}</strong><br>{{ t('email.welcome.file_' ~ f.kind, device=f.device) }}</p>
-            {% endfor %}
+            {{ file_tiles(files, font) }}
             <p class="t2" style="margin:10px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">📱 {{ t('email.welcome.import_phone', vpn=vpn_app) }}</p>
             <p class="t2" style="margin:6px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">💻 {{ t('email.welcome.import_computer', vpn=vpn_app) }}</p>
             <p class="t2" style="margin:6px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">🔒 {{ t('email.welcome.files_private') }}</p>
+            {% if ask_tv_apps %}
+            <p class="t1 soft" style="margin:12px 0 0;padding:12px 14px;border-left:4px solid {{ brand }};border-radius:10px;background:#f6f7fb;font-family:{{ font }};font-size:14px;line-height:1.5;font-weight:600;color:#11131a;">📺 {{ t('email.welcome.tv_ask', apps=ask_tv_apps|join(', '), owner=owner) }}</p>
+            {% endif %}
             {% endif %}
           </td>
         </tr>

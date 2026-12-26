@@ -118,7 +118,8 @@
     "linked_none": "aucun trouvé",
     "confirm_name": "Pour confirmer, tape exactement le prénom.",
     "deleted": "{name} supprimé. {detail}",
-    "deleting": "{name} supprimé. Ses données sont encore en cours d'effacement : suis ça sur la page État du serveur."
+    "deleting": "{name} supprimé. Ses données sont encore en cours d'effacement : suis ça sur la page État du serveur.",
+    "pick_a_device": "Choisis au moins un appareil."
   },
   "new": {
     "title": "Nouvel utilisateur",
@@ -131,7 +132,6 @@
     "email_placeholder": "camille@exemple.fr",
     "email_hint": "Identifiant des applis qui se connectent par e-mail, et adresse de l'e-mail de bienvenue.",
     "language_hint": "Langue des e-mails envoyés à cette personne.",
-    "advanced": "Identifiant et appareil",
     "device_preview": "Appareil VPN :",
     "slug_placeholder": "prenom_nom",
     "password_lead": "Le même pour toutes ses applis. Il pourra le changer ensuite.",
@@ -141,7 +141,8 @@
     "no_apps": "Aucune appli n'est configurée : ajoute-les dans homeroster.yaml.",
     "send_email": "Envoyer l'e-mail de bienvenue",
     "submit": "Créer le compte",
-    "devices_hint": "Séparés par des virgules, par exemple : phone, laptop, tv."
+    "devices_hint": "Autre chose ? Écris les noms séparés par des virgules : tablette, tv_salon…",
+    "other_devices": "Autres appareils"
   },
   "jobs": {
     "title": "Création",
@@ -430,9 +431,9 @@
       "help": "Un souci ou une question ? Réponds simplement à cet e-mail, {owner} le recevra.",
       "step2_invite_title": "Utilise ton invitation",
       "step2_invite_text": "Avec {owner} : scanne le QR code d'invitation avec l'appareil photo de ton téléphone et connecte-toi à {vpn}. Puis active-le.",
-      "step1_each": "Installe l'appli gratuite {vpn} sur chaque appareil qui doit accéder au serveur (téléphone, ordinateur…). Touche le bouton qui correspond à l'appareil :",
+      "step1_each": "Installe l'appli gratuite {vpn} sur chaque appareil qui doit accéder au serveur (téléphone, ordinateur, télé…). Appuie sur le bouton qui correspond à l'appareil :",
       "step2_files_title": "Ajoute le fichier de chaque appareil",
-      "step2_files_text": "Les fichiers .conf sont en pièces jointes de cet e-mail. Sur chaque appareil, ouvre cet e-mail, enregistre le fichier qui lui correspond, puis importe-le dans {vpn}. Un fichier ne sert que pour un seul appareil.",
+      "step2_files_text": "Les fichiers .conf sont en pièces jointes de cet e-mail. Sur chaque appareil, enregistre le fichier qui lui correspond, puis importe-le dans {vpn}.",
       "file_phone": "pour ton téléphone",
       "file_laptop": "pour ton ordinateur",
       "file_tv": "pour ta TV",
@@ -442,7 +443,9 @@
       "files_private": "Ces fichiers sont personnels : ne transfère pas cet e-mail.",
       "step4_title": "Demande ton mot de passe à {owner}",
       "step4_text": "Pour te connecter à tes applis, utilise l'identifiant indiqué sous chacune d'elles et le mot de passe de ton compte : demande-le à {owner}.",
-      "not_attached": "config VPN non jointe : {devices}"
+      "not_attached": "config VPN non jointe : {devices}",
+      "files_one_device": "Un fichier ne sert que pour un seul appareil.",
+      "tv_ask": "Important : pour accéder à {apps} sur ta télé, demande à {owner} le fichier de configuration de ta télé."
     },
     "new_app": {
       "subject": "Nouveau sur le serveur de {owner} : {app}",
@@ -465,7 +468,6 @@
       "title": "Accès VPN pour {device}",
       "lead": "Salut {name}, voici l'accès {vpn} de ton appareil « {device} ».",
       "file": "Sur cet appareil : ouvre le fichier joint « {file} » avec {vpn}, ou importe-le depuis l'appli, puis active le tunnel.",
-      "scan": "Si tu lis cet e-mail sur un autre écran : dans {vpn}, touche « + » puis « Scanner un code QR ».",
       "invite": "Suis l'invitation ci-dessous, ou scanne le QR code avec l'appareil photo du téléphone, puis connecte-toi à {vpn}.",
       "private": "Cet accès est personnel et réservé à cet appareil : ne transfère pas cet e-mail, et supprime-le une fois le VPN en marche.",
       "sent": "Config VPN de « {name} » envoyée à {email}."

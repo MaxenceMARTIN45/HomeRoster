@@ -415,7 +415,7 @@ def test_welcome_email_attaches_the_vpn_files(roster, homelab, run):
     html, text = (mail.get_body((kind,)).get_content() for kind in ("html", "plain"))
     for body in (html, text):
         assert "vpn_phone.conf" in body and "vpn_laptop.conf" in body and "PrivateKey" not in body
-        assert all(url in body for _, url in roster.vpn.client_links) and "Tiger" not in body
+        assert all(url in body for *_, url in roster.vpn.client_links) and "Tiger" not in body
         assert "Demande ton mot de passe à Alex" in body and "Plateforme de streaming" in body
     run(roster.send_welcome(pid, new_app="jellyfin"))
     assert not list(homelab.mails[-1].iter_attachments())                             # only the welcome e-mail
@@ -473,3 +473,18 @@ def test_default_devices(make_roster):
     assert devices(default_devices=["phone", "TV salon", "phone"]) == ["phone", "tv_salon"]
     vpn = {"provider": "headscale", "url": "http://headscale.test", "api_key": "k"}
     assert make_roster(vpn=vpn).default_devices == ["phone"]                          # one invitation is enough
+
+
+def test_welcome_email_says_how_to_get_a_tv_file(roster, homelab, run):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+
+    def body() -> str:
+        run(roster.send_welcome(pid))
+        return homelab.mails[-1].get_body(("html",)).get_content()
+
+    assert "to use Jellyfin on your TV, ask Alex" in body()
+    run(roster.add_device(pid, "tv"))
+    assert "on your TV, ask" not in body()                                            # they have the file
+    run(roster.delete_device(pid, next(f["id"] for f in run(roster.vpn_files(pid)) if f["kind"] == "tv")))
+    db.set_grants(pid, {"immich"})
+    assert "on your TV, ask" not in body()                                            # a TV would open nothing

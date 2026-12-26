@@ -114,3 +114,19 @@ def test_emailed_on_a_click_only(roster, homelab, julia):
         assert sent["target"] == "julia" and PASSWORD not in sent["detail"]
         db.run("UPDATE people SET email = '' WHERE id = ?", (julia,))
         assert url not in client.get(f"/people/{julia}").text                                   # greyed out
+
+
+def test_password_email_names_only_the_apps_they_can_use(roster, homelab, julia, run):
+    def text() -> str:
+        run(roster.send_password(julia, "jellyfin"))
+        return homelab.mails[-1].get_body(("plain",)).get_content()
+
+    db.set_grants(julia, {"jellyfin", "immich"})                          # a Seerr account, but no access to it
+    assert "for Jellyfin, Immich." in text()
+    db.set_grants(julia, {"jellyfin", "seerr", "immich"})
+    assert "for Jellyfin, Seerr, Immich." in text()
+    db.set_grants(julia, {"jellyfin", "seerr", "openwebui"})              # access, but no Open WebUI account
+    assert "for Jellyfin, Seerr." in text()
+    run(roster.reset_password(julia, ["immich"], OTHER))
+    db.set_grants(julia, {"jellyfin", "immich"})
+    assert "for Jellyfin." in text()                                      # Immich has another password

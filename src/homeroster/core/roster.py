@@ -537,7 +537,8 @@ class Roster:
         return device.name, await self.vpn.client_config(device_id)
 
     async def send_device_config(self, pid: int, device_id: str) -> str:
-        """E-mail the person one device's access: the QR code in the message, the file attached."""
+        """E-mail the person one device's access: its WireGuard file attached, never as a QR code; or, for a device
+        not joined yet (invitation VPNs), the invitation and its QR code."""
         row = db.person_by_id(pid)
         if row is None:
             raise ServiceError("HomeRoster", "errors.person_missing")
@@ -549,18 +550,22 @@ class Roster:
         device = await self.person_device(pid, device_id)
         name, access = await self.device_access(pid, device_id)
         label = device.extra["device"]
-        # The WireGuard phone apps name the tunnel after the file and refuse more than 15 characters.
-        stem = re.sub(r"[^a-z0-9_-]+", "-", label.lower())[:15].strip("-") or "vpn"
-        filename = stem + (".txt" if device.pending else ".conf")
-        png = io.BytesIO()
-        segno.make(access, error="m").save(png, kind="png", scale=8, border=4)
-        qr = InlineImage("qr", png.getvalue())
+        files, images = [], []
+        if device.pending:
+            filename = (re.sub(r"[^a-z0-9_-]+", "-", label.lower()).strip("-") or "vpn") + ".txt"
+            png = io.BytesIO()
+            segno.make(access, error="m").save(png, kind="png", scale=8, border=4)
+            images = [InlineImage("qr", png.getvalue())]
+        else:
+            files = [f for f in await self.vpn_files(pid) if f["id"] == device_id]  # named as in the welcome e-mail
+            filename = files[0]["file"]
         subject = t("email.device.subject", lang, owner=self.config.owner, device=label)
         ctx = {"person": person, "owner": self.config.owner, "device": label, "vpn_app": self.vpn.client_app,
-               "invite": access if device.pending else "", "filename": filename, "qr_src": qr.src,
+               "invite": access if device.pending else "", "filename": filename, "files": files,
+               "qr_src": images[0].src if images else "",
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
         await self.mail.send(person.email, subject, render("emails/device.html", lang=lang, **ctx),
-                             render("emails/device.txt", lang=lang, **ctx), [qr],
+                             render("emails/device.txt", lang=lang, **ctx), images,
                              [Attachment(filename, access.encode())])
         db.audit("config_sent", name, person.email)
         return t("email.device.sent", name=name, email=person.email)
@@ -578,12 +583,18 @@ class Roster:
         known = next((k for k in self.known_passwords(pid) if k["app"] == app_id), None)
         if not known:
             raise ServiceError(t("steps.email"), "person.password_unknown")
+        # Only the apps the person can really open and sign in to with it
+        rights = set(self.apps) if row["is_admin"] else db.grants_of(pid)
+        same = {a for a, password in vault.recall(pid).items() if password == known["password"]}
+        labels = [a.label for a in self.apps.values() if a.id in rights and self.has_account(pid, a.id)
+                  and (a.id in same or self.signs_in_through(a.id) in same)]
+        labels = labels or [self.app(app_id).label]
         subject = t("email.password.subject", lang, owner=self.config.owner)
-        ctx = {"person": person, "owner": self.config.owner, "password": known["password"], "apps": known["apps"],
+        ctx = {"person": person, "owner": self.config.owner, "password": known["password"], "apps": labels,
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
         await self.mail.send(person.email, subject, render("emails/password.html", lang=lang, **ctx),
                              render("emails/password.txt", lang=lang, **ctx))
-        db.audit("password_sent", person.slug, f"{', '.join(known['apps'])} → {person.email}")
+        db.audit("password_sent", person.slug, f"{', '.join(labels)} → {person.email}")
         return t("email.password.sent", email=person.email)
 
     async def delete_device(self, pid: int, device_id: str) -> str:
@@ -742,6 +753,9 @@ class Roster:
         ctx = {"person": person, "apps": apps, "owner": self.config.owner, "domain": self.config.domain,
                "vpn_app": self.vpn.client_app, "vpn_invite": self.vpn.invite_only,
                "vpn_links": self.vpn.client_links, "files": files or [],
+               # A TV has its own file: told to those who may watch on one and have none yet
+               "ask_tv_apps": [] if any(f["kind"] == "tv" for f in files or []) else
+                              [self.app(a).label for a in self.tv_apps(row)],
                "homelab_logo_src": homelab_logo.src if homelab_logo else "",
                "homelab_logo_size": logos.fit(homelab_logo.data, 52) if homelab_logo else (52, 52),
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject, "new_app": new_label}

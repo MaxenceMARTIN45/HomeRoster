@@ -39,19 +39,26 @@
         {{ language_select('language', form.language or lang) }}
         <span class="hint">{{ t('new.language_hint') }}</span>
       </div>
+      <fieldset class="field devices">
+        <legend>{{ t('people.devices') }}</legend>
+        <div class="row wrap">
+          {% for d in device_choices %}
+          <label class="check"><input type="checkbox" name="devices" value="{{ d }}" {{ 'checked' if d in (form.devices if form.devices is defined else default_devices) }}>{{ d }}</label>
+          {% endfor %}
+        </div>
+        <input type="text" id="other_devices" name="other_devices" value="{{ form.other_devices or '' }}" autocapitalize="off" spellcheck="false"
+               aria-label="{{ t('new.other_devices') }}" placeholder="{{ t('new.other_devices') }}" class="mt-8 {{ 'invalid' if errors.devices }}">
+        {% if errors.devices %}<span class="error-text">{{ errors.devices }}</span>
+        {% else %}<span class="hint">{{ t('new.devices_hint') }}</span>{% endif %}
+      </fieldset>
       <details class="more" {{ 'open' if errors.slug }}>
-        <summary>{{ icon('edit', 'sm') }}{{ t('new.advanced') }}</summary>
+        <summary>{{ icon('edit', 'sm') }}{{ t('people.slug') }}</summary>
         <div class="field">
           <label for="slug">{{ t('people.slug') }}</label>
           <input type="text" id="slug" name="slug" value="{{ form.slug or '' }}" autocapitalize="off" spellcheck="false"
                  class="{{ 'invalid' if errors.slug }}">
           {% if errors.slug %}<span class="error-text">{{ errors.slug }}</span>
           {% else %}<span class="hint">{{ t('new.slug_hint') }}</span>{% endif %}
-        </div>
-        <div class="field">
-          <label for="devices">{{ t('people.devices') }}</label>
-          <input type="text" id="devices" name="devices" value="{{ form.devices or default_devices|join(', ') }}" autocapitalize="off" spellcheck="false">
-          <span class="hint">{{ t('new.devices_hint') }}</span>
         </div>
       </details>
       <p class="slug-preview mt-12">{{ icon('phone', 'sm') }}{{ t('new.device_preview') }} <code data-peer-preview>{% for d in default_devices %}{{ t('new.slug_placeholder') }} - {{ d }}{{ ', ' if not loop.last }}{% endfor %}</code></p>
