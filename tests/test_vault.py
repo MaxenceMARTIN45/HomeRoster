@@ -94,3 +94,23 @@ def test_shown_on_a_click_only(roster, julia):
         sam = db.create_person("sam", "Sam")
         text = client.get(f"/people/{sam}").text
         assert "data-secret-show" not in text and "Password unknown" in text
+
+
+def test_emailed_on_a_click_only(roster, homelab, julia):
+    with _client(roster) as client:
+        url = f"/people/{julia}/password/email"
+        client.post(url, data={"app": "jellyfin"})                                              # signed out
+        _setup(client)
+        text = client.get(f"/people/{julia}").text
+        assert url in text
+        client.post(url, data={"csrf": "forged", "app": "jellyfin"})
+        client.post(url, data={"csrf": _csrf(text), "app": "nope"})
+        assert not homelab.mails
+        assert "sent to julia@example.com" in client.post(url, data={"csrf": _csrf(text), "app": "jellyfin"}).text
+        [mail] = homelab.mails
+        assert mail["To"] == "julia@example.com" and PASSWORD not in mail["Subject"]
+        assert all(PASSWORD in mail.get_body((kind,)).get_content() for kind in ("html", "plain"))
+        [sent] = db.query("SELECT * FROM audit WHERE action = 'password_sent'")
+        assert sent["target"] == "julia" and PASSWORD not in sent["detail"]
+        db.run("UPDATE people SET email = '' WHERE id = ?", (julia,))
+        assert url not in client.get(f"/people/{julia}").text                                   # greyed out

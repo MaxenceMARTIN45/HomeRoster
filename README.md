@@ -60,7 +60,7 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
   <tr><td>🧩 <b>Bring your own stack</b></td><td>8 VPNs: <b>WGDashboard</b>, <b>wg-easy</b>, plain <b>WireGuard</b>, <b>PiVPN</b>, <b>Tailscale</b>, <b>Headscale</b>, <b>NetBird</b>, <b>ZeroTier</b>. 7 reverse proxies: <b>Nginx Proxy Manager</b>, <b>Traefik</b>, <b>Caddy</b>, <b>nginx</b>, <b>SWAG</b>, <b>HAProxy</b>, <b>Zoraxy</b>. The installer asks which ones you use, and the <i>Services</i> and <i>Apps</i> pages change them later. Everything is a plugin.</td></tr>
   <tr><td>📱 <b>Mobile first</b></td><td>Built for your phone, next to a relative or a friend: QR code full screen, <code>.conf</code> download, installable as a web app. Light and dark themes.</td></tr>
   <tr><td>🌍 <b>10 languages</b></td><td>English, 中文, हिन्दी, Español, Français, العربية (right to left), Português, Русский, Deutsch, Italiano. Picked at setup, changed anytime from the sidebar; each person gets e-mails in their own language.</td></tr>
-  <tr><td>✉️ <b>Beautiful welcome e-mail</b></td><td>Your homelab's logo, the official icon of each app, sign-in ids and step-by-step VPN instructions. Never the password.</td></tr>
+  <tr><td>✉️ <b>Beautiful welcome e-mail</b></td><td>Your homelab's logo, the official icon of each app, sign-in ids, install buttons for each platform and the VPN file of each device attached (<code>vpn_phone.conf</code>, <code>vpn_laptop.conf</code>). Never the password: a separate button sends it, only when you choose to.</td></tr>
   <tr><td>🛡️ <b>Secure by default</b></td><td>Admin only, mandatory TOTP, argon2, strict CSP, CSRF tokens, brute-force throttling, hardened container or systemd service, people's passwords encrypted at rest.</td></tr>
   <tr><td>🧯 <b>Safe operations</b></td><td>Each step is independent, errors are readable, a sync never runs without an admin device (you cannot lock yourself out), access (the app's address) and account (signing in) are two separate switches, and neither deletes anything.</td></tr>
 </table>
@@ -263,11 +263,12 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 
 | I want to… | In HomeRoster |
 |---|---|
-| Add a relative or a friend | **+** → name, e-mail, password (they can type it), apps → **Create** → let them scan the QR code |
+| Add a relative or a friend | **+** → name, e-mail, password (they can type it), apps → **Create** → the welcome e-mail holds the VPN files of their phone and laptop (or let them scan the QR code) |
 | Give or take an app | Their page → *Apps* → **Give VPN access** / **Remove VPN access**: only the app's address through the VPN, at once; their account is not touched |
 | Lock or unlock an account | Their page → *Apps* → **Disable account** / **Enable account**: only signing in to the app; their access and data stay (greyed out when the app cannot disable an account) |
 | Add a device (TV, laptop…) | Their page → *VPN devices* → *Add a device* → QR code |
 | Send a device its VPN config | Their page → *VPN devices* → ✉️ → QR code and `.conf` file by e-mail (it holds the private key: only send it to a mailbox you trust) |
+| Send someone their password | Their page → *Password* → ✉️ (in clear text: only send it to a mailbox you trust) |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |
 | Remove someone | Their page → *Remove* → type their name and your 2FA code |
 | Check everything | *Server status*: every service, the last access sync and what needs attention |

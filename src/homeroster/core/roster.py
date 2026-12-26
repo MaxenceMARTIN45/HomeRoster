@@ -565,6 +565,27 @@ class Roster:
         db.audit("config_sent", name, person.email)
         return t("email.device.sent", name=name, email=person.email)
 
+    async def send_password(self, pid: int, app_id: str) -> str:
+        """E-mail the person, in clear text, the password ``app_id`` was given in HomeRoster (admin's click only)."""
+        row = db.person_by_id(pid)
+        if row is None:
+            raise ServiceError("HomeRoster", "errors.person_missing")
+        person, lang = self._person(row), row["language"]
+        if not person.email:
+            raise ServiceError(t("steps.email"), "errors.no_email")
+        if not self.mail or not self.mail.configured():
+            raise ServiceError(t("steps.email"), "errors.not_configured")
+        known = next((k for k in self.known_passwords(pid) if k["app"] == app_id), None)
+        if not known:
+            raise ServiceError(t("steps.email"), "person.password_unknown")
+        subject = t("email.password.subject", lang, owner=self.config.owner)
+        ctx = {"person": person, "owner": self.config.owner, "password": known["password"], "apps": known["apps"],
+               "rtl": t("_meta.direction", lang) == "rtl", "subject": subject}
+        await self.mail.send(person.email, subject, render("emails/password.html", lang=lang, **ctx),
+                             render("emails/password.txt", lang=lang, **ctx))
+        db.audit("password_sent", person.slug, f"{', '.join(known['apps'])} → {person.email}")
+        return t("email.password.sent", email=person.email)
+
     async def delete_device(self, pid: int, device_id: str) -> str:
         device = await self.person_device(pid, device_id)
         await self._delete_devices([device])
@@ -589,7 +610,12 @@ class Roster:
             steps.append({"key": "email", "label": t("steps.email")})
         return [{**s, "status": "pending", "message": ""} for s in steps]
 
-    async def run_creation(self, job_id: str, pid: int, password: str, app_ids: set[str], device: str,
+    @property
+    def default_devices(self) -> list[str]:
+        """The VPN devices of a new person. One invitation is enough for the VPNs people join by signing in."""
+        return self.config.default_devices[:1] if self.vpn.invite_only else self.config.default_devices
+
+    async def run_creation(self, job_id: str, pid: int, password: str, app_ids: set[str], devices: list[str],
                            send_email: bool) -> None:
         job = db.job_get(job_id)
         steps: list[dict[str, Any]] = job["steps"] if job else []
@@ -610,12 +636,24 @@ class Roster:
                 mark(key, "error", error_message(e))
 
         async def do_vpn() -> str:
+            done, failed = [], []
+            for device in devices:  # one failing device does not prevent the others
+                self._devices = None
+                try:
+                    created = await self.vpn.create_device(device_name(person.slug, device), person)
+                except Exception as e:
+                    failed.append(f"{device}: {error_message(e)}")
+                    continue
+                if created.pending:
+                    self._remember(created, person.slug)
+                if not done:  # the QR code shown on the job page
+                    result.update(device_id=created.id, device_name=created.name, device_ip=created.ip)
+                done.append(f"{created.name} · {created.ip}" if created.ip
+                            else t("person.invitation_ready", name=created.name))
             self._devices = None
-            created = await self.vpn.create_device(device_name(person.slug, device), person)
-            if created.pending:
-                self._remember(created, person.slug)
-            result.update(device_id=created.id, device_name=created.name, device_ip=created.ip)
-            return f"{created.name} · {created.ip}" if created.ip else t("person.invitation_ready", name=created.name)
+            if failed:
+                raise ServiceError(self.vpn.label, "errors.raw", text=" / ".join(failed + done))
+            return " / ".join(done)
 
         async def do_access() -> str:
             report = await self.sync_access(reason=f"creation of {person.slug}")
@@ -648,9 +686,29 @@ class Roster:
         data, url = await logos.resolve(setting, cache_dir=Path(self.config.data_dir) / "logos", fallback=fallback)
         return InlineImage(cid, data, logos.image_type(data) or "png", url) if data else None
 
-    async def welcome_message(self, pid: int, new_app: str | None = None) -> tuple[str, str, str, list[InlineImage]]:
+    async def vpn_files(self, pid: int) -> list[dict[str, str]]:
+        """The WireGuard files the welcome e-mail carries, one per device: {"id", "device", "kind", "file"}.
+        None for the invitation VPNs. ``kind``: phone, laptop, tv or other (how the e-mail calls the device)."""
+        if self.vpn.invite_only:
+            return []
+        by_person, _ = await self.devices_by_person()
+        files: list[dict[str, str]] = []
+        for device in by_person.get(self.person(pid).slug, []):
+            label = device.extra["device"]
+            # WireGuard only imports ".conf" files, named with 15 characters at most.
+            stem = f"vpn_{re.sub(r'[^a-z0-9_-]+', '-', label.lower()).strip('-')}"
+            name, n = stem[:15], 2
+            while any(f["file"] == f"{name}.conf" for f in files):
+                name, n = f"{stem[:14 - len(str(n))]}_{n}", n + 1
+            kind = "tv" if device.extra["tv"] else label if label in ("phone", "laptop") else "other"
+            files.append({"id": device.id, "device": label, "kind": kind, "file": f"{name}.conf"})
+        return files
+
+    async def welcome_message(self, pid: int, new_app: str | None = None,
+                              files: list[dict[str, str]] | None = None) -> tuple[str, str, str, list[InlineImage]]:
         """Subject, HTML, text and inline images of the welcome e-mail, in the person's language.
 
+        ``files``: the attached WireGuard files (``vpn_files``); without any, step 2 explains the QR code.
         ``new_app``: the e-mail announcing an app just given, shown first, before the person's other apps."""
         row = db.person_by_id(pid)
         if row is None:
@@ -683,6 +741,7 @@ class Roster:
                    else t("email.welcome.subject", lang, owner=self.config.owner))
         ctx = {"person": person, "apps": apps, "owner": self.config.owner, "domain": self.config.domain,
                "vpn_app": self.vpn.client_app, "vpn_invite": self.vpn.invite_only,
+               "vpn_links": self.vpn.client_links, "files": files or [],
                "homelab_logo_src": homelab_logo.src if homelab_logo else "",
                "homelab_logo_size": logos.fit(homelab_logo.data, 52) if homelab_logo else (52, 52),
                "rtl": t("_meta.direction", lang) == "rtl", "subject": subject, "new_app": new_label}
@@ -691,17 +750,31 @@ class Roster:
         return subject, html, text, images
 
     async def send_welcome(self, pid: int, new_app: str | None = None) -> str:
-        """The welcome e-mail, or with ``new_app`` the e-mail announcing an app just given."""
+        """The welcome e-mail with the VPN file of each device attached, or with ``new_app`` the e-mail announcing
+        an app just given. A file that cannot be read does not prevent the e-mail: the answer names it."""
         person = self.person(pid)
         if not person.email:
             raise ServiceError(t("steps.email"), "errors.no_email")
         if not self.mail:
             raise ServiceError(t("steps.email"), "errors.not_configured")
-        subject, html, text, images = await self.welcome_message(pid, new_app)
-        await self.mail.send(person.email, subject, html, text, images)
-        detail = f"{new_app} → {person.email}" if new_app else person.email
+        files, attachments, missing = [], [], []
+        if not new_app:
+            try:
+                candidates = await self.vpn_files(pid)
+            except ServiceError as e:
+                candidates, missing = [], [str(e)]
+            for file in candidates:
+                try:
+                    attachments.append(Attachment(file["file"], (await self.vpn.client_config(file["id"])).encode()))
+                    files.append(file)
+                except ServiceError as e:
+                    missing.append(f"{file['device']} ({e.message})")
+        subject, html, text, images = await self.welcome_message(pid, new_app, files)
+        await self.mail.send(person.email, subject, html, text, images, attachments)
+        detail = f"{new_app} → {person.email}" if new_app else ", ".join([person.email, *(f["file"] for f in files)])
         db.audit("new_app_sent" if new_app else "welcome_sent", person.slug, detail)
-        return t("email.sent_to", email=person.email)
+        sent = t("email.sent_to", email=person.email)
+        return f"{sent} · {t('email.welcome.not_attached', devices=', '.join(missing))}" if missing else sent
 
     def has_account(self, pid: int, app_id: str) -> bool:
         """The person can sign in to the app: their own account, or the one of the app it signs in through,

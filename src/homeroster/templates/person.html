@@ -143,7 +143,8 @@
       <summary>{{ icon('plus', 'sm') }}{{ t('person.add_device') }}</summary>
       <form method="post" action="/people/{{ p.id }}/devices" class="row">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <input type="text" name="device" placeholder="{{ t('person.device_placeholder') }}" required autocapitalize="off" aria-label="{{ t('person.device_name') }}">
+        <input type="text" name="device" placeholder="{{ t('person.device_placeholder') }}" required autocapitalize="off" aria-label="{{ t('person.device_name') }}" list="device-names">
+        <datalist id="device-names">{% for d in ('phone', 'laptop', 'tv') %}<option value="{{ d }}"></option>{% endfor %}</datalist>
         <button class="btn primary" type="submit">{{ t('common.create') }}</button>
       </form>
       <p class="hint mt-8">{{ t('person.device_hint', slug=p.slug) }}</p>
@@ -161,6 +162,15 @@
         <div class="addons">
           <button type="button" class="btn" data-secret-show aria-label="{{ t('password.show') }}" title="{{ t('password.show') }}">{{ icon('eye') }}</button>
           <button type="button" class="btn" data-secret-copy aria-label="{{ t('password.copy') }}" title="{{ t('password.copy') }}">{{ icon('copy') }}</button>
+          {% if p.email and mail_ready %}
+          <form method="post" action="/people/{{ p.id }}/password/email" data-confirm="{{ t('person.password_email_confirm', email=p.email) }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="app" value="{{ k.app }}">
+            <button type="submit" class="btn" aria-label="{{ t('person.password_email') }}" title="{{ t('person.password_email') }}">{{ icon('mail') }}</button>
+          </form>
+          {% else %}
+          {% set why = t('person.device_email_no_smtp') if p.email else t('person.device_email_no_address') %}
+          <span class="btn unavailable" role="button" aria-disabled="true" tabindex="0" aria-label="{{ why }}" title="{{ why }}">{{ icon('mail') }}</span>
+          {% endif %}
         </div>
       </div>
       <p class="error-text" data-secret-error role="alert" hidden></p>

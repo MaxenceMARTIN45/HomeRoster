@@ -26,7 +26,9 @@ JELLYFIN_LANGUAGES = {"en": "eng", "fr": "fre", "es": "spa", "de": "ger", "it": 
 @register_app("jellyfin")
 class Jellyfin(AppConnector):
     default_label = "Jellyfin"
-    default_description: ClassVar[dict[str, str]] = {"en": "Movies and TV shows", "fr": "Films et séries"}
+    default_description: ClassVar[dict[str, str]] = {
+        "en": "Streaming platform: watch movies and TV shows",
+        "fr": "Plateforme de streaming : films et séries à regarder"}
     default_color = "violet"
     default_icon = "movie"
     supports_language = True

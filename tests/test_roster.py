@@ -5,11 +5,12 @@ from __future__ import annotations
 import pytest
 
 from homeroster import db, logos
+from homeroster.config import Config
 from homeroster.naming import is_tv, parse_device_name, person_slug, slugify
 from homeroster.providers.apps.base import STATIC_APPS_DIR
 from homeroster.providers.base import ServiceError
 
-from fakes import PNG
+from fakes import CONFIG, PNG
 
 STATIC = STATIC_APPS_DIR.parent
 
@@ -90,7 +91,7 @@ def test_full_creation_isolates_failures(roster, homelab, run):
     apps = {"jellyfin", "seerr", "immich", "openwebui"}
     db.set_grants(pid, apps)
     db.job_create("j1", "creation", pid, roster.plan_steps(apps, True))
-    run(roster.run_creation("j1", pid, "Tiger-Lamp-42-Orchard", apps, "phone", True))
+    run(roster.run_creation("j1", pid, "Tiger-Lamp-42-Orchard", apps, ["phone", "laptop"], True))
     job = db.job_get("j1")
     status = {s["key"]: s["status"] for s in job["steps"]}
     assert status == {"vpn": "ok", "access": "ok", "jellyfin": "ok", "immich": "error", "openwebui": "ok",
@@ -397,3 +398,78 @@ def test_an_existing_database_gets_the_last_name_column(tmp_path):
     old.close()
     db.connect(str(path))
     assert db.person_by_slug("julia")["last_name"] == ""
+
+
+def test_welcome_email_attaches_the_vpn_files(roster, homelab, run):
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("riley", "Riley", "riley@example.com", "fr")
+    db.set_grants(pid, {"jellyfin", "seerr"})
+    db.job_create("j1", "creation", pid, roster.plan_steps({"jellyfin", "seerr"}, True))
+    run(roster.run_creation("j1", pid, "Tiger-Lamp-42-Orchard", {"jellyfin", "seerr"}, roster.default_devices, True))
+    assert db.job_get("j1")["status"] == "done"
+    assert db.job_get("j1")["result"]["device_name"] == "riley - phone"             # the QR code of the job page
+    mail = homelab.mails[-1]
+    files = {f.get_filename(): f.get_content() for f in mail.iter_attachments()}
+    assert set(files) == {"vpn_phone.conf", "vpn_laptop.conf"} and len(set(files.values())) == 2   # one key each
+    assert all(f.startswith(b"[Interface]") for f in files.values())
+    html, text = (mail.get_body((kind,)).get_content() for kind in ("html", "plain"))
+    for body in (html, text):
+        assert "vpn_phone.conf" in body and "vpn_laptop.conf" in body and "PrivateKey" not in body
+        assert all(url in body for _, url in roster.vpn.client_links) and "Tiger" not in body
+        assert "Demande ton mot de passe à Alex" in body and "Plateforme de streaming" in body
+    run(roster.send_welcome(pid, new_app="jellyfin"))
+    assert not list(homelab.mails[-1].iter_attachments())                             # only the welcome e-mail
+
+
+def test_welcome_email_is_sent_without_an_unreadable_vpn_file(roster, homelab, run, monkeypatch):
+    pid = _sam_with_jellyfin_and_seerr(roster, run)
+
+    async def missing(device_id):
+        raise ServiceError("WireGuard", "errors.config_missing")
+
+    monkeypatch.setattr(roster.vpn, "client_config", missing)
+    assert "not attached: laptop" in run(roster.send_welcome(pid))
+    mail = homelab.mails[-1]
+    html = mail.get_body(("html",)).get_content()
+    assert not list(mail.iter_attachments()) and "vpn_laptop.conf" not in html and "QR code" in html
+    homelab.fail.add("wg.test")                                                      # the whole VPN is down
+    assert "not attached" in run(roster.send_welcome(pid)) and len(homelab.mails) == 2
+
+
+def test_vpn_file_names_fit_wireguard_and_stay_unique(roster, homelab, run):
+    homelab.peers += [{"id": f"PK-{n}", "name": f"sam - {n}", "allowed_ip": f"10.8.0.{40 + i}/32", "status": "stopped"}
+                      for i, n in enumerate(("tablette_salon_1", "tablette_salon_2", "tv"))]
+    roster.import_toml('admins = ["alex"]\n[users]\nsam = []\n')
+    files = run(roster.vpn_files(db.person_by_slug("sam")["id"]))
+    names = [f["file"].removesuffix(".conf") for f in files]
+    assert len(set(names)) == 4 and all(len(n) <= 15 for n in names)
+    assert [f["kind"] for f in files] == ["laptop", "other", "other", "tv"]
+
+
+def test_one_failing_device_does_not_prevent_the_other(roster, homelab, run, monkeypatch):
+    roster.import_toml('admins = ["alex"]\n')
+    pid = db.create_person("riley", "Riley")
+    create = roster.vpn.create_device
+
+    async def flaky(name, owner):
+        if name.endswith("phone"):
+            raise ServiceError("WireGuard", "errors.timeout")
+        return await create(name, owner)
+
+    monkeypatch.setattr(roster.vpn, "create_device", flaky)
+    db.job_create("j1", "creation", pid, roster.plan_steps(set(), False))
+    run(roster.run_creation("j1", pid, "", set(), ["phone", "laptop"], False))
+    job = db.job_get("j1")
+    assert job["status"] == "partial" and "phone:" in job["steps"][0]["message"]
+    assert job["result"]["device_name"] == "riley - laptop"
+
+
+def test_default_devices(make_roster):
+    def devices(**core):
+        return Config.from_dict({**CONFIG, "homeroster": {"owner": "Alex", **core}}).default_devices
+
+    assert devices() == devices(default_device="phone") == ["phone", "laptop"]      # an older configuration too
+    assert devices(default_device="mobile") == ["mobile"]
+    assert devices(default_devices=["phone", "TV salon", "phone"]) == ["phone", "tv_salon"]
+    vpn = {"provider": "headscale", "url": "http://headscale.test", "api_key": "k"}
+    assert make_roster(vpn=vpn).default_devices == ["phone"]                          # one invitation is enough

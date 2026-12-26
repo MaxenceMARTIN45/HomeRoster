@@ -132,7 +132,6 @@
     "email_hint": "Identificador de las apps que usan un correo, y destino del correo de bienvenida.",
     "language_hint": "Idioma de los correos que recibe esta persona.",
     "advanced": "Identificador y dispositivo",
-    "first_device": "Primer dispositivo",
     "device_preview": "Dispositivo VPN:",
     "slug_placeholder": "nombre_apellido",
     "password_lead": "La misma para todas las apps. Podrá cambiarla después.",
@@ -141,7 +140,8 @@
     "uses_account": "{app} inicia sesión con la cuenta de {parent}.",
     "no_apps": "Todavía no hay ninguna app configurada: añádelas en homeroster.yaml.",
     "send_email": "Enviar el correo de bienvenida",
-    "submit": "Crear la cuenta"
+    "submit": "Crear la cuenta",
+    "devices_hint": "Separados por comas, por ejemplo: phone, laptop, tv."
   },
   "jobs": {
     "title": "Creación",
@@ -194,7 +194,7 @@
     "device_email_no_smtp": "El correo no está configurado: consulta Servicios",
     "no_devices": "Ningún dispositivo.",
     "add_device": "Añadir un dispositivo",
-    "device_placeholder": "tv, portátil, tableta…",
+    "device_placeholder": "phone, laptop, tv…",
     "device_name": "Nombre del dispositivo",
     "device_hint": "Se llamará «{slug} - nombre». Su código QR aparece al momento.",
     "password_lead": "Sustituye la contraseña en las apps seleccionadas.",
@@ -236,7 +236,9 @@
     "account_disable_confirm": "¿Desactivar la cuenta de {app} de {name}? Ya no podrá iniciar sesión. Se conservan su acceso y sus datos.",
     "account_disable_through": "{apps} inician sesión con esta cuenta: también dejarán de funcionar.",
     "account_through": "Inicia sesión con la cuenta de {app}: activa o desactiva esa.",
-    "account_no_disable": "{app} no puede desactivar una cuenta sin eliminarla. Quita el acceso VPN en su lugar."
+    "account_no_disable": "{app} no puede desactivar una cuenta sin eliminarla. Quita el acceso VPN en su lugar.",
+    "password_email": "Enviar la contraseña por correo",
+    "password_email_confirm": "¿Enviar la contraseña en texto claro a {email}? Cualquiera con acceso a ese buzón podrá leerla."
   },
   "erase": {
     "account": "Su cuenta y sus ajustes",
@@ -345,7 +347,8 @@
     "account_enabled": "Cuenta activada",
     "login_passkey": "Sesión iniciada con huella",
     "passkey_added": "Dispositivo con huella añadido",
-    "passkey_removed": "Dispositivo con huella eliminado"
+    "passkey_removed": "Dispositivo con huella eliminado",
+    "password_sent": "Contraseña enviada por correo"
   },
   "settings": {
     "title": "Ajustes",
@@ -358,7 +361,7 @@
     "version": "Versión",
     "domain": "Dominio",
     "apps": "Apps",
-    "default_device": "Dispositivo por defecto",
+    "default_device": "Dispositivos por defecto",
     "every_minutes": "cada {minutes} min",
     "import": "Importar o actualizar",
     "import_title": "Importación masiva",
@@ -424,10 +427,22 @@
       "step3_title": "Abre tus apps",
       "step3_text": "Los enlaces de arriba solo funcionan con la VPN activada. El resto de tu tráfico de internet no pasa por ella.",
       "password_title": "Tu contraseña",
-      "password_text": "Es la que se eligió al crear tu cuenta, la misma para todas las apps. Puedes cambiarla en los ajustes de cada app.",
       "help": "¿Un problema o una pregunta? Responde a este correo y le llegará a {owner}.",
       "step2_invite_title": "Usa tu invitación",
-      "step2_invite_text": "Con {owner}: escanea el código QR de la invitación con la cámara del teléfono e inicia sesión en {vpn}. Luego actívalo."
+      "step2_invite_text": "Con {owner}: escanea el código QR de la invitación con la cámara del teléfono e inicia sesión en {vpn}. Luego actívalo.",
+      "step1_each": "Instala la app gratuita {vpn} en cada dispositivo que deba acceder al servidor (teléfono, ordenador…). Toca el botón que corresponda al dispositivo:",
+      "step2_files_title": "Añade el archivo de cada dispositivo",
+      "step2_files_text": "Los archivos .conf están adjuntos a este correo. En cada dispositivo, abre este correo, guarda el archivo que le corresponde e impórtalo en {vpn}. Cada archivo sirve para un solo dispositivo.",
+      "file_phone": "para tu teléfono",
+      "file_laptop": "para tu ordenador",
+      "file_tv": "para tu TV",
+      "file_other": "para tu dispositivo «{device}»",
+      "import_phone": "En el teléfono: abre {vpn}, toca «+», elige importar desde un archivo, selecciona el archivo guardado y activa el interruptor.",
+      "import_computer": "En el ordenador: abre {vpn}, elige importar un túnel desde un archivo, selecciona el archivo guardado y haz clic en «Activar».",
+      "files_private": "Estos archivos son personales: no reenvíes este correo.",
+      "step4_title": "Pide tu contraseña a {owner}",
+      "step4_text": "Para entrar en tus apps, usa el usuario indicado debajo de cada una y la contraseña de tu cuenta: pídesela a {owner}.",
+      "not_attached": "configuración VPN no adjuntada: {devices}"
     },
     "new_app": {
       "subject": "Nuevo en el servidor de {owner}: {app}",
@@ -454,6 +469,12 @@
       "invite": "Sigue la invitación de abajo, o escanea el código QR con la cámara del teléfono, y luego inicia sesión en {vpn}.",
       "private": "Este acceso es personal y solo para este dispositivo: no reenvíes este correo y elimínalo cuando la VPN funcione.",
       "sent": "Configuración VPN de «{name}» enviada a {email}."
+    },
+    "password": {
+      "subject": "Servidor de {owner}: tu contraseña",
+      "lead": "Hola {name}, esta es tu contraseña para {apps}. El usuario que debes usar está en tu correo de bienvenida.",
+      "private": "Guárdala para ti: no reenvíes este correo y bórralo cuando la hayas guardado en un lugar seguro.",
+      "sent": "Contraseña enviada a {email}."
     }
   },
   "alerts": {

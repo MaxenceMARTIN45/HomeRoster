@@ -39,7 +39,7 @@
         {{ language_select('language', form.language or lang) }}
         <span class="hint">{{ t('new.language_hint') }}</span>
       </div>
-      <details class="more" {{ 'open' if errors.slug or errors.device }}>
+      <details class="more" {{ 'open' if errors.slug }}>
         <summary>{{ icon('edit', 'sm') }}{{ t('new.advanced') }}</summary>
         <div class="field">
           <label for="slug">{{ t('people.slug') }}</label>
@@ -49,13 +49,12 @@
           {% else %}<span class="hint">{{ t('new.slug_hint') }}</span>{% endif %}
         </div>
         <div class="field">
-          <label for="device">{{ t('new.first_device') }}</label>
-          <input type="text" id="device" name="device" value="{{ form.device or default_device }}" autocapitalize="off" spellcheck="false"
-                 class="{{ 'invalid' if errors.device }}">
-          {% if errors.device %}<span class="error-text">{{ errors.device }}</span>{% endif %}
+          <label for="devices">{{ t('people.devices') }}</label>
+          <input type="text" id="devices" name="devices" value="{{ form.devices or default_devices|join(', ') }}" autocapitalize="off" spellcheck="false">
+          <span class="hint">{{ t('new.devices_hint') }}</span>
         </div>
       </details>
-      <p class="slug-preview mt-12">{{ icon('phone', 'sm') }}{{ t('new.device_preview') }} <code data-peer-preview>{{ t('new.slug_placeholder') }} - {{ default_device }}</code></p>
+      <p class="slug-preview mt-12">{{ icon('phone', 'sm') }}{{ t('new.device_preview') }} <code data-peer-preview>{% for d in default_devices %}{{ t('new.slug_placeholder') }} - {{ d }}{{ ', ' if not loop.last }}{% endfor %}</code></p>
     </div>
 
     <div class="card">

@@ -209,6 +209,7 @@ input.invalid { border-color: var(--err); }
 .input-group.roomy .addons { top: -38px; right: 0; }
 .input-group.roomy .addons .btn { height: 32px; }
 label:has(+ .input-group.roomy) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; min-height: 28px; padding-right: 84px; }
+.field[data-secret] label:has(+ .input-group.roomy) { padding-right: 126px; }  /* three buttons */
 .input-group .addons .btn:hover { background: var(--bg-hover); color: var(--text); }
 .code-input { text-align: center; font-family: var(--mono); font-size: 28px !important; letter-spacing: .4em;
               height: 64px !important; font-weight: 600; }

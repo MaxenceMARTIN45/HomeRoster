@@ -18,7 +18,7 @@ from ...i18n import current_language, languages, normalize, t
 from ...naming import DEVICE_RE, SLUG_RE, device_slug, person_slug, slugify
 from ...providers.base import ServiceError
 from ...providers.vpn.base import INVITE_PREFIX
-from ..deps import EMAIL_RE, back, check_csrf, config, page, person_or_404, qr_svg, require_admin, roster
+from ..deps import EMAIL_RE, back, check_csrf, page, person_or_404, qr_svg, require_admin, roster
 
 router = APIRouter()
 PAGE_DEVICES_MAX_AGE = 10.0  # seconds: moving between people pages does not list the VPN each time
@@ -56,7 +56,7 @@ async def people_page(request: Request):
 
 def _new_form(request: Request, s: dict, form: dict, errors: dict, status: int = 200) -> HTMLResponse:
     return page(request, "person_new.html", s, form=form, errors=errors, status=status,
-                default_device=config(request).default_device)
+                default_devices=roster(request).default_devices)
 
 
 @router.get("/people/new", response_class=HTMLResponse)
@@ -71,13 +71,13 @@ async def new_person_submit(request: Request):
     form = await request.form()
     check_csrf(s, str(form.get("csrf", "")))
     r = roster(request)
-    cfg = config(request)
     name = str(form.get("display_name") or "").strip()
     last_name = str(form.get("last_name") or "").strip()
     email = str(form.get("email") or "").strip()
     password = str(form.get("password") or "")
     language = normalize(str(form.get("language") or current_language()))
-    device = device_slug(str(form.get("device") or cfg.default_device)) or cfg.default_device
+    typed = (device_slug(d) for d in str(form.get("devices") or "").split(","))
+    devices = [d for d in dict.fromkeys(typed) if d] or r.default_devices
     app_ids = {a for a in r.apps if form.get(f"app_{a}")}
     # An app signing in through another one needs that account too (Seerr -> Jellyfin).
     for app_id in list(app_ids):
@@ -98,8 +98,6 @@ async def new_person_submit(request: Request):
         errors["slug"] = t("people.slug_invalid")
     elif chosen and db.person_by_slug(slug):
         errors["slug"] = t("people.slug_taken", slug=slug)
-    if not DEVICE_RE.fullmatch(device):
-        errors["device"] = t("people.device_invalid")
     if email and not EMAIL_RE.fullmatch(email):
         errors["email"] = t("people.email_invalid")
     needs_email = [r.apps[a].label for a in app_ids if r.apps[a].requires_email]
@@ -112,14 +110,14 @@ async def new_person_submit(request: Request):
         elif password != str(form.get("password2") or ""):
             errors["password"] = t("password.mismatch")
     if errors:
-        kept = {k: form.get(k) for k in ("display_name", "last_name", "slug", "email", "device")}
+        kept = {k: form.get(k) for k in ("display_name", "last_name", "slug", "email", "devices")}
         return _new_form(request, s, {**kept, "apps": app_ids, "send_email": send_email, "language": language},
                          errors, status=400)
     pid = db.create_person(slug, name, email, language, last_name=last_name)
     db.set_grants(pid, app_ids)
     job_id = secrets.token_urlsafe(12)
     db.job_create(job_id, "creation", pid, r.plan_steps(app_ids, send_email))
-    task = asyncio.create_task(r.run_creation(job_id, pid, password, app_ids, device, send_email))
+    task = asyncio.create_task(r.run_creation(job_id, pid, password, app_ids, devices, send_email))
     _jobs.add(task)
     task.add_done_callback(_jobs.discard)
     return RedirectResponse(f"/jobs/{job_id}", 303)
@@ -267,6 +265,18 @@ async def person_password_show(request: Request, pid: int, csrf: str = Form(""),
     return JSONResponse({"password": found["password"]})
 
 
+@router.post("/people/{pid}/password/email")
+async def person_password_email(request: Request, pid: int, csrf: str = Form(""), app: str = Form("")):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    person_or_404(pid)
+    try:
+        message = await roster(request).send_password(pid, app)
+    except ServiceError as e:
+        return back(f"/people/{pid}", e.message, "error")
+    return back(f"/people/{pid}", message)
+
+
 @router.post("/people/{pid}/password")
 async def person_password(request: Request, pid: int):
     s = require_admin(request)
@@ -378,7 +388,11 @@ async def person_welcome_preview(request: Request, pid: int):
     person_or_404(pid)
     r = roster(request)
     new_app = request.query_params.get("new_app") or None
-    _, html, _, images = await r.welcome_message(pid, new_app if new_app in r.apps else None)
+    try:
+        files = await r.vpn_files(pid)
+    except ServiceError:
+        files = []  # the VPN does not answer: the e-mail would go without them too
+    _, html, _, images = await r.welcome_message(pid, new_app if new_app in r.apps else None, files)
     for image in images:  # attached ones; linked ones load from their public URL, as in the e-mail
         html = html.replace(f'src="cid:{image.cid}"', f'src="/people/{pid}/welcome/logo/{image.cid}"')
     # E-mails rely on inline styles: allow them on this page only (still no script; images as the e-mail shows them).
