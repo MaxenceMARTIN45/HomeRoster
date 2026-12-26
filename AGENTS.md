@@ -13,7 +13,8 @@ e-mails. Read this file entirely before changing anything. Humans: see [README.m
 * Every user-visible string goes through `t("key")` and exists in **every** `locales/*.json`.
 * Run `pytest` and `ruff check src tests scripts` before you finish. Tests simulate the whole homelab
   (`tests/fakes.py`), they never touch the network.
-* Never log or e-mail a user password. The only place it is stored is `accounts.password`, encrypted by `vault.py`;
+* Never log a user password, and never add one to an automatic e-mail: only `Roster.send_password` e-mails it, on the
+  admin's click. The only place it is stored is `accounts.password`, encrypted by `vault.py`;
   it is only sent to the browser by `/people/{id}/password/show`, never inside a page. Never put a secret in `homeroster.yaml`, a test or a commit.
 
 ## Repository map
@@ -60,7 +61,7 @@ src/homeroster/
   web/app.py             create_app() factory, security headers, language middleware
   web/deps.py            require_admin, CSRF, flash messages, page rendering
   web/routes/            auth.py (setup, login), people.py, system.py (status, activity, settings)
-  templates/             pages and emails/ (welcome.html, welcome.txt, device.html, device.txt, alert.html)
+  templates/             pages and emails/ (welcome.html, welcome.txt, device.*, password.*, alert.html)
   static/                app.css, app.js, icons.svg (sprite), icon.svg (logo), apps/*.png (e-mail logos)
   words/                 word lists of the generated passwords (en, fr, es, de, it, pt)
   locales/               en, fr, es, de, it, pt, ru, zh, hi, ar (.json; _meta.direction = rtl for Arabic)
@@ -227,7 +228,7 @@ Set `data_kind` (`files` for Nextcloud) so the deletion warning names what is lo
 ### Replace the VPN
 
 Implement `VpnProvider` (`devices`, `create_device`, `delete_devices`, `client_config`, optionally `version`),
-register it with `@register_vpn("<name>")`, set `client_app` (shown in the e-mail and QR dialog). The device
+register it with `@register_vpn("<name>")`, set `client_app` (shown in the e-mail and QR dialog) and `client_links` (its download buttons in the welcome e-mail). The device
 IP must be the address the reverse proxy sees (split tunnel: the VPN subnet). Keep the naming convention:
 HomeRoster creates devices named `"<slug> - <device>"` and relies on reading those names back.
 Implementations to copy: `vpn/wgdashboard.py` (API key), `vpn/wg_easy.py` (Basic auth, pagination),
@@ -294,8 +295,11 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Granting an app to a non-admin who can sign in to it sends the new-app e-mail (`send_welcome(pid, new_app=...)`):
   the new app first, then the others. Without an account, the admin is asked to create it first (creating it
   then sends the e-mail); with the account disabled, no e-mail is sent and the admin is told to enable it.
-* `Roster.send_device_config` is the only e-mail carrying a secret (the device's private key or invitation): only
-  sent on the admin's click, to the owner's address, audited as `config_sent` without the content.
+* Three e-mails carry a secret, all to the person's own address and audited without the content: the welcome e-mail
+  (`send_welcome` attaches the WireGuard file of each device, `vpn_<device>.conf`: private keys), `send_device_config`
+  (one device's file or invitation) and `send_password` (the password in clear text). The last two only on the admin's click.
+* A new person gets the devices of `homeroster.default_devices` (`[phone, laptop]`; only the first one with an
+  invitation VPN). The older `default_device` is still read, except `phone`, its former default.
 * Keep dependencies minimal and pinned in `requirements.txt` (ranges in `pyproject.toml`).
 * Code, comments, docs and commit messages are in English.
 

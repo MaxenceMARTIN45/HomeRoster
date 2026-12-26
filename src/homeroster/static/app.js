@@ -163,19 +163,20 @@
   /* --- Live preview of the id and device name ------------------------------------------------------------ */
   const slugify = (s) => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_").toLowerCase().slice(0, 32);
-  const nameInput = $("#display_name"), lastInput = $("#last_name"), slugInput = $("#slug"), deviceInput = $("#device");
+  const nameInput = $("#display_name"), lastInput = $("#last_name"), slugInput = $("#slug"), devicesInput = $("#devices");
   if (nameInput && slugInput) {
     // The id is first_last (the server numbers it when taken); typing one in the field overrides it
     const preview = () => {
       slugInput.placeholder = slugify(`${nameInput.value} ${lastInput ? lastInput.value : ""}`);
       const s = slugInput.value || slugInput.placeholder || t("slug_placeholder", "name");
-      const d = slugify((deviceInput && deviceInput.value) || "") || "phone";
-      $$("[data-peer-preview]").forEach((el) => { el.textContent = `${s} - ${d}`; });
+      const typed = ((devicesInput && devicesInput.value) || "").split(",").map((d) => slugify(d).slice(0, 24)).filter(Boolean);
+      const devices = typed.length ? typed : (devicesInput ? devicesInput.defaultValue.split(", ") : []);
+      $$("[data-peer-preview]").forEach((el) => { el.textContent = [...new Set(devices)].map((d) => `${s} - ${d}`).join(", "); });
     };
     nameInput.addEventListener("input", preview);
     if (lastInput) lastInput.addEventListener("input", preview);
     slugInput.addEventListener("input", () => { slugInput.value = slugify(slugInput.value); preview(); });
-    if (deviceInput) deviceInput.addEventListener("input", preview);
+    if (devicesInput) devicesInput.addEventListener("input", preview);
     preview();
   }
 

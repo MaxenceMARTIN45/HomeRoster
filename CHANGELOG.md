@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`, or the *Advanced* part of the
+  form). A configuration with `default_device: phone` gets both too.
+- Welcome e-mail: the WireGuard file of each device is attached (`vpn_phone.conf`, `vpn_laptop.conf`), with buttons to
+  install WireGuard on Android, iPhone, Mac and Windows, how to import the files, and a step telling the person to ask
+  you for their password. These files are private keys: only use mailboxes you trust.
+- E-mail button next to a person's password: sends it to them in clear text, after a confirmation, and is in the
+  activity log.
 - Person page: the current password, hidden, with an eye button to show it (for 30 seconds) and a copy button. Only the
   passwords set in HomeRoster from now on: they are kept encrypted, and each display is in the activity log.
 - E-mail button next to each VPN device: sends its owner the QR code and the `.conf` file (or the invitation), in
@@ -34,6 +41,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Suggested device names are `phone`, `laptop` and `tv` in every language.
+- Jellyfin is described as a streaming platform for movies and TV shows.
 - Generated passwords are far stronger: four words among 12,000 (37 before) and two three-digit numbers
   at random places, `Tiger-482-Lamp-Orchard-307-Cloud`. 2^77 possibilities instead of 2^22, even for someone who knows
   the code and the word lists. The words are in the language of the person, not of the interface.

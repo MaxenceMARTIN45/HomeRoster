@@ -132,7 +132,6 @@
     "email_hint": "Identificativo per le app che usano un'e-mail, e destinatario dell'e-mail di benvenuto.",
     "language_hint": "Lingua delle e-mail che riceve questa persona.",
     "advanced": "Identificativo e dispositivo",
-    "first_device": "Primo dispositivo",
     "device_preview": "Dispositivo VPN:",
     "slug_placeholder": "nome_cognome",
     "password_lead": "La stessa per tutte le app. Potrà cambiarla in seguito.",
@@ -141,7 +140,8 @@
     "uses_account": "{app} accede con l'account {parent}.",
     "no_apps": "Nessuna app ancora configurata: aggiungile in homeroster.yaml.",
     "send_email": "Invia l'e-mail di benvenuto",
-    "submit": "Crea l'account"
+    "submit": "Crea l'account",
+    "devices_hint": "Separati da virgole, per esempio: phone, laptop, tv."
   },
   "jobs": {
     "title": "Creazione",
@@ -194,7 +194,7 @@
     "device_email_no_smtp": "L'e-mail non è configurata: vedi Servizi",
     "no_devices": "Nessun dispositivo.",
     "add_device": "Aggiungi un dispositivo",
-    "device_placeholder": "tv, portatile, tablet…",
+    "device_placeholder": "phone, laptop, tv…",
     "device_name": "Nome del dispositivo",
     "device_hint": "Si chiamerà «{slug} - nome». Il suo codice QR appare subito.",
     "password_lead": "Sovrascrive la password nelle app selezionate.",
@@ -236,7 +236,9 @@
     "account_disable_confirm": "Disattivare l'account {app} di {name}? Non potrà più accedere. Il suo accesso e i suoi dati restano.",
     "account_disable_through": "{apps} accedono con questo account: smetteranno anche loro di funzionare.",
     "account_through": "Accede con l'account {app}: attiva o disattiva quello.",
-    "account_no_disable": "{app} non può disattivare un account senza eliminarlo. Togli invece l'accesso VPN."
+    "account_no_disable": "{app} non può disattivare un account senza eliminarlo. Togli invece l'accesso VPN.",
+    "password_email": "Invia la password via e-mail",
+    "password_email_confirm": "Inviare la password in chiaro a {email}? Chiunque abbia accesso a quella casella potrà leggerla."
   },
   "erase": {
     "account": "Il suo account e le sue impostazioni",
@@ -345,7 +347,8 @@
     "account_enabled": "Account attivato",
     "login_passkey": "Accesso con impronta",
     "passkey_added": "Dispositivo con impronta aggiunto",
-    "passkey_removed": "Dispositivo con impronta rimosso"
+    "passkey_removed": "Dispositivo con impronta rimosso",
+    "password_sent": "Password inviata via e-mail"
   },
   "settings": {
     "title": "Impostazioni",
@@ -358,7 +361,7 @@
     "version": "Versione",
     "domain": "Dominio",
     "apps": "App",
-    "default_device": "Dispositivo predefinito",
+    "default_device": "Dispositivi predefiniti",
     "every_minutes": "ogni {minutes} min",
     "import": "Importa o aggiorna",
     "import_title": "Importazione in blocco",
@@ -424,10 +427,22 @@
       "step3_title": "Apri le tue app",
       "step3_text": "I link qui sopra funzionano solo con la VPN attiva. Il resto del tuo traffico internet non ci passa.",
       "password_title": "La tua password",
-      "password_text": "È quella scelta alla creazione del tuo account, uguale per tutte le app. Puoi cambiarla nelle impostazioni di ogni app.",
       "help": "Un problema o una domanda? Rispondi a questa e-mail e arriverà a {owner}.",
       "step2_invite_title": "Usa il tuo invito",
-      "step2_invite_text": "Con {owner}: scansiona il codice QR dell'invito con la fotocamera e accedi a {vpn}. Poi attivalo."
+      "step2_invite_text": "Con {owner}: scansiona il codice QR dell'invito con la fotocamera e accedi a {vpn}. Poi attivalo.",
+      "step1_each": "Installa l'app gratuita {vpn} su ogni dispositivo che deve accedere al server (telefono, computer…). Tocca il pulsante che corrisponde al dispositivo:",
+      "step2_files_title": "Aggiungi il file di ogni dispositivo",
+      "step2_files_text": "I file .conf sono allegati a questa e-mail. Su ogni dispositivo, apri questa e-mail, salva il file corrispondente e importalo in {vpn}. Ogni file vale per un solo dispositivo.",
+      "file_phone": "per il tuo telefono",
+      "file_laptop": "per il tuo computer",
+      "file_tv": "per la tua TV",
+      "file_other": "per il tuo dispositivo «{device}»",
+      "import_phone": "Sul telefono: apri {vpn}, tocca «+», scegli l'importazione da file, seleziona il file salvato e attiva l'interruttore.",
+      "import_computer": "Sul computer: apri {vpn}, scegli di importare un tunnel da file, seleziona il file salvato e fai clic su «Attiva».",
+      "files_private": "Questi file sono personali: non inoltrare questa e-mail.",
+      "step4_title": "Chiedi la tua password a {owner}",
+      "step4_text": "Per accedere alle tue app, usa il nome utente indicato sotto ciascuna e la password del tuo account: chiedila a {owner}.",
+      "not_attached": "configurazione VPN non allegata: {devices}"
     },
     "new_app": {
       "subject": "Novità sul server di {owner}: {app}",
@@ -454,6 +469,12 @@
       "invite": "Segui l'invito qui sotto, o scansiona il codice QR con la fotocamera del telefono, poi accedi a {vpn}.",
       "private": "Questo accesso è personale e vale solo per questo dispositivo: non inoltrare questa e-mail ed eliminala quando la VPN funziona.",
       "sent": "Configurazione VPN di «{name}» inviata a {email}."
+    },
+    "password": {
+      "subject": "Server di {owner}: la tua password",
+      "lead": "Ciao {name}, ecco la tua password per {apps}. Il nome utente da usare è nella tua e-mail di benvenuto.",
+      "private": "Tienila per te: non inoltrare questa e-mail ed eliminala dopo aver salvato la password in un posto sicuro.",
+      "sent": "Password inviata a {email}."
     }
   },
   "alerts": {

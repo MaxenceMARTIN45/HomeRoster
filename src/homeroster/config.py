@@ -15,6 +15,8 @@ from typing import Any
 
 import yaml
 
+from .naming import device_slug
+
 ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 DEFAULT_CONFIG_PATH = "/config/homeroster.yaml"
 #: VPN, proxy, mail and apps edited in the Services and Apps pages. When present it replaces those sections of
@@ -76,13 +78,29 @@ class ProviderConfig:
         return cls(provider=str(raw["provider"]), options=options)
 
 
+DEFAULT_DEVICES = ("phone", "laptop")
+
+
+def _default_devices(core: dict[str, Any]) -> list[str]:
+    """``default_devices``, or the older ``default_device`` when it names something else than its default, "phone":
+    a configuration written before ``default_devices`` existed gets the new default."""
+    value = core.get("default_devices")
+    if not value:
+        old = str(core.get("default_device") or "")
+        value = [old] if old and old != "phone" else DEFAULT_DEVICES
+    if isinstance(value, str):
+        value = value.split(",")
+    return [d for d in dict.fromkeys(device_slug(str(v)) for v in value) if d] or list(DEFAULT_DEVICES)
+
+
 @dataclass
 class Config:
     owner: str = "Admin"
     domain: str = "example.com"
     language: str = "en"
     logo: str = ""
-    default_device: str = "phone"
+    #: The VPN devices created for each new person.
+    default_devices: list[str] = field(default_factory=lambda: list(DEFAULT_DEVICES))
     #: The only apps a TV device may open (see naming.is_tv), and only when its owner may open them too.
     tv_apps: list[str] = field(default_factory=lambda: ["jellyfin"])
     trusted_proxies: list[str] = field(default_factory=list)
@@ -126,7 +144,7 @@ class Config:
             domain=str(core.get("domain") or "example.com"),
             language=str(core.get("language") or "en"),
             logo=str(core.get("logo") or ""),
-            default_device=str(core.get("default_device") or "phone"),
+            default_devices=_default_devices(core),
             tv_apps=[str(a) for a in core.get("tv_apps", ["jellyfin"]) or []],
             trusted_proxies=[str(p) for p in proxies],
             cookie_secure=as_bool(core.get("cookie_secure"), True),

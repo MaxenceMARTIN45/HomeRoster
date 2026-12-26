@@ -85,10 +85,11 @@
       {% else %}
       <p class="t3" style="margin:26px 0 14px;font-family:{{ font }};font-size:12px;font-weight:700;color:#8a90a2;text-transform:uppercase;letter-spacing:.08em;">{{ t('email.welcome.how_it_works') }}</p>
       {% set steps = [
-        (t('email.welcome.step1_title', vpn=vpn_app), t('email.welcome.step1_text', vpn=vpn_app)),
-        (t('email.welcome.step2_invite_title' if vpn_invite else 'email.welcome.step2_title'),
-         t('email.welcome.step2_invite_text' if vpn_invite else 'email.welcome.step2_text', owner=owner, vpn=vpn_app)),
-        (t('email.welcome.step3_title'), t('email.welcome.step3_text'))] %}
+        (t('email.welcome.step1_title', vpn=vpn_app), t('email.welcome.step1_each', vpn=vpn_app)),
+        (t('email.welcome.step2_invite_title' if vpn_invite else 'email.welcome.step2_files_title' if files else 'email.welcome.step2_title'),
+         t('email.welcome.step2_invite_text' if vpn_invite else 'email.welcome.step2_files_text' if files else 'email.welcome.step2_text', owner=owner, vpn=vpn_app)),
+        (t('email.welcome.step3_title'), t('email.welcome.step3_text')),
+        (t('email.welcome.step4_title', owner=owner), t('email.welcome.step4_text', owner=owner))] %}
       {% for title, text in steps %}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:14px;">
         <tr>
@@ -101,18 +102,34 @@
           <td valign="top">
             <p class="t1" style="margin:5px 0 0;font-family:{{ font }};font-size:15px;line-height:1.3;font-weight:700;color:#11131a;">{{ title }}</p>
             <p class="t2" style="margin:3px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ text }}</p>
+            {% if loop.index == 1 %}
+            <p style="margin:8px 0 0;">
+              {% for label, url in vpn_links %}
+              <a href="{{ url }}" class="open" style="display:inline-block;margin:0 4px 8px 0;padding:10px 14px;border-radius:11px;background:{{ brand_soft }};color:{{ brand_text }};font-family:{{ font }};font-size:13px;font-weight:700;text-decoration:none;">{{ label }}</a>
+              {% endfor %}
+            </p>
+            {% elif loop.index == 2 and files and not vpn_invite %}
+            {% for f in files %}
+            <p class="t2 soft" style="margin:8px 0 0;padding:10px 14px;border-radius:11px;background:#f6f7fb;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">📎 <strong class="t1" style="color:#11131a;">{{ f.file }}</strong><br>{{ t('email.welcome.file_' ~ f.kind, device=f.device) }}</p>
+            {% endfor %}
+            <p class="t2" style="margin:10px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">📱 {{ t('email.welcome.import_phone', vpn=vpn_app) }}</p>
+            <p class="t2" style="margin:6px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">💻 {{ t('email.welcome.import_computer', vpn=vpn_app) }}</p>
+            <p class="t2" style="margin:6px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">🔒 {{ t('email.welcome.files_private') }}</p>
+            {% endif %}
           </td>
         </tr>
       </table>
       {% endfor %}
       {% endif %}
 
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-top:{{ 10 if new_app else 18 }}px;">
+      {% if new_app %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="soft" style="background:#f6f7fb;border-radius:16px;margin-top:10px;">
         <tr><td style="padding:16px 18px;">
           <p class="t1" style="margin:0;font-family:{{ font }};font-size:14px;font-weight:700;color:#11131a;">🔒 {{ t('email.welcome.password_title') }}</p>
-          <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ t('email.new_app.password_text', owner=owner) if new_app else t('email.welcome.password_text') }}</p>
+          <p class="t2" style="margin:4px 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:#4b5163;">{{ t('email.new_app.password_text', owner=owner) }}</p>
         </td></tr>
       </table>
+      {% endif %}
 
       <p class="t3" style="margin:26px 0 0;font-family:{{ font }};font-size:13px;line-height:1.5;color:#8a90a2;">{{ t('email.welcome.help', owner=owner) }}</p>
     </td></tr>

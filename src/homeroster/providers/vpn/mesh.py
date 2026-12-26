@@ -82,6 +82,7 @@ class Headscale(MeshVpn):
 
     label = "Headscale"
     client_app = "Tailscale"
+    client_links = (("Tailscale", "https://tailscale.com/download"),)
 
     def __init__(self, options: dict[str, Any]):
         key = str(options.get("api_key") or "")
@@ -143,6 +144,7 @@ class Tailscale(MeshVpn):
 
     label = "Tailscale"
     client_app = "Tailscale"
+    client_links = (("Tailscale", "https://tailscale.com/download"),)
 
     def __init__(self, options: dict[str, Any]):
         key = str(options.get("api_key") or "")
@@ -198,6 +200,7 @@ class NetBird(MeshVpn):
 
     label = "NetBird"
     client_app = "NetBird"
+    client_links = (("NetBird", "https://app.netbird.io/install"),)
 
     def __init__(self, options: dict[str, Any]):
         token = str(options.get("token") or "")
@@ -261,6 +264,7 @@ class ZeroTier(MeshVpn):
 
     label = "ZeroTier"
     client_app = "ZeroTier One"
+    client_links = (("ZeroTier One", "https://www.zerotier.com/download/"),)
     CLAIM_WINDOW = 3600
     TAG = "homeroster:"
 

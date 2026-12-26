@@ -16,12 +16,26 @@
 {{ t('email.new_app.vpn_text', vpn=vpn_app) }}
 {% else %}
 {{ t('email.welcome.how_it_works')|upper }}
-1. {{ t('email.welcome.step1_title', vpn=vpn_app) }}: {{ t('email.welcome.step1_text', vpn=vpn_app) }}
-2. {{ t('email.welcome.step2_invite_title' if vpn_invite else 'email.welcome.step2_title') }}: {{ t('email.welcome.step2_invite_text' if vpn_invite else 'email.welcome.step2_text', owner=owner, vpn=vpn_app) }}
-3. {{ t('email.welcome.step3_title') }}: {{ t('email.welcome.step3_text') }}
+1. {{ t('email.welcome.step1_title', vpn=vpn_app) }}: {{ t('email.welcome.step1_each', vpn=vpn_app) }}
+{% for label, url in vpn_links %}
+   - {{ label }}: {{ url }}
+{% endfor %}
+2. {{ t('email.welcome.step2_invite_title' if vpn_invite else 'email.welcome.step2_files_title' if files else 'email.welcome.step2_title') }}: {{ t('email.welcome.step2_invite_text' if vpn_invite else 'email.welcome.step2_files_text' if files else 'email.welcome.step2_text', owner=owner, vpn=vpn_app) }}
+{% if files and not vpn_invite %}
+{% for f in files %}
+   - {{ f.file }}: {{ t('email.welcome.file_' ~ f.kind, device=f.device) }}
+{% endfor %}
+   {{ t('email.welcome.import_phone', vpn=vpn_app) }}
+   {{ t('email.welcome.import_computer', vpn=vpn_app) }}
+   {{ t('email.welcome.files_private') }}
 {% endif %}
+3. {{ t('email.welcome.step3_title') }}: {{ t('email.welcome.step3_text') }}
+4. {{ t('email.welcome.step4_title', owner=owner) }}: {{ t('email.welcome.step4_text', owner=owner) }}
+{% endif %}
+{% if new_app %}
 
 {{ t('email.welcome.password_title')|upper }}
-{{ t('email.new_app.password_text', owner=owner) if new_app else t('email.welcome.password_text') }}
+{{ t('email.new_app.password_text', owner=owner) }}
+{% endif %}
 
 {{ t('email.welcome.help', owner=owner) }}

@@ -132,7 +132,6 @@
     "email_hint": "用于以电子邮件登录的应用，也是欢迎邮件的收件地址。",
     "language_hint": "此人收到的邮件所用的语言。",
     "advanced": "标识和设备",
-    "first_device": "第一台设备",
     "device_preview": "VPN 设备：",
     "slug_placeholder": "ming_xing",
     "password_lead": "所有应用使用同一个密码，之后可以修改。",
@@ -141,7 +140,8 @@
     "uses_account": "{app} 使用 {parent} 账户登录。",
     "no_apps": "尚未配置任何应用：请在 homeroster.yaml 中添加。",
     "send_email": "发送欢迎邮件",
-    "submit": "创建账户"
+    "submit": "创建账户",
+    "devices_hint": "用英文逗号分隔，例如：phone, laptop, tv。"
   },
   "jobs": {
     "title": "创建",
@@ -194,7 +194,7 @@
     "device_email_no_smtp": "邮件未配置：请查看“服务”",
     "no_devices": "没有设备。",
     "add_device": "添加设备",
-    "device_placeholder": "tv、laptop、tablet…",
+    "device_placeholder": "phone, laptop, tv…",
     "device_name": "设备名称",
     "device_hint": "它将被命名为“{slug} - 名称”。二维码会立即显示。",
     "password_lead": "覆盖所选应用中的密码。",
@@ -236,7 +236,9 @@
     "account_disable_confirm": "停用 {name} 的 {app} 账户？其将无法再登录。访问和数据都会保留。",
     "account_disable_through": "{apps} 使用此账户登录：它们也将无法使用。",
     "account_through": "使用 {app} 账户登录：请启用或停用该账户。",
-    "account_no_disable": "{app} 无法在不删除账户的情况下停用账户。请改为移除 VPN 访问。"
+    "account_no_disable": "{app} 无法在不删除账户的情况下停用账户。请改为移除 VPN 访问。",
+    "password_email": "通过邮件发送密码",
+    "password_email_confirm": "要将密码以明文发送到 {email} 吗？任何能访问该邮箱的人都能看到。"
   },
   "erase": {
     "account": "其账户和设置",
@@ -345,7 +347,8 @@
     "account_enabled": "账户已启用",
     "login_passkey": "使用指纹登录",
     "passkey_added": "已添加指纹设备",
-    "passkey_removed": "已移除指纹设备"
+    "passkey_removed": "已移除指纹设备",
+    "password_sent": "已通过邮件发送密码"
   },
   "settings": {
     "title": "设置",
@@ -424,10 +427,22 @@
       "step3_title": "打开你的应用",
       "step3_text": "上面的链接只有在 VPN 开启时才能使用。你的其他网络流量不会经过它。",
       "password_title": "你的密码",
-      "password_text": "就是创建账户时设置的密码，所有应用通用。你可以在每个应用的设置中修改。",
       "help": "遇到问题或有疑问？直接回复这封邮件，{owner} 会收到。",
       "step2_invite_title": "使用你的邀请",
-      "step2_invite_text": "和 {owner} 一起：用手机相机扫描邀请二维码，登录 {vpn}，然后打开它。"
+      "step2_invite_text": "和 {owner} 一起：用手机相机扫描邀请二维码，登录 {vpn}，然后打开它。",
+      "step1_each": "在每台需要访问服务器的设备（手机、电脑等）上安装免费的 {vpn} 应用。请点按与设备对应的按钮：",
+      "step2_files_title": "为每台设备添加对应的文件",
+      "step2_files_text": "这封邮件附带了 .conf 文件。请在每台设备上打开这封邮件，保存对应的文件，然后导入 {vpn}。每个文件只能用于一台设备。",
+      "file_phone": "用于你的手机",
+      "file_laptop": "用于你的电脑",
+      "file_tv": "用于你的电视",
+      "file_other": "用于你的设备“{device}”",
+      "import_phone": "手机：打开 {vpn}，点“+”，选择从文件导入，选中已保存的文件，然后打开开关。",
+      "import_computer": "电脑：打开 {vpn}，选择从文件导入隧道，选中已保存的文件，然后点击“连接”。",
+      "files_private": "这些文件仅供你个人使用：请勿转发这封邮件。",
+      "step4_title": "向 {owner} 索取密码",
+      "step4_text": "登录应用时，请使用每个应用下方显示的登录名和你的账户密码：密码请向 {owner} 索取。",
+      "not_attached": "未附上 VPN 配置：{devices}"
     },
     "new_app": {
       "subject": "{owner} 的服务器上新增：{app}",
@@ -454,6 +469,12 @@
       "invite": "按照下面的邀请操作，或用手机相机扫描二维码，然后登录 {vpn}。",
       "private": "此访问仅供你本人在此设备上使用：请勿转发这封邮件，VPN 正常工作后请将其删除。",
       "sent": "“{name}”的 VPN 配置已发送至 {email}。"
+    },
+    "password": {
+      "subject": "{owner} 的服务器：你的密码",
+      "lead": "{name}，你好！这是你用于 {apps} 的密码。登录名请查看欢迎邮件。",
+      "private": "请自行妥善保管：不要转发这封邮件，保存好密码后请将其删除。",
+      "sent": "密码已发送到 {email}。"
     }
   },
   "alerts": {
