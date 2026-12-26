@@ -448,7 +448,7 @@
       "tv_ask": "Wichtig: Um {apps} auf deinem Fernseher zu nutzen, frag {owner} nach der Konfigurationsdatei für deinen Fernseher."
     },
     "new_app": {
-      "subject": "Neu auf dem Server von {owner}: {app}",
+      "subject": "Neue App: {app}",
       "preheader": "{app} ist für dich bereit.",
       "title": "Gute Neuigkeiten, {name}",
       "lead": "{owner} hat dir gerade {app} freigegeben. Sie ist bereit: melde dich mit dem Benutzernamen unten an.",
@@ -464,7 +464,6 @@
       "account_disabled": "das {app}-Konto ist deaktiviert: aktiviere es, damit die Anmeldung klappt (keine E-Mail gesendet)"
     },
     "device": {
-      "subject": "Server von {owner}: VPN-Zugang für {device}",
       "title": "VPN-Zugang für {device}",
       "lead": "Hallo {name}, hier ist der {vpn}-Zugang für dein Gerät „{device}“.",
       "file": "Auf diesem Gerät: Öffne die angehängte Datei „{file}“ mit {vpn} oder importiere sie in der App, und schalte den Tunnel ein.",
@@ -473,7 +472,6 @@
       "sent": "VPN-Konfiguration von „{name}“ an {email} gesendet."
     },
     "password": {
-      "subject": "Server von {owner}: dein Passwort",
       "lead": "Hallo {name}, hier ist dein Passwort für {apps}. Den Benutzernamen findest du in deiner Willkommens-E-Mail.",
       "private": "Behalte es für dich: Leite diese E-Mail nicht weiter und lösche sie, sobald das Passwort sicher gespeichert ist.",
       "sent": "Passwort an {email} gesendet."

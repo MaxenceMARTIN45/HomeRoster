@@ -239,7 +239,7 @@ def test_device_config_is_emailed_to_its_owner(roster, homelab):
         r = client.post(url, data=data)
         assert "sent to sam@example.com" in r.text and len(homelab.mails) == 1
         mail = homelab.mails[0]
-        assert mail["To"] == "sam@example.com" and "accès VPN" in mail["Subject"]     # the person's language
+        assert mail["To"] == "sam@example.com" and mail["Subject"] == "Accès VPN pour laptop"     # the person's language
         [conf] = mail.iter_attachments()
         assert conf.get_content() == b"[Interface]\nPrivateKey = test-PK-sam\n"
         assert re.fullmatch(r"[a-z0-9_-]{1,15}\.conf", conf.get_filename())           # WireGuard's tunnel name limit

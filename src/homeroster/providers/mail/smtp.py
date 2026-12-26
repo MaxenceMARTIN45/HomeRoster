@@ -1,7 +1,7 @@
 """SMTP mailer (works with Gmail app passwords, Fastmail, Proton Bridge, a self-hosted relay...).
 
 Options (``mail:`` section): host, port (465 = implicit TLS, 587 = STARTTLS), username, password,
-from_name, from_address (default: username), admin_email (alerts; default: from_address).
+from_name (default: "<owner>'s server"), from_address (default: username), admin_email (alerts; default: from_address).
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ class SmtpMailer(Mailer):
         self.username = str(options.get("username") or "")
         self.password = str(options.get("password") or "").replace(" ", "")
         self.from_address = str(options.get("from_address") or self.username)
-        self.from_name = str(options.get("from_name") or "HomeRoster")
+        self.from_name = str(options.get("from_name") or "")
 
     @property
     def admin_address(self) -> str:
@@ -62,10 +62,10 @@ class SmtpMailer(Mailer):
 
     def build(self, to: str, subject: str, html: str, text: str,
               images: list[InlineImage] | tuple[InlineImage, ...] = (),
-              attachments: list[Attachment] | tuple[Attachment, ...] = ()) -> EmailMessage:
+              attachments: list[Attachment] | tuple[Attachment, ...] = (), sender: str = "") -> EmailMessage:
         message = EmailMessage()
         message["Subject"] = subject
-        message["From"] = formataddr((self.from_name, self.from_address))
+        message["From"] = formataddr((self.from_name or sender or "HomeRoster", self.from_address))
         message["To"] = to
         message["Message-ID"] = make_msgid(domain=self.from_address.rsplit("@", 1)[-1] or None)
         message.set_content(text)
@@ -83,10 +83,10 @@ class SmtpMailer(Mailer):
 
     async def send(self, to: str, subject: str, html: str, text: str,
                    images: list[InlineImage] | tuple[InlineImage, ...] = (),
-                   attachments: list[Attachment] | tuple[Attachment, ...] = ()) -> None:
+                   attachments: list[Attachment] | tuple[Attachment, ...] = (), sender: str = "") -> None:
         if not self.configured():
             raise ServiceError(self.label, "errors.not_configured")
-        message = self.build(to, subject, html, text, images, attachments)
+        message = self.build(to, subject, html, text, images, attachments, sender)
         try:
             await asyncio.to_thread(self._send_sync, message)
         except smtplib.SMTPAuthenticationError as e:

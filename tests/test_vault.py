@@ -108,7 +108,7 @@ def test_emailed_on_a_click_only(roster, homelab, julia):
         assert not homelab.mails
         assert "sent to julia@example.com" in client.post(url, data={"csrf": _csrf(text), "app": "jellyfin"}).text
         [mail] = homelab.mails
-        assert mail["To"] == "julia@example.com" and PASSWORD not in mail["Subject"]
+        assert mail["To"] == "julia@example.com" and mail["Subject"] == "Your password"
         assert all(PASSWORD in mail.get_body((kind,)).get_content() for kind in ("html", "plain"))
         [sent] = db.query("SELECT * FROM audit WHERE action = 'password_sent'")
         assert sent["target"] == "julia" and PASSWORD not in sent["detail"]

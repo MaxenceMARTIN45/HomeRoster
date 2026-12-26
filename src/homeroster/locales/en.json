@@ -448,7 +448,7 @@
       "tv_ask": "Important: to use {apps} on your TV, ask {owner} for your TV's configuration file."
     },
     "new_app": {
-      "subject": "New on {owner}'s server: {app}",
+      "subject": "New app: {app}",
       "preheader": "{app} is ready for you.",
       "title": "{name}, a new app is waiting for you",
       "lead": "{owner} has opened {app} to you. You can sign in right away with the login below.",
@@ -464,7 +464,6 @@
       "account_disabled": "the {app} account is disabled: enable it so they can sign in (no e-mail sent)"
     },
     "device": {
-      "subject": "{owner}'s server: VPN access for {device}",
       "title": "VPN access for {device}",
       "lead": "Hi {name}, here is the {vpn} access for your device \"{device}\".",
       "file": "On this device: open the attached file \"{file}\" with {vpn}, or import it from the app, then turn the tunnel on.",
@@ -473,7 +472,6 @@
       "sent": "VPN config of \"{name}\" sent to {email}."
     },
     "password": {
-      "subject": "{owner}'s server: your password",
       "lead": "Hi {name}, here is your password for {apps}. The login to use is in your welcome e-mail.",
       "private": "Keep it to yourself: do not forward this e-mail, and delete it once the password is stored somewhere safe.",
       "sent": "Password sent to {email}."

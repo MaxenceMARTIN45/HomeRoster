@@ -41,6 +41,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- E-mails are sent by "Alex's server" when `mail.from_name` is empty or only the owner's name, and their subjects no
+  longer repeat it: "VPN access for laptop", "Your password", "New app: Immich".
 - Welcome e-mail: the install buttons and the VPN files are tiles of the same size, two per row, and people who may use
   Jellyfin are told to ask for their TV's file.
 - The e-mail holding a password names only the apps the person has access to and an account in.

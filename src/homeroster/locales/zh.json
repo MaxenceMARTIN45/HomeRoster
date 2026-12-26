@@ -448,7 +448,7 @@
       "tv_ask": "重要：要在电视上使用 {apps}，请向 {owner} 索取电视的配置文件。"
     },
     "new_app": {
-      "subject": "{owner} 的服务器上新增：{app}",
+      "subject": "新应用：{app}",
       "preheader": "{app} 已为你准备好。",
       "title": "好消息，{name}",
       "lead": "{owner} 刚刚为你开通了 {app}。已经可以使用：用下面的账号登录。",
@@ -464,7 +464,6 @@
       "account_disabled": "{app} 账户已停用：启用后才能登录（未发送邮件）"
     },
     "device": {
-      "subject": "{owner} 的服务器：{device} 的 VPN 访问",
       "title": "{device} 的 VPN 访问",
       "lead": "你好 {name}，这是你的设备“{device}”的 {vpn} 访问配置。",
       "file": "在此设备上：用 {vpn} 打开附件“{file}”，或在应用中导入，然后打开隧道。",
@@ -473,7 +472,6 @@
       "sent": "“{name}”的 VPN 配置已发送至 {email}。"
     },
     "password": {
-      "subject": "{owner} 的服务器：你的密码",
       "lead": "{name}，你好！这是你用于 {apps} 的密码。登录名请查看欢迎邮件。",
       "private": "请自行妥善保管：不要转发这封邮件，保存好密码后请将其删除。",
       "sent": "密码已发送到 {email}。"

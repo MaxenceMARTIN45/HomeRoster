@@ -142,7 +142,7 @@ mail:
   port: 465                   # 465 = TLS, 587 = STARTTLS
   username: ${SMTP_USERNAME}
   password: ${SMTP_PASSWORD}
-  from_name: Alex's homelab
+  # from_name: Alex's server           # sender's name; default: "<owner>'s server", in each person's language
   # from_address: homelab@example.com   # default: username
   # admin_email: you@example.com        # alerts and test e-mails; default: from_address
 
