@@ -72,6 +72,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Gmail no longer folds parts of an e-mail behind "..." when the same one is sent again: each e-mail stays out of the
+  previous ones' conversation.
 - New icons show at once after an update (the copy button of the password was blank): `icons.svg` is now loaded with a
   hash of its content too.
 - Deleting a person really erases their data. Immich answers "OK" before erasing the photos and may fail afterwards
