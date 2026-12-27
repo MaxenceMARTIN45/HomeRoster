@@ -131,7 +131,7 @@
     "slug_hint": "Leer lassen: vorname_nachname, nummeriert, wenn vergeben (lena_mueller_2).",
     "email_placeholder": "sam@example.com",
     "email_hint": "Anmeldename für Apps, die eine E-Mail-Adresse verwenden, und Empfänger der Willkommens-E-Mail.",
-    "language_hint": "Sprache der E-Mails und, wenn die App es erlaubt, der Konten dieser Person (Jellyfin: Ton).",
+    "language_hint": "Sprache der E-Mails und, wenn die App es erlaubt, der Konten dieser Person.",
     "device_preview": "VPN-Gerät:",
     "slug_placeholder": "vorname_nachname",
     "password_lead": "Dasselbe für alle Apps. Es kann später geändert werden.",

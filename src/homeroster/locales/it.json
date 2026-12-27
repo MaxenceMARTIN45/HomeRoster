@@ -131,7 +131,7 @@
     "slug_hint": "Lascia vuoto: nome_cognome, numerato se già usato (giulia_rossi_2).",
     "email_placeholder": "sam@example.com",
     "email_hint": "Identificativo per le app che usano un'e-mail, e destinatario dell'e-mail di benvenuto.",
-    "language_hint": "Lingua delle sue e-mail e, se l'app lo consente, dei suoi account (Jellyfin: audio).",
+    "language_hint": "Lingua delle sue e-mail e, se l'app lo consente, dei suoi account.",
     "device_preview": "Dispositivo VPN:",
     "slug_placeholder": "nome_cognome",
     "password_lead": "La stessa per tutte le app. Potrà cambiarla in seguito.",

@@ -189,15 +189,18 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     for app_id in ("jellyfin", "seerr", "nextcloud"):
         run(roster.ensure_account(pid, app_id, "Correct-Horse-12"))
     jf_user = next(u for u in homelab.jf_users if u["Name"] == "Ana")
-    assert jf_user["Configuration"]["AudioLanguagePreference"] == "por"
+    assert jf_user["Configuration"]["AudioLanguagePreference"] == "eng"  # Portuguese: English audio and subtitles
     assert jf_user["Configuration"]["PlayDefaultAudioTrack"] is False      # the file's default track must not win
-    assert jf_user["Configuration"]["SubtitleMode"] == "None"
+    assert jf_user["Configuration"]["SubtitleLanguagePreference"] == "eng"
+    assert jf_user["Configuration"]["SubtitleMode"] == "Always"
     seerr_id = db.accounts_of(pid)["seerr"]["external_id"]
     assert homelab.seerr_settings[seerr_id]["locale"] == "pt-BR" and homelab.seerr_settings[seerr_id]["username"]
     assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BR"           # streaming country follows
     assert homelab.nc_users["ana"]["language"] == "pt_BR"
     db.run("UPDATE people SET language = 'fr' WHERE id = ?", (pid,))
     assert set(run(roster.apply_language(pid))) == {"Jellyfin", "Seerr", "Nextcloud"}
+    assert jf_user["Configuration"]["AudioLanguagePreference"] == "fre"
+    assert jf_user["Configuration"]["SubtitleMode"] == "Smart"
     assert homelab.seerr_settings[seerr_id]["locale"] == "fr" and homelab.nc_users["ana"]["language"] == "fr"
     assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "FR"
     roster.apps["seerr"].options["regions"] = "fr=BE, en=gb"
@@ -208,7 +211,7 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
 
 
 def test_apply_language_command(make_roster, homelab, run, monkeypatch, tmp_path, capsys):
-    """Existing Jellyfin accounts get the audio of their person's language and no subtitles, nothing else changes."""
+    """Existing Jellyfin accounts get the audio and subtitles of their person's language, nothing else changes."""
     import yaml
 
     from homeroster.__main__ import main
@@ -222,17 +225,18 @@ def test_apply_language_command(make_roster, homelab, run, monkeypatch, tmp_path
 
     roster = make_roster()
     users = {}
-    for slug, language in (("ana", "fr"), ("bob", "en")):
+    for slug, language in (("ana", "fr"), ("bob", "en"), ("ivan", "ru")):
         pid = db.create_person(slug, slug.title(), f"{slug}@example.com", language)
         run(roster.ensure_account(pid, "jellyfin", "Correct-Horse-12"))
         users[slug] = next(u for u in homelab.jf_users if u["Name"] == slug.title())
-        users[slug]["Configuration"] = {"SubtitleMode": "Always", "HidePlayedInLatest": True}
+        users[slug]["Configuration"] = {"SubtitleMode": "None", "HidePlayedInLatest": True}
     db.create_person("zoe", "Zoe", "zoe@example.com", "fr")  # no Jellyfin account: skipped
     assert main(command) == 0
-    assert "2 account(s) updated, 0 failed" in capsys.readouterr().out
-    for slug, code in (("ana", "fre"), ("bob", "eng")):
+    assert "3 account(s) updated, 0 failed" in capsys.readouterr().out
+    for slug, code, mode in (("ana", "fre", "Smart"), ("bob", "eng", "Smart"), ("ivan", "eng", "Always")):
         settings = users[slug]["Configuration"]
-        assert settings["AudioLanguagePreference"] == code and settings["SubtitleMode"] == "None"
+        assert settings["AudioLanguagePreference"] == settings["SubtitleLanguagePreference"] == code
+        assert settings["SubtitleMode"] == mode
         assert settings["PlayDefaultAudioTrack"] is False and settings["HidePlayedInLatest"] is True
 
     # One account failing does not stop the others, and the exit code says so
@@ -246,8 +250,8 @@ def test_apply_language_command(make_roster, homelab, run, monkeypatch, tmp_path
     monkeypatch.setattr(type(roster.apps["jellyfin"]), "set_language", flaky)
     users["bob"]["Configuration"] = {}
     assert main(command) == 1
-    assert "1 account(s) updated, 1 failed" in capsys.readouterr().out
-    assert users["bob"]["Configuration"]["SubtitleMode"] == "None"
+    assert "2 account(s) updated, 1 failed" in capsys.readouterr().out
+    assert users["bob"]["Configuration"]["SubtitleMode"] == "Smart"
     assert main(["apply-language", "immich", "--config", str(path)]) == 1  # keeps no language
     assert main(["apply-language", "nope", "--config", str(path)]) == 1
 
