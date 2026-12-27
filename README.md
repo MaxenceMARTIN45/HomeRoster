@@ -365,11 +365,18 @@ automatically. A test checks that every file has the same keys and placeholders.
 
 A person's language also reaches their app accounts when the app stores one: **Seerr** (interface language,
 and the streaming country: `en` → US, `fr` → FR…, changed with its `regions` option, e.g. `en=GB`),
-**Jellyfin** (audio in their language and no subtitles; its interface language is chosen in each Jellyfin app) and
+**Jellyfin** (default audio and subtitles, see below; its interface language is chosen in each Jellyfin app) and
 **Nextcloud** (language and regional format, with the `language` endpoints of the YAML example). Changing it on
 their page updates them too. **Home Assistant** gets it when the account is created (only the user may change it
 afterwards, from their profile). Immich and Open WebUI keep the language in the browser, so there is nothing to
 set: their server-wide default (Open WebUI's `DEFAULT_LOCALE`) applies.
+
+In Jellyfin, a film starts like this, when it has these tracks:
+
+| Person's language | Audio | Subtitles |
+|---|---|---|
+| English or French | Their language | Forced only; full ones in their language when the audio is in another language |
+| Any other | English | Full English ones (Jellyfin takes a single language, without a fallback) |
 
 To apply it again to the accounts that already exist in one app (it replaces the audio and subtitle settings people
 chose themselves in Jellyfin), with Docker:

@@ -42,7 +42,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Jellyfin accounts start films with the audio in the person's language and without subtitles, forced ones included.
+- Jellyfin accounts of English and French speakers start films with the audio in their language and forced subtitles only,
+  or full subtitles in their language when the audio is in another one. Other languages get English audio and subtitles.
   Existing accounts: `python -m homeroster apply-language jellyfin`.
 - E-mails are sent by "Alex's server" when `mail.from_name` is empty or only the owner's name, and their subjects no
   longer repeat it: "VPN access for laptop", "Your password", "New app: Immich".

@@ -131,7 +131,7 @@
     "slug_hint": "留空：名_姓，如已被占用则加编号（li_wang_2）。",
     "email_placeholder": "sam@example.com",
     "email_hint": "用于以电子邮件登录的应用，也是欢迎邮件的收件地址。",
-    "language_hint": "此人的邮件语言；如果应用支持，也用于其账户（Jellyfin：音频）。",
+    "language_hint": "此人的邮件语言；如果应用支持，也用于其账户。",
     "device_preview": "VPN 设备：",
     "slug_placeholder": "ming_xing",
     "password_lead": "所有应用使用同一个密码，之后可以修改。",

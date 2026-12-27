@@ -18,9 +18,9 @@ from ..base import HttpService, ServiceError
 from ..registry import register_app
 from .base import Account, AppConnector, Person
 
-# HomeRoster language -> the ISO 639-2 codes Jellyfin uses for audio and subtitle preferences.
-JELLYFIN_LANGUAGES = {"en": "eng", "fr": "fre", "es": "spa", "de": "ger", "it": "ita", "pt": "por", "ru": "rus",
-                      "zh": "chi", "hi": "hin", "ar": "ara"}
+# The languages films are expected to have, with the ISO 639-2 codes of Jellyfin's audio and subtitle preferences.
+# People with any other language get English: Jellyfin takes a single language, without a fallback.
+JELLYFIN_LANGUAGES = {"en": "eng", "fr": "fre"}
 
 
 @register_app("jellyfin")
@@ -89,20 +89,19 @@ class Jellyfin(AppConnector):
         await self.http.request("POST", f"/Users/{account.external_id}/Policy", json=policy, expect=(200, 204))
 
     async def set_language(self, account: Account, language: str) -> None:
-        """Audio in the person's language, no subtitles (the interface language is chosen in each Jellyfin app).
+        """Default audio and subtitles (the interface language is chosen in each Jellyfin app).
 
+        English and French: audio in their language. SubtitleMode Smart shows only the forced subtitles when the audio
+        is in their language, the full ones in their language otherwise.
+        Other languages: English audio and full English subtitles (SubtitleMode Always).
         PlayDefaultAudioTrack is turned off: when on (Jellyfin's default), the track flagged default in the file
         wins whatever its language, and multi-language releases usually flag their local dub.
-        SubtitleMode None never starts subtitles, not even forced ones; the person can still pick some while watching,
-        or choose another mode in their Jellyfin settings, where their language is already selected.
         """
         user = await self.http.request("GET", f"/Users/{account.external_id}")
         settings = dict((user or {}).get("Configuration") or {})
-        code = JELLYFIN_LANGUAGES.get(language)
-        if not code:
-            return
-        settings.update(AudioLanguagePreference=code, PlayDefaultAudioTrack=False,
-                        SubtitleLanguagePreference=code, SubtitleMode="None")
+        code = JELLYFIN_LANGUAGES.get(language, "eng")
+        settings.update(AudioLanguagePreference=code, PlayDefaultAudioTrack=False, SubtitleLanguagePreference=code,
+                        SubtitleMode="Smart" if language in JELLYFIN_LANGUAGES else "Always")
         await self.http.request("POST", "/Users/Configuration", params={"userId": account.external_id},
                                 json=settings, expect=(200, 204))
 
