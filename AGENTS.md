@@ -21,7 +21,7 @@ e-mails. Read this file entirely before changing anything. Humans: see [README.m
 
 ```
 src/homeroster/
-  __main__.py            CLI: `python -m homeroster check|serve`
+  __main__.py            CLI: `python -m homeroster check|serve|apply-language`
   config.py              YAML loading, ${VAR} interpolation, Config dataclass
   i18n.py                locales loader, t(), current language (contextvar)
   db.py                  SQLite schema and queries (people, grants, accounts, erasures, jobs, audit, kv)
@@ -70,7 +70,7 @@ scripts/install.sh               interactive installer for the Docker host
 scripts/proxmox-firewall.sh      optional Proxmox VE firewall helper
 scripts/host-watcher.sh          systemd units on the host: wg syncconf / proxy reload when files change
 scripts/make-config.sh           homeroster.yaml from the example's "# >>> kind: name" blocks (installers)
-scripts/proxmox/                 homeroster-lxc.sh (Proxmox host), install.sh (native Debian), update.sh
+scripts/proxmox/                 homeroster-lxc.sh (Proxmox host), install.sh (native Debian), update.sh, cli.sh
 scripts/render_assets.py         SVG/HTML -> PNG (logos, social preview, how-it-works diagram), headless Chromium
 scripts/take_screenshots.py      README screenshots from the demo server
 tests/                           fakes.py (simulated homelab), test_*.py, demo_server.py

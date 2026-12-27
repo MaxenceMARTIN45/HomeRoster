@@ -335,6 +335,23 @@ class Roster:
                 done.append(app.label)
         return done
 
+    async def apply_language_to_all(self, app_id: str) -> list[tuple[str, str]]:
+        """Push each person's language to their account in one app. Returns (login, error or "") per account."""
+        app = self.app(app_id)
+        if not app.supports_language:
+            raise ServiceError(app.label, "errors.unsupported")
+        results = []
+        for row in db.people():
+            account = self._account(db.accounts_of(row["id"]).get(app_id))
+            if not account:
+                continue
+            try:
+                await app.set_language(account, row["language"])
+                results.append((account.login, ""))
+            except Exception as e:  # one failing account must not stop the others
+                results.append((account.login, error_message(e)))
+        return results
+
     # A person's access to an app is two independent things:
     # - the access (``grants``): their VPN devices may open the app's URL through the reverse proxy;
     # - the account, in the app itself: created, then active or disabled (``accounts.status``).
