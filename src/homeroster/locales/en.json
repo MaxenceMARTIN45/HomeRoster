@@ -131,7 +131,7 @@
     "slug_hint": "Leave empty: first_last, numbered if it is taken (sam_martin_2).",
     "email_placeholder": "sam@example.com",
     "email_hint": "Sign-in id for the apps that use an e-mail address, and where the welcome e-mail goes.",
-    "language_hint": "Language of the e-mails this person receives.",
+    "language_hint": "Language of their e-mails and, when the app allows it, of their accounts (Jellyfin: audio).",
     "device_preview": "VPN device:",
     "slug_placeholder": "first_last",
     "password_lead": "The same for every app. They can change it later.",

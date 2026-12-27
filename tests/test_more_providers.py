@@ -191,6 +191,7 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     jf_user = next(u for u in homelab.jf_users if u["Name"] == "Ana")
     assert jf_user["Configuration"]["AudioLanguagePreference"] == "por"
     assert jf_user["Configuration"]["PlayDefaultAudioTrack"] is False      # the file's default track must not win
+    assert jf_user["Configuration"]["SubtitleMode"] == "None"
     seerr_id = db.accounts_of(pid)["seerr"]["external_id"]
     assert homelab.seerr_settings[seerr_id]["locale"] == "pt-BR" and homelab.seerr_settings[seerr_id]["username"]
     assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BR"           # streaming country follows
@@ -204,6 +205,51 @@ def test_language_reaches_the_apps(make_roster, homelab, run):
     assert homelab.seerr_settings[seerr_id]["streamingRegion"] == "BE"
     assert roster.apps["seerr"].regions()["en"] == "GB" and roster.apps["seerr"].regions()["de"] == "DE"
     assert homelab.nc_users["ana"]["locale"] == "fr_FR"                       # regional format follows
+
+
+def test_apply_language_command(make_roster, homelab, run, monkeypatch, tmp_path, capsys):
+    """Existing Jellyfin accounts get the audio of their person's language and no subtitles, nothing else changes."""
+    import yaml
+
+    from homeroster.__main__ import main
+
+    from conftest import CONFIG
+
+    path = tmp_path / "homeroster.yaml"
+    path.write_text(yaml.safe_dump(CONFIG), encoding="utf-8")
+    command = ["apply-language", "jellyfin", "--config", str(path)]
+    assert main(command) == 1 and not (tmp_path / "homeroster.db").exists()  # wrong data folder: no empty database
+
+    roster = make_roster()
+    users = {}
+    for slug, language in (("ana", "fr"), ("bob", "en")):
+        pid = db.create_person(slug, slug.title(), f"{slug}@example.com", language)
+        run(roster.ensure_account(pid, "jellyfin", "Correct-Horse-12"))
+        users[slug] = next(u for u in homelab.jf_users if u["Name"] == slug.title())
+        users[slug]["Configuration"] = {"SubtitleMode": "Always", "HidePlayedInLatest": True}
+    db.create_person("zoe", "Zoe", "zoe@example.com", "fr")  # no Jellyfin account: skipped
+    assert main(command) == 0
+    assert "2 account(s) updated, 0 failed" in capsys.readouterr().out
+    for slug, code in (("ana", "fre"), ("bob", "eng")):
+        settings = users[slug]["Configuration"]
+        assert settings["AudioLanguagePreference"] == code and settings["SubtitleMode"] == "None"
+        assert settings["PlayDefaultAudioTrack"] is False and settings["HidePlayedInLatest"] is True
+
+    # One account failing does not stop the others, and the exit code says so
+    normal = type(roster.apps["jellyfin"]).set_language
+
+    async def flaky(self, account, language):
+        if account.login == "Ana":
+            raise RuntimeError("boom")
+        await normal(self, account, language)
+
+    monkeypatch.setattr(type(roster.apps["jellyfin"]), "set_language", flaky)
+    users["bob"]["Configuration"] = {}
+    assert main(command) == 1
+    assert "1 account(s) updated, 1 failed" in capsys.readouterr().out
+    assert users["bob"]["Configuration"]["SubtitleMode"] == "None"
+    assert main(["apply-language", "immich", "--config", str(path)]) == 1  # keeps no language
+    assert main(["apply-language", "nope", "--config", str(path)]) == 1
 
 
 def test_seerr_gives_member_permissions(make_roster, homelab, run):

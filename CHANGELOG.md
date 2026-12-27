@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `python -m homeroster apply-language <app>` applies each person's language again to their existing accounts in one app.
 - New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`): the form has a box
   for `phone`, `laptop` and `tv`, and a field for any other name. A configuration with `default_device: phone` gets both too.
 - Welcome e-mail: the WireGuard file of each device is attached (`vpn_phone.conf`, `vpn_laptop.conf`), with buttons to
@@ -41,6 +42,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Jellyfin accounts start films with the audio in the person's language and without subtitles, forced ones included.
+  Existing accounts: `python -m homeroster apply-language jellyfin`.
 - E-mails are sent by "Alex's server" when `mail.from_name` is empty or only the owner's name, and their subjects no
   longer repeat it: "VPN access for laptop", "Your password", "New app: Immich".
 - Welcome e-mail: the install buttons and the VPN files are tiles of the same size, two per row, and people who may use

@@ -131,7 +131,7 @@
     "slug_hint": "Laisse vide : prenom_nom, numéroté s'il est déjà pris (camille_durand_2).",
     "email_placeholder": "camille@exemple.fr",
     "email_hint": "Identifiant des applis qui se connectent par e-mail, et adresse de l'e-mail de bienvenue.",
-    "language_hint": "Langue des e-mails envoyés à cette personne.",
+    "language_hint": "Langue de ses e-mails et, si l'application le permet, de ses comptes (Jellyfin : audio).",
     "device_preview": "Appareil VPN :",
     "slug_placeholder": "prenom_nom",
     "password_lead": "Le même pour toutes ses applis. Il pourra le changer ensuite.",

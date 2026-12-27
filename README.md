@@ -365,11 +365,24 @@ automatically. A test checks that every file has the same keys and placeholders.
 
 A person's language also reaches their app accounts when the app stores one: **Seerr** (interface language,
 and the streaming country: `en` → US, `fr` → FR…, changed with its `regions` option, e.g. `en=GB`),
-**Jellyfin** (preferred audio and subtitle language; its interface language is chosen in each Jellyfin app) and
+**Jellyfin** (audio in their language and no subtitles; its interface language is chosen in each Jellyfin app) and
 **Nextcloud** (language and regional format, with the `language` endpoints of the YAML example). Changing it on
 their page updates them too. **Home Assistant** gets it when the account is created (only the user may change it
 afterwards, from their profile). Immich and Open WebUI keep the language in the browser, so there is nothing to
 set: their server-wide default (Open WebUI's `DEFAULT_LOCALE`) applies.
+
+To apply it again to the accounts that already exist in one app (it replaces the audio and subtitle settings people
+chose themselves in Jellyfin), with Docker:
+
+```bash
+docker exec homeroster python -m homeroster apply-language jellyfin
+```
+
+or on the Proxmox VE node (`<ID>`: HomeRoster's container):
+
+```bash
+pct exec <ID> -- bash /opt/homeroster/scripts/proxmox/cli.sh apply-language jellyfin
+```
 
 ## 🎟️ Seerr permissions
 
