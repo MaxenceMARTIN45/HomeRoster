@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar %}
+{% block title %}{{ t('announce.new') }}{% endblock %}
+{% block content %}
+{# (name, text put before and after the selection, on a line of its own) #}
+{% set tools = [('bold', '**', '**', 0), ('heading', '## ', '', 1), ('card', '### ✨ ', '\n…', 1), ('list', '- ', '', 1),
+                ('note', '> ', '', 1), ('link', '[', '](https://)', 0), ('button', '[', '](https://)', 1)] %}
+<a class="btn ghost sm" href="/announcements">{{ icon('chevron-left', 'sm') }}{{ t('announce.title') }}</a>
+<div class="topbar"><div class="title"><h1>{{ t('announce.new') }}</h1><p class="muted small">{{ t('announce.lead') }}</p></div></div>
+{% if error %}<div class="flash error" role="alert">{{ icon('alert') }}<span>{{ error }}</span></div>
+{% elif not mail_ready %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.no_smtp') }} <a href="/services">{{ t('nav.services') }}</a></span></div>{% endif %}
+
+<form method="post" action="/announcements" id="announcement" class="stack" data-confirm="" data-confirm-many="{{ t('announce.confirm') }}" {{ 'data-fresh' if fresh }}>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
+  <div class="composer">
+    <div class="card">
+      <div class="field">
+        <label for="kind">{{ t('announce.kind') }}</label>
+        <select id="kind" name="kind">
+          {% for id, k in kinds.items() %}
+          <option value="{{ id }}" data-starter="{{ t('announce.start_' ~ id) if k.starter }}" {{ 'selected' if id == kind }}>{{ k.emoji }} {{ t('announce.kind_' ~ id) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="subject">{{ t('announce.subject') }}</label>
+        <input type="text" id="subject" name="subject" value="{{ subject }}" maxlength="{{ max_subject }}" required>
+      </div>
+      <div class="field">
+        <label for="body">{{ t('announce.body') }}</label>
+        <div class="tools">
+          {% for id, before, after, line in tools %}
+          <button class="btn sm" type="button" data-insert="{{ before }}" data-after="{{ after }}" {{ 'data-line' if line }}>{{ t('announce.tool_' ~ id) }}</button>
+          {% endfor %}
+          <button class="btn sm" type="button" data-insert="{name}" data-plain>{{ t('announce.tool_name') }}</button>
+          <label class="btn sm">{{ icon('photo', 'sm') }}{{ t('announce.tool_image') }}<input class="sr-only" type="file" id="image" accept="image/*" multiple></label>
+        </div>
+        <textarea class="prose" id="body" name="body" maxlength="{{ max_body }}" required>{{ '\n' ~ body }}</textarea>
+        <span class="error-text" id="image-error" hidden></span>
+        <span class="hint">{{ t('announce.body_hint') }}</span>
+      </div>
+    </div>
+    <div class="card preview">
+      <div class="card-head"><h2>{{ t('announce.preview') }}</h2><span class="faint" id="preview-error" hidden>{{ t('js.load_error') }}</span></div>
+      <iframe id="preview" src="/announcements/preview" title="{{ t('announce.preview') }}"></iframe>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>{{ t('announce.recipients') }}</h2><p class="faint sub">{{ t('announce.recipients_lead') }}</p></div><span class="chip accent" id="selected"></span></div>
+    <div class="tools mb-12">
+      <button class="btn sm" type="button" data-pick="*">{{ t('announce.all') }}</button>
+      <button class="btn sm" type="button" data-pick="">{{ t('announce.nobody') }}</button>
+      {% for app in apps.values() %}<button class="btn sm" type="button" data-pick="{{ app.id }}">{{ app.label }}</button>{% endfor %}
+    </div>
+    <div class="recipients">
+      {% for r in people %}
+      <label class="check recipient {{ 'unavailable' if not r.p.email }}">
+        <input type="checkbox" name="people" value="{{ r.p.id }}" data-apps="{{ r.apps|join(' ') }}" {{ 'checked' if r.checked }} {{ 'disabled' if not r.p.email }}>
+        {{ avatar((r.p.display_name ~ ' ' ~ r.p.last_name)|trim) }}
+        <span class="grow"><span class="name">{{ r.p.display_name }} {{ r.p.last_name }}</span><span class="faint">{{ r.p.email or t('errors.no_email') }}</span></span>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="field mt-16">
+      <label for="extra">{{ t('announce.extra') }}</label>
+      <input type="text" id="extra" name="extra" value="{{ extra }}" autocapitalize="off" spellcheck="false" placeholder="julia@example.com, Sam &lt;sam@example.com&gt;">
+      <span class="hint">{{ t('announce.extra_hint') }}</span>
+    </div>
+  </div>
+
+  <div class="btn-row end">
+    <span class="hint grow" id="test-result" role="status"></span>
+    <button class="btn" type="button" id="send-test" {{ 'disabled' if not mail_ready }}>{{ icon('mail') }}{{ t('announce.test') }}</button>
+    <button class="btn primary" type="submit" {{ 'disabled' if not mail_ready }}>{{ icon('send') }}{{ t('announce.send') }}</button>
+  </div>
+</form>
+{% endblock %}

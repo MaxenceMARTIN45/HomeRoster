@@ -37,7 +37,8 @@
     "accounts": "Zu verknüpfende Konten",
     "apps": "Apps",
     "services": "Dienste",
-    "more_short": "Mehr"
+    "more_short": "Mehr",
+    "announcements": "Ankündigungen"
   },
   "auth": {
     "admin_only": "Server von {owner} · nur für Admins",
@@ -349,7 +350,8 @@
     "login_passkey": "Mit Fingerabdruck angemeldet",
     "passkey_added": "Fingerabdruck-Gerät hinzugefügt",
     "passkey_removed": "Fingerabdruck-Gerät entfernt",
-    "password_sent": "Passwort per E-Mail gesendet"
+    "password_sent": "Passwort per E-Mail gesendet",
+    "announcement_sent": "Ankündigung gesendet"
   },
   "settings": {
     "title": "Einstellungen",
@@ -546,7 +548,8 @@
     "erase_wait": "Genau lesen… {s} s",
     "copied": "Kopiert",
     "passkey_cancelled": "Abgebrochen.",
-    "passkey_error": "Dieses Gerät konnte den Fingerabdruck nicht verwenden."
+    "passkey_error": "Dieses Gerät konnte den Fingerabdruck nicht verwenden.",
+    "image_error": "dieses Bild kann nicht verwendet werden (PNG oder JPEG, höchstens 3 MB)"
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nSchlüssel: {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "{name} entfernen? Es fragt wieder nach dem 2FA-Code.",
     "none": "Noch kein Gerät: Die nächste Anmeldung mit deinem Code bietet an, es hinzuzufügen.",
     "add_here": "Fingerabdruck auf diesem Gerät verwenden"
+  },
+  "announce": {
+    "title": "Ankündigungen",
+    "lead": "Schreib allen auf einmal: Jede Person bekommt ihre eigene E-Mail.",
+    "new": "Neue Nachricht",
+    "none": "Noch nichts gesendet",
+    "none_lead": "Informiere deine Leute über Neuigkeiten, eine Wartung oder etwas anderes.",
+    "kind": "Art der Nachricht",
+    "kind_news": "Neuigkeiten",
+    "kind_maintenance": "Wartung",
+    "kind_message": "Nachricht",
+    "subject": "Betreff",
+    "body": "Inhalt",
+    "body_hint": "Eine leere Zeile beginnt einen neuen Absatz. Bilder lassen sich hier auch einfügen oder ablegen. {name} wird zum Vornamen jeder Person.",
+    "tool_bold": "Fett",
+    "tool_heading": "Überschrift",
+    "tool_card": "Karte",
+    "tool_list": "Liste",
+    "tool_note": "Hinweis",
+    "tool_link": "Link",
+    "tool_button": "Schaltfläche",
+    "tool_name": "Vorname",
+    "tool_image": "Bild",
+    "preview": "Vorschau",
+    "recipients": "Empfänger",
+    "recipients_lead": "Eine eigene E-Mail pro Person: Niemand sieht die anderen oder ihre Adressen.",
+    "all": "Alle",
+    "nobody": "Niemand",
+    "extra": "Weitere Adressen",
+    "extra_hint": "Für Personen, die nicht in HomeRoster sind, durch Kommas getrennt.",
+    "test": "Test an mich senden",
+    "send": "Senden",
+    "confirm": "Zu sendende E-Mails: {n}. Jetzt senden?",
+    "no_smtp": "E-Mail ist noch nicht eingerichtet: Trage die SMTP-Einstellungen auf dieser Seite ein:",
+    "empty_message": "Schreib zuerst einen Betreff und einen Inhalt.",
+    "bad_address": "Keine gültige E-Mail-Adresse: {items}",
+    "no_recipient": "Wähle mindestens einen Empfänger.",
+    "bad_image": "Dieses Bild kann nicht verwendet werden: PNG oder JPEG, höchstens 3 MB.",
+    "already_sent": "Diese Nachricht wurde bereits gesendet.",
+    "missing": "Diese Nachricht existiert nicht.",
+    "still_sending": "Sie wird noch gesendet.",
+    "deleted": "Nachricht aus dem Verlauf gelöscht.",
+    "sent_count": "{sent} von {total} gesendet",
+    "retry": "An die übrigen senden ({n})",
+    "reuse": "Wiederverwenden",
+    "delete": "Aus dem Verlauf löschen",
+    "delete_confirm": "Diese Nachricht und ihre Empfängerliste aus dem Verlauf löschen? Bereits gesendete E-Mails bleiben in den Postfächern.",
+    "start_news": "Hallo {name},\n\nes gibt Neues auf dem Server! Das ändert sich für dich.\n\n### 🎬 Erste Neuigkeit\nWas sie kann und warum sie dir gefallen wird.\n\n### 📸 Zweite Neuigkeit\nWie du sie benutzt, in ein oder zwei Sätzen.\n\nViel Spaß!",
+    "start_maintenance": "Hallo {name},\n\nder Server ist wegen Wartung nicht erreichbar:\n\n> 🗓️ **Samstag, von 22 Uhr bis Mitternacht**\n\nDie Apps öffnen sich in dieser Zeit nicht. Du musst nichts tun: Alles kommt von selbst zurück."
   }
 }

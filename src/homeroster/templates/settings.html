@@ -5,6 +5,7 @@
 <div class="topbar"><div class="title"><h1>{{ t('settings.title') }}</h1><p class="muted small">{{ t('settings.signed_in_as') }} <strong>{{ admin.username }}</strong></p></div></div>
 
 <nav class="card nav-list mobile-only" aria-label="{{ t('nav.label') }}">
+  <a href="/announcements">{{ icon('send') }}{{ t('nav.announcements') }}{{ icon('chevron-right', 'sm') }}</a>
   <a href="/services">{{ icon('shield') }}{{ t('nav.services') }}{{ icon('chevron-right', 'sm') }}</a>
   <a href="/accounts">{{ icon('link') }}{{ t('nav.accounts') }}{{ icon('chevron-right', 'sm') }}</a>
   <a href="/activity">{{ icon('list') }}{{ t('nav.activity') }}{{ icon('chevron-right', 'sm') }}</a>

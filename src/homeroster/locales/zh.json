@@ -37,7 +37,8 @@
     "accounts": "待关联账户",
     "apps": "应用",
     "services": "服务",
-    "more_short": "更多"
+    "more_short": "更多",
+    "announcements": "公告"
   },
   "auth": {
     "admin_only": "{owner} 的服务器 · 仅限管理员",
@@ -349,7 +350,8 @@
     "login_passkey": "使用指纹登录",
     "passkey_added": "已添加指纹设备",
     "passkey_removed": "已移除指纹设备",
-    "password_sent": "已通过邮件发送密码"
+    "password_sent": "已通过邮件发送密码",
+    "announcement_sent": "公告已发送"
   },
   "settings": {
     "title": "设置",
@@ -546,7 +548,8 @@
     "erase_wait": "请仔细阅读… {s} 秒",
     "copied": "已复制",
     "passkey_cancelled": "已取消。",
-    "passkey_error": "此设备无法使用指纹。"
+    "passkey_error": "此设备无法使用指纹。",
+    "image_error": "无法使用此图片(PNG 或 JPEG,最大 3 MB)"
   },
   "vpn": {
     "invite_server_key": "服务器：{server}\n密钥：{secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "移除 {name}？它将再次要求 2FA 验证码。",
     "none": "暂无设备：下次用验证码登录时会提示添加。",
     "add_here": "在此设备上使用指纹"
+  },
+  "announce": {
+    "title": "公告",
+    "lead": "一次写给所有人:每个人都会收到单独的邮件。",
+    "new": "新消息",
+    "none": "尚未发送任何内容",
+    "none_lead": "向您的用户介绍新功能、计划维护或其他事项。",
+    "kind": "消息类型",
+    "kind_news": "新功能",
+    "kind_maintenance": "维护",
+    "kind_message": "消息",
+    "subject": "主题",
+    "body": "内容",
+    "body_hint": "空行表示新段落。也可以将图片粘贴或拖放到此处。{name} 会替换为每个人的名字。",
+    "tool_bold": "粗体",
+    "tool_heading": "标题",
+    "tool_card": "卡片",
+    "tool_list": "列表",
+    "tool_note": "提示框",
+    "tool_link": "链接",
+    "tool_button": "按钮",
+    "tool_name": "名字",
+    "tool_image": "图片",
+    "preview": "预览",
+    "recipients": "收件人",
+    "recipients_lead": "每人一封单独的邮件:没有人能看到其他收件人或其地址。",
+    "all": "所有人",
+    "nobody": "清空",
+    "extra": "其他地址",
+    "extra_hint": "用于不在 HomeRoster 中的人,以逗号分隔。",
+    "test": "给我发送测试",
+    "send": "发送",
+    "confirm": "待发送邮件:{n}。现在发送吗?",
+    "no_smtp": "邮件尚未配置:请在此页面填写 SMTP 设置:",
+    "empty_message": "请先填写主题和内容。",
+    "bad_address": "无效的邮箱地址:{items}",
+    "no_recipient": "请至少选择一位收件人。",
+    "bad_image": "无法使用此图片:仅限 PNG 或 JPEG,最大 3 MB。",
+    "already_sent": "此消息已发送过。",
+    "missing": "此消息不存在。",
+    "still_sending": "仍在发送中。",
+    "deleted": "已从历史记录中删除消息。",
+    "sent_count": "已发送 {sent}/{total}",
+    "retry": "发送给剩余的人({n})",
+    "reuse": "再次使用",
+    "delete": "从历史记录中删除",
+    "delete_confirm": "从历史记录中删除此消息及其收件人列表?已发送的邮件仍会保留在对方邮箱中。",
+    "start_news": "{name},你好!\n\n服务器有新内容了!以下是为你带来的变化。\n\n### 🎬 第一项新功能\n它的作用,以及你会喜欢它的原因。\n\n### 📸 第二项新功能\n用一两句话说明如何使用。\n\n祝使用愉快!",
+    "start_maintenance": "{name},你好!\n\n服务器将停机维护:\n\n> 🗓️ **周六 22:00 至午夜**\n\n在此期间应用将无法打开。你无需任何操作:一切会自动恢复。"
   }
 }

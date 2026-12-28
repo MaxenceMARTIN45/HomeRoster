@@ -34,6 +34,7 @@ SHOTS = [
     ("desktop-new-person", "desktop", "/people/new", False, 0),
     ("desktop-creation", "desktop", "/jobs/demo-job", True, 0),
     ("desktop-person", "desktop", "/__demo/p/julia", False, 0),
+    ("desktop-announcement", "desktop", "/announcements/new?reuse=1", False, 0),
     ("desktop-status", "desktop", "/status", True, 0),
     ("desktop-services", "desktop", "/settings/services", False, 0),
     ("desktop-settings", "desktop", "/settings", True, 0),

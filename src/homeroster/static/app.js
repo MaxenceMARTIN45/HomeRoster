@@ -466,6 +466,162 @@
   openTarget();
   window.addEventListener("hashchange", openTarget);
 
+  /* --- Announcements: live preview, formatting buttons, pictures, recipients -------------------------------------------- */
+  const DRAFT = "homeroster-announcement";
+  const composer = $("#announcement");
+  if (composer) {
+    const { kind, subject, body, extra, csrf } = composer.elements;
+    const frame = $("#preview"), send = (url, fields) => {
+      const data = new FormData();
+      Object.entries({ csrf: csrf.value, ...fields }).forEach(([k, v]) => data.append(k, v));
+      return fetch(url, { method: "POST", body: data, credentials: "same-origin" });
+    };
+    const message = () => ({ kind: kind.value, subject: subject.value, body: body.value });
+
+    // The frame stays loaded (its page allows the inline styles of e-mails): replacing its content neither blinks nor scrolls.
+    let last = 0, timer = null;
+    const preview = async () => {
+      const n = ++last;
+      let html = null;
+      try {
+        const r = await send("/announcements/preview", message());
+        if (r.ok && !r.redirected) html = await r.text();
+      } catch (_) { /* offline */ }
+      if (n !== last) return;  // an older answer arriving late
+      $("#preview-error").hidden = html !== null;
+      if (html !== null) frame.contentDocument.documentElement.innerHTML = html;
+    };
+    const changed = () => {
+      try { localStorage.setItem(DRAFT, JSON.stringify({ ...message(), extra: extra.value })); } catch (_) { /* storage blocked */ }
+      clearTimeout(timer);
+      timer = setTimeout(preview, 250);
+    };
+
+    // An unfinished message (closed tab, expired session) comes back.
+    if (composer.hasAttribute("data-fresh")) {
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT));
+        if (draft && (draft.subject || draft.body)) ["kind", "subject", "body", "extra"].forEach((k) => { composer.elements[k].value = draft[k]; });
+      } catch (_) { /* none, or storage blocked */ }
+    }
+    [subject, body, extra].forEach((field) => field.addEventListener("input", changed));
+    const starters = Array.from(kind.options, (o) => o.dataset.starter.trim());
+    kind.addEventListener("change", () => {
+      const starter = kind.selectedOptions[0].dataset.starter;
+      if (!body.value.trim() || starters.includes(body.value.trim())) body.value = starter;  // never over the admin's own text
+      changed();
+    });
+    // Links must not open inside the frame.
+    const ready = () => { frame.contentDocument.addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); }); preview(); };
+    if (frame.contentDocument && frame.contentDocument.readyState === "complete" && frame.contentDocument.URL !== "about:blank") ready();
+    frame.addEventListener("load", ready);
+
+    // insertText keeps Ctrl+Z working, unlike changing the value.
+    const insert = (text, selectFrom, selectTo) => {
+      body.focus();
+      const at = body.selectionStart;
+      if (!document.execCommand("insertText", false, text)) { body.setRangeText(text, at, body.selectionEnd, "end"); changed(); }
+      if (selectFrom !== undefined) body.setSelectionRange(at + selectFrom, at + selectTo);
+    };
+    const lineBreaks = () => {
+      const before = body.value.slice(0, body.selectionStart);
+      return !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+    };
+    $$("[data-insert]", composer).forEach((btn) => btn.addEventListener("click", () => {
+      const start = btn.dataset.insert, end = btn.dataset.after || "";
+      if (btn.hasAttribute("data-plain")) return insert(start);
+      const gap = btn.hasAttribute("data-line") ? lineBreaks() : "";
+      const text = body.value.slice(body.selectionStart, body.selectionEnd) || btn.textContent.trim();
+      const from = gap.length + start.length, url = end.indexOf("https://");
+      if (url < 0) insert(gap + start + text + end, from, from + text.length);
+      else insert(gap + start + text + end, from + text.length + url, from + text.length + url + 8);  // the address to type
+    }));
+
+    // Pictures: shrunk here to twice the width of the e-mail, then attached to it (the server is not on the internet).
+    const shrink = async (file) => {
+      const picture = await createImageBitmap(file), scale = Math.min(1, 1120 / picture.width, 2400 / picture.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(picture.width * scale)); canvas.height = Math.max(1, Math.round(picture.height * scale));
+      const draw = canvas.getContext("2d");
+      const blob = (type) => new Promise((done) => canvas.toBlob(done, type, 0.86));
+      draw.drawImage(picture, 0, 0, canvas.width, canvas.height);
+      if (file.type !== "image/jpeg") {  // PNG keeps transparency and sharp text, unless it is a heavy photo
+        const png = await blob("image/png");
+        if (png.size < 600000) return png;
+      }
+      draw.globalCompositeOperation = "destination-over";
+      draw.fillStyle = "#ffffff"; draw.fillRect(0, 0, canvas.width, canvas.height);
+      return blob("image/jpeg");
+    };
+    const addImages = async (files) => {
+      const error = $("#image-error");
+      error.hidden = true;
+      for (const file of files) {
+        try {
+          const r = await send("/announcements/images", { file: await shrink(file) });
+          const answer = await r.json();
+          if (!answer.id) throw new Error(answer.error);
+          const name = file.name.replace(/\.[^.]*$/, "").replace(/[[\]\n]/g, " ").trim();
+          insert(`${lineBreaks()}![${name}](image:${answer.id})\n\n`);
+        } catch (_) {
+          error.textContent = `${file.name} : ${t("image_error", "this picture cannot be used")}`;
+          error.hidden = false;
+        }
+      }
+    };
+    const pictures = (transfer) => Array.from(transfer ? transfer.files : []).filter((f) => f.type.startsWith("image/"));
+    $("#image").addEventListener("change", async (e) => { await addImages(Array.from(e.target.files)); e.target.value = ""; });
+    body.addEventListener("paste", (e) => { const f = pictures(e.clipboardData); if (f.length) { e.preventDefault(); addImages(f); } });
+    body.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); body.classList.add("dragging"); } });
+    body.addEventListener("dragleave", () => body.classList.remove("dragging"));
+    body.addEventListener("drop", (e) => {
+      body.classList.remove("dragging");
+      if (!e.dataTransfer.files.length) return;
+      e.preventDefault();
+      addImages(pictures(e.dataTransfer));
+    });
+
+    const boxes = $$("input[name=people]", composer);
+    const count = () => {
+      const n = boxes.filter((b) => b.checked).length + extra.value.split(/[,;]/).filter((a) => a.trim()).length;
+      $("#selected").textContent = n;
+      composer.dataset.confirm = composer.dataset.confirmMany.replace("{n}", n);
+    };
+    $$("[data-pick]", composer).forEach((btn) => btn.addEventListener("click", () => {
+      const app = btn.dataset.pick;
+      boxes.forEach((b) => { b.checked = !b.disabled && (app === "*" || (!!app && b.dataset.apps.split(" ").includes(app))); });
+      count();
+    }));
+    boxes.forEach((b) => b.addEventListener("change", count));
+    extra.addEventListener("input", count);
+    count();
+
+    const test = $("#send-test"), result = $("#test-result");
+    test.addEventListener("click", async () => {
+      test.disabled = true;
+      result.textContent = t("running");
+      try { result.textContent = (await (await send("/announcements/test", message())).json()).message; }
+      catch (_) { result.textContent = t("load_error"); }
+      test.disabled = false;
+    });
+  }
+  if (new URLSearchParams(location.search).get("sent") === "1") {  // sent: the draft is no longer needed
+    try { localStorage.removeItem(DRAFT); } catch (_) { /* storage blocked */ }
+    history.replaceState(null, "", location.pathname);
+  }
+  $$("[data-poll]").forEach((box) => {
+    const poll = async () => {
+      if (!$("[data-sending]", box)) return;
+      try {
+        const r = await fetch(box.dataset.poll, { credentials: "same-origin" });
+        if (r.redirected || !r.ok) { location.reload(); return; }
+        box.innerHTML = await r.text();
+      } catch (_) { /* retry below */ }
+      setTimeout(poll, 1000);
+    };
+    setTimeout(poll, 700);
+  });
+
   /* --- Live creation: follow the steps --------------------------------------------------------------------------------- */
   const job = $("#job");
   if (job) {

@@ -84,6 +84,9 @@ And when someone leaves, or loses their phone, you have to undo all of it withou
     <td width="50%" align="center"><img src="docs/assets/screenshots/desktop-status.png" alt="Server status"><br><sub><b>Health of every connected service</b></sub></td>
   </tr>
   <tr>
+    <td colspan="2" align="center"><img src="docs/assets/screenshots/desktop-announcement.png" alt="Announcement editor with the live preview of the e-mail"><br><sub><b>Announcements: write on the left, the e-mail takes shape on the right</b></sub></td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><img src="docs/assets/screenshots/desktop-services.png" alt="Settings, Services"><br><sub><b>VPN, proxy and apps, editable from the interface</b></sub></td>
     <td width="50%" align="center"><img src="docs/assets/screenshots/desktop-settings.png" alt="Settings"><br><sub><b>Settings, with the language picker in the sidebar</b></sub></td>
   </tr>
@@ -268,6 +271,7 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 | Lock or unlock an account | Their page → *Apps* → **Disable account** / **Enable account**: only signing in to the app; their access and data stay (greyed out when the app cannot disable an account) |
 | Add a device (TV, laptop…) | Their page → *VPN devices* → *Add a device* → QR code |
 | Send a device its VPN config | Their page → *VPN devices* → ✉️ → its `.conf` file by e-mail (it holds the private key: only send it to a mailbox you trust) |
+| Tell everybody something new | *Announcements* → write it, watch the e-mail take shape next to it, choose who gets it → **Send** (one separate e-mail per person: nobody sees the others) |
 | Send someone their password | Their page → *Password* → ✉️ (in clear text: only send it to a mailbox you trust) |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |
 | Remove someone | Their page → *Remove* → type their name and your 2FA code |

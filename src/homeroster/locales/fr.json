@@ -37,7 +37,8 @@
     "accounts": "Comptes à rattacher",
     "apps": "Applis",
     "services": "Services",
-    "more_short": "Plus"
+    "more_short": "Plus",
+    "announcements": "Annonces"
   },
   "auth": {
     "admin_only": "Serveur de {owner} · accès réservé à l'administrateur",
@@ -349,7 +350,8 @@
     "login_passkey": "Connexion par empreinte",
     "passkey_added": "Appareil à empreinte ajouté",
     "passkey_removed": "Appareil à empreinte retiré",
-    "password_sent": "Mot de passe envoyé par e-mail"
+    "password_sent": "Mot de passe envoyé par e-mail",
+    "announcement_sent": "Annonce envoyée"
   },
   "settings": {
     "title": "Réglages",
@@ -546,7 +548,8 @@
     "erase_wait": "Lis bien… {s} s",
     "copied": "Copié",
     "passkey_cancelled": "Annulé.",
-    "passkey_error": "Cet appareil n'a pas pu utiliser l'empreinte."
+    "passkey_error": "Cet appareil n'a pas pu utiliser l'empreinte.",
+    "image_error": "cette image ne peut pas être utilisée (PNG ou JPEG, 3 Mo maximum)"
   },
   "vpn": {
     "invite_server_key": "Serveur : {server}\nClé : {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "Retirer {name} ? Il redemandera le code 2FA.",
     "none": "Aucun appareil : la prochaine connexion avec votre code proposera de l'ajouter.",
     "add_here": "Utiliser mon empreinte sur cet appareil"
+  },
+  "announce": {
+    "title": "Annonces",
+    "lead": "Écris à tout le monde d'un coup : chaque personne reçoit son propre e-mail.",
+    "new": "Nouveau message",
+    "none": "Rien d'envoyé pour l'instant",
+    "none_lead": "Annonce une nouveauté, une maintenance ou toute autre chose à tes utilisateurs.",
+    "kind": "Type de message",
+    "kind_news": "Nouveautés",
+    "kind_maintenance": "Maintenance",
+    "kind_message": "Message",
+    "subject": "Objet",
+    "body": "Contenu",
+    "body_hint": "Une ligne vide commence un nouveau paragraphe. Les images peuvent aussi être collées ou déposées ici. {name} devient le prénom de chaque personne.",
+    "tool_bold": "Gras",
+    "tool_heading": "Titre",
+    "tool_card": "Carte",
+    "tool_list": "Liste",
+    "tool_note": "Encadré",
+    "tool_link": "Lien",
+    "tool_button": "Bouton",
+    "tool_name": "Prénom",
+    "tool_image": "Image",
+    "preview": "Aperçu",
+    "recipients": "Destinataires",
+    "recipients_lead": "Un e-mail séparé par personne : personne ne voit les autres ni leurs adresses.",
+    "all": "Tout le monde",
+    "nobody": "Personne",
+    "extra": "Autres adresses",
+    "extra_hint": "Pour des personnes absentes de HomeRoster, séparées par des virgules.",
+    "test": "M'envoyer un test",
+    "send": "Envoyer",
+    "confirm": "E-mails à envoyer : {n}. Envoyer maintenant ?",
+    "no_smtp": "L'e-mail n'est pas encore configuré : remplis les réglages SMTP dans cette page :",
+    "empty_message": "Écris d'abord un objet et un contenu.",
+    "bad_address": "Adresse e-mail invalide : {items}",
+    "no_recipient": "Choisis au moins un destinataire.",
+    "bad_image": "Cette image ne peut pas être utilisée : PNG ou JPEG, 3 Mo maximum.",
+    "already_sent": "Ce message a déjà été envoyé.",
+    "missing": "Ce message n'existe pas.",
+    "still_sending": "L'envoi est encore en cours.",
+    "deleted": "Message supprimé de l'historique.",
+    "sent_count": "{sent} sur {total} envoyés",
+    "retry": "Envoyer à ceux qui restent ({n})",
+    "reuse": "Réutiliser",
+    "delete": "Supprimer de l'historique",
+    "delete_confirm": "Supprimer ce message et sa liste de destinataires de l'historique ? Les e-mails déjà envoyés restent dans leurs boîtes.",
+    "start_news": "Salut {name},\n\nIl y a du nouveau sur le serveur ! Voici ce qui change pour toi.\n\n### 🎬 Première nouveauté\nCe qu'elle fait, et pourquoi elle va te plaire.\n\n### 📸 Deuxième nouveauté\nComment l'utiliser, en une ou deux phrases.\n\nProfite bien !",
+    "start_maintenance": "Salut {name},\n\nLe serveur sera arrêté pour une maintenance :\n\n> 🗓️ **Samedi, de 22 h à minuit**\n\nLes applis ne s'ouvriront pas pendant ce temps. Tu n'as rien à faire : tout reviendra tout seul."
   }
 }
