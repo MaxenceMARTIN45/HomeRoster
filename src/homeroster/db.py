@@ -1,10 +1,12 @@
-"""SQLite storage: admin, sessions, people, grants, linked accounts, erasures, jobs, activity log and settings.
+"""SQLite storage: admin, sessions, people, grants, linked accounts, erasures, jobs, announcements, activity log
+and settings.
 
 The passwords given to people are only stored encrypted (``accounts.password``, see ``vault.py``).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -111,13 +113,35 @@ CREATE TABLE IF NOT EXISTS audit (
     detail TEXT NOT NULL DEFAULT '',
     ok INTEGER NOT NULL DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token TEXT NOT NULL UNIQUE,       -- of the form it was written in: submitted twice, it is only sent once
+    kind TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,               -- light markup, see markup.py
+    created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS announcement_recipients (  -- one row = one e-mail
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    announcement_id INTEGER NOT NULL REFERENCES announcements(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    language TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',  -- pending, sent or failed
+    error TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS announcement_images (  -- pictures added in the editor, in the text as image:<id>
+    id TEXT PRIMARY KEY,              -- start of the sha256 of the data
+    data BLOB NOT NULL,
+    added_at REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
 """
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
 MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
               ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
@@ -334,3 +358,55 @@ def job_get(job_id: str) -> dict | None:
     job["steps"] = json.loads(job["steps"])
     job["result"] = json.loads(job["result"])
     return job
+
+
+# ---------------------------------------------------------------- announcements (messages to the people)
+
+
+def create_announcement(token: str, kind: str, subject: str, body: str,
+                        recipients: list[tuple[str, str, str]]) -> int | None:
+    """``recipients``: (name, e-mail, language). None when this form was already submitted."""
+    with transaction() as conn:
+        if conn.execute("SELECT 1 FROM announcements WHERE token = ?", (token,)).fetchone():
+            return None
+        aid = conn.execute("INSERT INTO announcements(token, kind, subject, body, created_at) VALUES(?, ?, ?, ?, ?)",
+                           (token, kind, subject, body, time.time())).lastrowid
+        conn.executemany("INSERT INTO announcement_recipients(announcement_id, name, email, language) VALUES(?, ?, ?, ?)",
+                         [(aid, *recipient) for recipient in recipients])
+    return aid
+
+
+def announcements() -> list[sqlite3.Row]:
+    return query("""SELECT a.*, COUNT(r.id) AS total, COALESCE(SUM(r.status = 'sent'), 0) AS sent FROM announcements a
+                    LEFT JOIN announcement_recipients r ON r.announcement_id = a.id GROUP BY a.id ORDER BY a.id DESC""")
+
+
+def announcement(announcement_id: int) -> sqlite3.Row | None:
+    return one("SELECT * FROM announcements WHERE id = ?", (announcement_id,))
+
+
+def announcement_recipients(announcement_id: int) -> list[sqlite3.Row]:
+    return query("SELECT * FROM announcement_recipients WHERE announcement_id = ? ORDER BY id", (announcement_id,))
+
+
+def set_recipient_status(recipient_id: int, status: str, error: str = "") -> None:
+    run("UPDATE announcement_recipients SET status = ?, error = ? WHERE id = ?", (status, error[:500], recipient_id))
+
+
+def add_image(data: bytes) -> str:
+    """Store a picture and return its id. Those no announcement uses are forgotten after a month (drafts may use them)."""
+    image_id, now = hashlib.sha256(data).hexdigest()[:20], time.time()
+    run("INSERT INTO announcement_images(id, data, added_at) VALUES(?, ?, ?) "
+        "ON CONFLICT(id) DO UPDATE SET added_at = excluded.added_at", (image_id, data, now))
+    run("DELETE FROM announcement_images WHERE added_at < ? AND NOT EXISTS "
+        "(SELECT 1 FROM announcements WHERE instr(body, 'image:' || announcement_images.id))", (now - 30 * 86400,))
+    return image_id
+
+
+def image(image_id: str) -> bytes | None:
+    row = one("SELECT data FROM announcement_images WHERE id = ?", (image_id,))
+    return row["data"] if row else None
+
+
+def delete_announcement(announcement_id: int) -> None:
+    run("DELETE FROM announcements WHERE id = ?", (announcement_id,))

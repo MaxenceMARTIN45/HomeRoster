@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Announcements: write a message once and e-mail it to everybody, or to the people and extra addresses you choose. The
+  text is on the left and the finished e-mail on the right, updated as you type; pictures are added from the computer,
+  pasted or dropped. Each person gets their own e-mail, so nobody sees the other addresses. A test can be sent to
+  yourself first, and the page of each message shows who got it and sends it again to those left.
 - `python -m homeroster apply-language <app>` applies each person's language again to their existing accounts in one app.
 - New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`): the form has a box
   for `phone`, `laptop` and `tv`, and a field for any other name. A configuration with `default_device: phone` gets both too.

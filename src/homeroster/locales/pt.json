@@ -37,7 +37,8 @@
     "accounts": "Contas a associar",
     "apps": "Apps",
     "services": "Serviços",
-    "more_short": "Mais"
+    "more_short": "Mais",
+    "announcements": "Anúncios"
   },
   "auth": {
     "admin_only": "Servidor de {owner} · só administrador",
@@ -349,7 +350,8 @@
     "login_passkey": "Entrada com impressão digital",
     "passkey_added": "Dispositivo com impressão digital adicionado",
     "passkey_removed": "Dispositivo com impressão digital removido",
-    "password_sent": "Senha enviada por e-mail"
+    "password_sent": "Senha enviada por e-mail",
+    "announcement_sent": "Anúncio enviado"
   },
   "settings": {
     "title": "Configurações",
@@ -546,7 +548,8 @@
     "erase_wait": "Leia com atenção… {s} s",
     "copied": "Copiado",
     "passkey_cancelled": "Cancelado.",
-    "passkey_error": "Este dispositivo não conseguiu usar a impressão digital."
+    "passkey_error": "Este dispositivo não conseguiu usar a impressão digital.",
+    "image_error": "esta imagem não pode ser usada (PNG ou JPEG, 3 MB no máximo)"
   },
   "vpn": {
     "invite_server_key": "Servidor: {server}\nChave: {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "Remover {name}? Voltará a pedir o código 2FA.",
     "none": "Nenhum dispositivo: a próxima entrada com o código propõe adicioná-lo.",
     "add_here": "Usar a minha impressão digital neste dispositivo"
+  },
+  "announce": {
+    "title": "Anúncios",
+    "lead": "Escreva a todos de uma vez: cada pessoa recebe o seu próprio e-mail.",
+    "new": "Nova mensagem",
+    "none": "Nada enviado ainda",
+    "none_lead": "Anuncie uma novidade, uma manutenção ou qualquer outra coisa aos seus utilizadores.",
+    "kind": "Tipo de mensagem",
+    "kind_news": "Novidades",
+    "kind_maintenance": "Manutenção",
+    "kind_message": "Mensagem",
+    "subject": "Assunto",
+    "body": "Conteúdo",
+    "body_hint": "Uma linha vazia inicia um novo parágrafo. As imagens também podem ser coladas ou largadas aqui. {name} torna-se o nome de cada pessoa.",
+    "tool_bold": "Negrito",
+    "tool_heading": "Título",
+    "tool_card": "Cartão",
+    "tool_list": "Lista",
+    "tool_note": "Nota",
+    "tool_link": "Link",
+    "tool_button": "Botão",
+    "tool_name": "Nome",
+    "tool_image": "Imagem",
+    "preview": "Pré-visualização",
+    "recipients": "Destinatários",
+    "recipients_lead": "Um e-mail separado por pessoa: ninguém vê os outros nem os seus endereços.",
+    "all": "Todos",
+    "nobody": "Ninguém",
+    "extra": "Outros endereços",
+    "extra_hint": "Para pessoas que não estão no HomeRoster, separados por vírgulas.",
+    "test": "Enviar-me um teste",
+    "send": "Enviar",
+    "confirm": "E-mails a enviar: {n}. Enviar agora?",
+    "no_smtp": "O e-mail ainda não está configurado: preencha as definições SMTP nesta página:",
+    "empty_message": "Escreva primeiro um assunto e um conteúdo.",
+    "bad_address": "Endereço de e-mail inválido: {items}",
+    "no_recipient": "Escolha pelo menos um destinatário.",
+    "bad_image": "Esta imagem não pode ser usada: PNG ou JPEG, 3 MB no máximo.",
+    "already_sent": "Esta mensagem já foi enviada.",
+    "missing": "Esta mensagem não existe.",
+    "still_sending": "Ainda está a ser enviada.",
+    "deleted": "Mensagem eliminada do histórico.",
+    "sent_count": "{sent} de {total} enviados",
+    "retry": "Enviar aos que faltam ({n})",
+    "reuse": "Reutilizar",
+    "delete": "Eliminar do histórico",
+    "delete_confirm": "Eliminar esta mensagem e a sua lista de destinatários do histórico? Os e-mails já enviados ficam nas caixas de correio.",
+    "start_news": "Olá {name},\n\nHá novidades no servidor! Veja o que muda para si.\n\n### 🎬 Primeira novidade\nO que faz e porque vai gostar.\n\n### 📸 Segunda novidade\nComo usá-la, em uma ou duas frases.\n\nAproveite!",
+    "start_maintenance": "Olá {name},\n\nO servidor estará parado para manutenção:\n\n> 🗓️ **Sábado, das 22h à meia-noite**\n\nAs apps não abrirão durante esse tempo. Não precisa de fazer nada: tudo voltará sozinho."
   }
 }

@@ -37,7 +37,8 @@
     "accounts": "Account da collegare",
     "apps": "App",
     "services": "Servizi",
-    "more_short": "Altro"
+    "more_short": "Altro",
+    "announcements": "Annunci"
   },
   "auth": {
     "admin_only": "Server di {owner} · solo amministratore",
@@ -349,7 +350,8 @@
     "login_passkey": "Accesso con impronta",
     "passkey_added": "Dispositivo con impronta aggiunto",
     "passkey_removed": "Dispositivo con impronta rimosso",
-    "password_sent": "Password inviata via e-mail"
+    "password_sent": "Password inviata via e-mail",
+    "announcement_sent": "Annuncio inviato"
   },
   "settings": {
     "title": "Impostazioni",
@@ -546,7 +548,8 @@
     "erase_wait": "Leggi bene… {s} s",
     "copied": "Copiato",
     "passkey_cancelled": "Annullato.",
-    "passkey_error": "Questo dispositivo non ha potuto usare l'impronta."
+    "passkey_error": "Questo dispositivo non ha potuto usare l'impronta.",
+    "image_error": "questa immagine non può essere usata (PNG o JPEG, massimo 3 MB)"
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nChiave: {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "Rimuovere {name}? Chiederà di nuovo il codice 2FA.",
     "none": "Nessun dispositivo: il prossimo accesso con il codice proporrà di aggiungerlo.",
     "add_here": "Usa la mia impronta su questo dispositivo"
+  },
+  "announce": {
+    "title": "Annunci",
+    "lead": "Scrivi a tutti in una volta: ogni persona riceve la propria e-mail.",
+    "new": "Nuovo messaggio",
+    "none": "Ancora nessun invio",
+    "none_lead": "Annuncia una novità, una manutenzione o qualsiasi altra cosa ai tuoi utenti.",
+    "kind": "Tipo di messaggio",
+    "kind_news": "Novità",
+    "kind_maintenance": "Manutenzione",
+    "kind_message": "Messaggio",
+    "subject": "Oggetto",
+    "body": "Contenuto",
+    "body_hint": "Una riga vuota inizia un nuovo paragrafo. Le immagini si possono anche incollare o trascinare qui. {name} diventa il nome di ogni persona.",
+    "tool_bold": "Grassetto",
+    "tool_heading": "Titolo",
+    "tool_card": "Scheda",
+    "tool_list": "Elenco",
+    "tool_note": "Nota",
+    "tool_link": "Link",
+    "tool_button": "Pulsante",
+    "tool_name": "Nome",
+    "tool_image": "Immagine",
+    "preview": "Anteprima",
+    "recipients": "Destinatari",
+    "recipients_lead": "Un'e-mail separata per persona: nessuno vede gli altri né i loro indirizzi.",
+    "all": "Tutti",
+    "nobody": "Nessuno",
+    "extra": "Altri indirizzi",
+    "extra_hint": "Per persone che non sono in HomeRoster, separati da virgole.",
+    "test": "Inviami una prova",
+    "send": "Invia",
+    "confirm": "E-mail da inviare: {n}. Inviare ora?",
+    "no_smtp": "L'e-mail non è ancora configurata: compila le impostazioni SMTP in questa pagina:",
+    "empty_message": "Scrivi prima un oggetto e un contenuto.",
+    "bad_address": "Indirizzo e-mail non valido: {items}",
+    "no_recipient": "Scegli almeno un destinatario.",
+    "bad_image": "Questa immagine non può essere usata: PNG o JPEG, massimo 3 MB.",
+    "already_sent": "Questo messaggio è già stato inviato.",
+    "missing": "Questo messaggio non esiste.",
+    "still_sending": "L'invio è ancora in corso.",
+    "deleted": "Messaggio eliminato dalla cronologia.",
+    "sent_count": "{sent} di {total} inviati",
+    "retry": "Invia a chi manca ({n})",
+    "reuse": "Riutilizza",
+    "delete": "Elimina dalla cronologia",
+    "delete_confirm": "Eliminare questo messaggio e il suo elenco di destinatari dalla cronologia? Le e-mail già inviate restano nelle loro caselle.",
+    "start_news": "Ciao {name},\n\nci sono novità sul server! Ecco cosa cambia per te.\n\n### 🎬 Prima novità\nCosa fa e perché ti piacerà.\n\n### 📸 Seconda novità\nCome usarla, in una o due frasi.\n\nBuon divertimento!",
+    "start_maintenance": "Ciao {name},\n\nil server sarà fermo per manutenzione:\n\n> 🗓️ **Sabato, dalle 22 a mezzanotte**\n\nLe app non si apriranno in quel periodo. Non devi fare nulla: tutto tornerà da solo."
   }
 }

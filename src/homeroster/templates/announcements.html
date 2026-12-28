@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}{{ t('announce.title') }}{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="title"><h1>{{ t('announce.title') }}</h1><p class="muted small">{{ t('announce.lead') }}</p></div>
+  <a class="btn primary" href="/announcements/new">{{ icon('edit') }}<span>{{ t('announce.new') }}</span></a>
+</div>
+{% if not mail_ready %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.no_smtp') }} <a href="/services">{{ t('nav.services') }}</a></span></div>{% endif %}
+<div class="card">
+  {% if rows %}
+  <div class="people">
+    {% for a in rows %}
+    <a class="person-row" href="/announcements/{{ a.id }}">
+      <span class="device-icon">{{ kinds[a.kind].emoji if a.kind in kinds else '💬' }}</span>
+      <div class="meta">
+        <div class="name">{{ a.subject }}</div>
+        <div class="faint">{{ a.created_at|date }}</div>
+      </div>
+      <span class="chip {{ 'ok' if a.sent == a.total else '' if is_sending(a.id) else 'warn' }}">{{ icon('mail') }}{{ a.sent }}/{{ a.total }}</span>
+      {{ icon('chevron-right', 'chev') }}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="icon-wrap">{{ icon('send', 'lg') }}</div>
+    <h2>{{ t('announce.none') }}</h2>
+    <p class="muted">{{ t('announce.none_lead') }}</p>
+    <a class="btn primary" href="/announcements/new">{{ icon('edit') }}{{ t('announce.new') }}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

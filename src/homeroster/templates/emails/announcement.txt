@@ -1,0 +1,5 @@
+{{ subject }}
+
+{{ body_text }}
+
+{{ t('email.welcome.help', owner=owner) }}

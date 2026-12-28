@@ -1,0 +1,155 @@
+"""Announcements: the markup, one e-mail per recipient, the choice of recipients, pictures, retries."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+
+from homeroster import db, markup
+from homeroster.core import announcements as core
+from homeroster.providers.mail import smtp
+from test_web import _client, _csrf, _setup
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + (300).to_bytes(4, "big") + (200).to_bytes(4, "big") + b"\x08\x06\0\0\0"
+
+
+@pytest.fixture(autouse=True)
+def _no_pause(monkeypatch):
+    monkeypatch.setattr(core, "PAUSE", 0)
+
+
+def _people() -> dict[str, int]:
+    return {"alex": db.create_person("alex", "Alex", "alex@example.com", "en", True),
+            "julia": db.create_person("julia", "Julia", "julia@example.com", "fr"),
+            "sam": db.create_person("sam", "Sam", "sam@example.com", "en"),
+            "zoe": db.create_person("zoe", "Zoé")}                                     # no address
+
+
+def _form(client, **fields) -> dict:
+    page = client.get("/announcements/new").text
+    return {"csrf": _csrf(page), "token": page.split('name="token" value="')[1].split('"')[0], "kind": "news",
+            "subject": "Collections", "body": "Hi {name}!", **fields}
+
+
+def _wait(aid: int) -> None:
+    for _ in range(200):
+        if not core.is_sending(aid) and all(r["status"] != "pending" for r in db.announcement_recipients(aid)):
+            return
+        time.sleep(0.02)
+    raise AssertionError("still sending")
+
+
+def test_markup_blocks():
+    blocks = markup.parse("Hello\nyou\n\n## News\n### 🎬 Collections\n\nAll the films\n- one\n- two\n\nAfter\n\n> note\n> more\n---\n"
+                          "[Open](https://a.example/x)\n![Pic](image:0af1)\n3. three\n4. four")
+    assert [b["type"] for b in blocks] == ["text", "heading", "card", "text", "note", "rule", "button", "image", "list"]
+    assert blocks[0]["lines"] == ["Hello", "you"] and blocks[4]["lines"] == ["note", "more"]
+    assert blocks[2]["emoji"] == "🎬" and [b["type"] for b in blocks[2]["blocks"]] == ["text", "list"]
+    assert blocks[8]["ordered"] and blocks[8]["start"] == 3 and blocks[8]["items"] == ["three", "four"]
+    assert "Open: https://a.example/x" in markup.plain(blocks) and "image:" not in markup.plain(blocks)
+
+
+def test_markup_is_escaped_and_only_links_to_the_web():
+    html = str(markup.inline('<img src=x> **a <b>** *i* `<c>` [x](javascript:alert) [y](https://e.example/"onclick=1) https://f.example/a_b.'))
+    assert "<img" not in html and "<b>" not in html and "<c>" not in html and 'href="javascript' not in html
+    assert '"onclick' not in html and "<strong>a &lt;b&gt;</strong>" in html and "<em>i</em>" in html
+    assert 'href="https://f.example/a_b"' in html and html.endswith("</a>.")
+    assert str(markup.inline("2 * 3 * 4")) == "2 * 3 * 4"
+
+
+def test_each_person_gets_their_own_email(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        ids = _people()
+        page = client.get("/announcements/new").text
+        assert page.count(" checked ") == 3 and ' style="' not in page                 # everybody who has an address
+        data = _form(client, people=[ids["alex"], ids["julia"], ids["zoe"]],            # Sam is left out
+                     extra="Mia <mia@example.org>; JULIA@example.com, bob@example.org", subject="Hello\r\nBcc: x@example.com")
+        r = client.post("/announcements", data=data, follow_redirects=False)
+        aid = db.announcements()[0]["id"]
+        assert r.headers["location"] == f"/announcements/{aid}?sent=1"
+        _wait(aid)
+
+        assert [m["To"] for m in homelab.mails] == ["alex@example.com", "julia@example.com", "mia@example.org", "bob@example.org"]
+        addresses = [m["To"] for m in homelab.mails]
+        for mail, name in zip(homelab.mails, ["Alex", "Julia", "Mia", "bob"], strict=True):
+            assert mail["Cc"] is None and mail["Bcc"] is None and mail["Subject"] == "Hello Bcc: x@example.com"
+            others = [a for a in addresses if a != mail["To"]]
+            assert not any(other in mail.as_string() for other in others)               # nobody sees the others
+            assert all(f"Hi {name}!" in mail.get_body((kind,)).get_content() for kind in ("html", "plain"))
+        assert "Serveur" in homelab.mails[1]["From"] or "serveur" in homelab.mails[1]["From"].lower()   # her language
+        assert len({m["Message-ID"] for m in homelab.mails}) == 4
+        assert "4 of 4 sent" in client.get(f"/announcements/{aid}").text
+
+        assert "already sent" in client.post("/announcements", data=data).text            # the same form, submitted twice
+        assert len(homelab.mails) == 4
+        assert "Hi {name}!" in client.get(f"/announcements/new?reuse={aid}").text
+        client.post(f"/announcements/{aid}/delete", data={"csrf": data["csrf"]})
+        assert not db.announcements() and not db.query("SELECT * FROM announcement_recipients")
+
+
+def test_mistakes_keep_the_text(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        ids = _people()
+        for fields, message in (({}, "at least one recipient"), ({"extra": "nope"}, "Not an e-mail address: nope"),
+                                ({"people": [ids["sam"]], "subject": " "}, "Write a subject"),
+                                ({"people": [ids["zoe"]]}, "at least one recipient")):
+            r = client.post("/announcements", data=_form(client, **fields))
+            assert r.status_code == 400 and message in r.text and "Hi {name}!" in r.text
+        client.post("/announcements", data=_form(client, people=[ids["sam"]], csrf="forged"))
+        assert not homelab.mails and not db.announcements()
+        client.cookies.clear()
+        for url in ("/announcements", "/announcements/new", "/announcements/preview", "/announcements/images/00"):
+            assert client.get(url, follow_redirects=False).headers["location"] == "/login"
+
+
+def test_one_failure_does_not_stop_the_others_and_is_retried(roster, homelab, monkeypatch):
+    def sender(message):
+        if message["To"] == "julia@example.com":
+            raise OSError("mailbox")
+        homelab.mails.append(message)
+    monkeypatch.setattr(smtp, "SENDER", sender)
+    with _client(roster) as client:
+        _setup(client)
+        ids = _people()
+        client.post("/announcements", data=_form(client, people=[ids["alex"], ids["julia"], ids["sam"]]))
+        aid = db.announcements()[0]["id"]
+        _wait(aid)
+        assert [m["To"] for m in homelab.mails] == ["alex@example.com", "sam@example.com"]
+        page = client.get(f"/announcements/{aid}").text
+        assert "2 of 3 sent" in page and "could not send: OSError" in page
+        monkeypatch.setattr(smtp, "SENDER", homelab.mails.append)
+        client.post(f"/announcements/{aid}/retry", data={"csrf": _csrf(page)})
+        for _ in range(200):
+            if db.announcements()[0]["sent"] == 3:
+                break
+            time.sleep(0.02)
+        assert [m["To"] for m in homelab.mails][2:] == ["julia@example.com"]              # only the one left
+
+
+def test_pictures_preview_and_test_email(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        data = _form(client)
+        csrf = {"csrf": data["csrf"]}
+        assert client.post("/announcements/images", data=csrf, files={"file": ("a.svg", b"<svg/>")}).status_code == 400
+        image = client.post("/announcements/images", data=csrf, files={"file": ("a.png", PNG)}).json()["id"]
+        data["body"] = f"### 🎬 New\nText\n![Collections](image:{image})\n\n![gone](image:beef)"
+
+        r = client.post("/announcements/preview", data=data)
+        assert f'src="/announcements/images/{image}"' in r.text and "cid:" not in r.text and 'alt="gone"' not in r.text
+        for response in (r, client.get("/announcements/preview")):
+            assert "default-src 'none'" in response.headers["content-security-policy"]
+            assert response.headers["x-frame-options"] == "SAMEORIGIN"
+        assert client.get("/announcements").headers["x-frame-options"] == "DENY"
+        assert client.get(f"/announcements/images/{image}").content == PNG
+
+        answer = client.post("/announcements/test", data=data).json()
+        [mail] = homelab.mails
+        assert answer["ok"] and mail["To"] == roster.mail.admin_address and not db.announcements()
+        [picture] = [p for p in mail.walk() if p.get_content_maintype() == "image"]
+        assert picture.get_content() == PNG and picture["Content-ID"] == f"<img-{image}>"
+        html = mail.get_body(("html",)).get_content()
+        assert f'src="cid:img-{image}"' in html and 'width="300"' in html

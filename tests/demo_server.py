@@ -125,6 +125,60 @@ db.job_create("demo-job", "creation", julia["id"], steps)
 db.job_update("demo-job", steps=steps, status="done",
               result={"person_id": julia["id"], "device_id": "PK-julia", "device_name": "julia - phone"})
 
+# An announcement already sent, with a picture: the Announcements page, and what such an e-mail looks like.
+NEWS = {
+    "en": ("Collections have arrived on Jellyfin", """Hi {name},
+
+Movie nights just got easier: **collections** are now available on Jellyfin. Every film of a saga is finally in one place.
+
+![Collections on Jellyfin](image:IMAGE)
+
+## What changes for you
+
+### 🎬 Whole sagas, together
+Open *Movies*, then the **Collections** tab: one tile per saga, with all its films inside.
+
+### 🍿 In the right order
+No more searching for which one comes next: the films follow each other.
+
+### 📺 On all your devices
+Phone, computer or TV: there is nothing to install or update.
+
+> 💡 **A saga is missing?** Reply to this e-mail and I will add it.
+
+[Discover the collections](https://jellyfin.DOMAIN)
+
+Enjoy the show!"""),
+    "fr": ("Les collections arrivent sur Jellyfin", """Salut {name},
+
+Les soirées film deviennent plus simples : les **collections** sont maintenant disponibles sur Jellyfin. Tous les films d'une même saga sont enfin réunis au même endroit.
+
+![Les collections sur Jellyfin](image:IMAGE)
+
+## Ce qui change pour toi
+
+### 🎬 Les sagas au complet
+Ouvre *Films*, puis l'onglet **Collections** : une vignette par saga, avec tous ses films dedans.
+
+### 🍿 Dans le bon ordre
+Plus besoin de chercher lequel vient après : les films se suivent.
+
+### 📺 Sur tous tes appareils
+Téléphone, ordinateur ou télé : rien à installer ni à mettre à jour.
+
+> 💡 **Il manque une saga ?** Réponds à cet e-mail et je l'ajouterai.
+
+[Découvrir les collections](https://jellyfin.DOMAIN)
+
+Bon film !"""),
+}
+news_subject, news_body = NEWS.get(LANGUAGE, NEWS["en"])
+picture = db.add_image((Path(HERE).parent / "docs" / "assets" / "demo-collections.png").read_bytes())
+news = db.create_announcement("demo", "news", news_subject, news_body.replace("IMAGE", picture).replace("DOMAIN", DOMAIN),
+                              [(p["display_name"], p["email"], p["language"]) for p in db.people()])
+for recipient in db.announcement_recipients(news):
+    db.set_recipient_status(recipient["id"], "sent")
+
 app = create_app(roster=roster, background_sync=False)
 
 

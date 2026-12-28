@@ -37,7 +37,8 @@
     "accounts": "Cuentas por vincular",
     "apps": "Apps",
     "services": "Servicios",
-    "more_short": "Más"
+    "more_short": "Más",
+    "announcements": "Anuncios"
   },
   "auth": {
     "admin_only": "Servidor de {owner} · solo administrador",
@@ -349,7 +350,8 @@
     "login_passkey": "Sesión iniciada con huella",
     "passkey_added": "Dispositivo con huella añadido",
     "passkey_removed": "Dispositivo con huella eliminado",
-    "password_sent": "Contraseña enviada por correo"
+    "password_sent": "Contraseña enviada por correo",
+    "announcement_sent": "Anuncio enviado"
   },
   "settings": {
     "title": "Ajustes",
@@ -546,7 +548,8 @@
     "erase_wait": "Lee con atención… {s} s",
     "copied": "Copiado",
     "passkey_cancelled": "Cancelado.",
-    "passkey_error": "Este dispositivo no pudo usar la huella."
+    "passkey_error": "Este dispositivo no pudo usar la huella.",
+    "image_error": "esta imagen no se puede usar (PNG o JPEG, 3 MB como máximo)"
   },
   "vpn": {
     "invite_server_key": "Servidor: {server}\nClave: {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "¿Eliminar {name}? Volverá a pedir el código 2FA.",
     "none": "Ningún dispositivo: el próximo inicio de sesión con tu código propondrá añadirlo.",
     "add_here": "Usar mi huella en este dispositivo"
+  },
+  "announce": {
+    "title": "Anuncios",
+    "lead": "Escribe a todos a la vez: cada persona recibe su propio correo.",
+    "new": "Nuevo mensaje",
+    "none": "Aún no se ha enviado nada",
+    "none_lead": "Anuncia una novedad, un mantenimiento o cualquier otra cosa a tus usuarios.",
+    "kind": "Tipo de mensaje",
+    "kind_news": "Novedades",
+    "kind_maintenance": "Mantenimiento",
+    "kind_message": "Mensaje",
+    "subject": "Asunto",
+    "body": "Contenido",
+    "body_hint": "Una línea vacía empieza un nuevo párrafo. También puedes pegar o soltar imágenes aquí. {name} se convierte en el nombre de cada persona.",
+    "tool_bold": "Negrita",
+    "tool_heading": "Título",
+    "tool_card": "Tarjeta",
+    "tool_list": "Lista",
+    "tool_note": "Nota",
+    "tool_link": "Enlace",
+    "tool_button": "Botón",
+    "tool_name": "Nombre",
+    "tool_image": "Imagen",
+    "preview": "Vista previa",
+    "recipients": "Destinatarios",
+    "recipients_lead": "Un correo separado por persona: nadie ve a los demás ni sus direcciones.",
+    "all": "Todos",
+    "nobody": "Nadie",
+    "extra": "Otras direcciones",
+    "extra_hint": "Para personas que no están en HomeRoster, separadas por comas.",
+    "test": "Enviarme una prueba",
+    "send": "Enviar",
+    "confirm": "Correos por enviar: {n}. ¿Enviar ahora?",
+    "no_smtp": "El correo aún no está configurado: rellena los ajustes SMTP en esta página:",
+    "empty_message": "Escribe primero un asunto y un contenido.",
+    "bad_address": "Dirección de correo no válida: {items}",
+    "no_recipient": "Elige al menos un destinatario.",
+    "bad_image": "Esta imagen no se puede usar: PNG o JPEG, 3 MB como máximo.",
+    "already_sent": "Este mensaje ya se envió.",
+    "missing": "Este mensaje no existe.",
+    "still_sending": "Todavía se está enviando.",
+    "deleted": "Mensaje eliminado del historial.",
+    "sent_count": "{sent} de {total} enviados",
+    "retry": "Enviar a los que faltan ({n})",
+    "reuse": "Reutilizar",
+    "delete": "Eliminar del historial",
+    "delete_confirm": "¿Eliminar este mensaje y su lista de destinatarios del historial? Los correos ya enviados siguen en sus buzones.",
+    "start_news": "Hola, {name}:\n\n¡Hay novedades en el servidor! Esto es lo que cambia para ti.\n\n### 🎬 Primera novedad\nQué hace y por qué te gustará.\n\n### 📸 Segunda novedad\nCómo usarla, en una o dos frases.\n\n¡Que lo disfrutes!",
+    "start_maintenance": "Hola, {name}:\n\nEl servidor estará parado por mantenimiento:\n\n> 🗓️ **Sábado, de 22:00 a medianoche**\n\nLas aplicaciones no se abrirán durante ese tiempo. No tienes que hacer nada: todo volverá solo."
   }
 }

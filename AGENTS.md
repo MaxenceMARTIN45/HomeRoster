@@ -24,13 +24,15 @@ src/homeroster/
   __main__.py            CLI: `python -m homeroster check|serve|apply-language`
   config.py              YAML loading, ${VAR} interpolation, Config dataclass
   i18n.py                locales loader, t(), current language (contextvar)
-  db.py                  SQLite schema and queries (people, grants, accounts, erasures, jobs, audit, kv)
+  db.py                  SQLite schema and queries (people, grants, accounts, erasures, jobs, announcements, audit, kv)
   security.py            argon2, TOTP, sessions, CSRF, brute-force throttling
   passkeys.py            fingerprint sign-in: WebAuthn checks in pure Python (CBOR, ES256, RS256), device cookie
   vault.py               the passwords given to people, encrypted (Fernet, key in <data>/passwords.key)
   naming.py              "<person> - <device>" convention, slugify
   templating.py          Jinja2 environment (filters, globals)
   logos.py               e-mail logos: dashboard-icons name, URL or file, cached in <data>/logos
+  markup.py              light Markdown of the announcements -> blocks, safe inline HTML, plain text
+  core/announcements.py  announcements: looks (KINDS), recipients, composing, sending one e-mail per person
   core/roster.py         Roster: the business logic (create, access, account state, sync, delete, e-mail)
   providers/
     base.py              ServiceError (translated), Health, HttpService (httpx2 wrapper)
@@ -58,10 +60,11 @@ src/homeroster/
                          swap the Roster live
   web/routes/accounts.py Accounts to link: app accounts HomeRoster did not create (AppConnector.accounts),
                          linked to an existing or new person (Roster.adopt_account)
+  web/routes/announcements.py  editor, live preview, pictures, test e-mail, sending progress, history
   web/app.py             create_app() factory, security headers, language middleware
   web/deps.py            require_admin, CSRF, flash messages, page rendering
   web/routes/            auth.py (setup, login), people.py, system.py (status, activity, settings)
-  templates/             pages and emails/ (welcome.html, welcome.txt, device.*, password.*, alert.html)
+  templates/             pages and emails/ (welcome.html, welcome.txt, device.*, password.*, announcement.*, alert.html)
   static/                app.css, app.js, icons.svg (sprite), icon.svg (logo), apps/*.png (e-mail logos)
   words/                 word lists of the generated passwords (en, fr, es, de, it, pt)
   locales/               en, fr, es, de, it, pt, ru, zh, hi, ar (.json; _meta.direction = rtl for Arabic)
@@ -266,6 +269,13 @@ add a `language` endpoint (or a list of them, one call per setting) using `{lang
 mapping) and `{locale}` (regional format such as `fr_FR`, optional `locales:` mapping). An app that lets only the
 user write their own language (Home Assistant) can set it inside `create`, signed in as the new user.
 
+### Extend the announcements
+
+* **A look** (colours, emoji, starting text): an entry in `core/announcements.py: KINDS`, then `announce.kind_<id>` and
+  `announce.start_<id>` in every locale.
+* **A block** (what the text can contain): recognise it in `markup.parse`, draw it in `templates/emails/_blocks.html`
+  (tables and inline styles only) and write it in `markup.plain`; add its button to `tools` in `announcement_new.html`.
+
 ### Add a user-visible string
 
 Use `t("area.key", name=value)` in Python and templates, `t("key")` in `app.js` for keys under `js.`. Add the
@@ -298,6 +308,11 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * Three e-mails carry a secret, all to the person's own address and audited without the content: the welcome e-mail
   (`send_welcome` attaches the WireGuard file of each device, `vpn_<device>.conf`: private keys), `send_device_config`
   (one device's file or invitation) and `send_password` (the password in clear text). The last two only on the admin's click.
+* An announcement is sent as **one e-mail per recipient** (`core/announcements.py: deliver`): a single address in `To`,
+  never Cc nor Bcc, so nobody sees who else got it. `announcement_recipients` keeps what was sent: a retry only goes to
+  those left. It is never resumed by itself after a restart: the admin clicks. Its text is escaped (`markup.inline`).
+* The preview frame loads an empty page whose own CSP allows inline styles, and `app.js` fills it: do not loosen the CSP
+  of the other pages for it.
 * A new person gets the devices of `homeroster.default_devices` (`[phone, laptop]`; only the first one with an
   invitation VPN). The older `default_device` is still read, except `phone`, its former default.
 * Keep dependencies minimal and pinned in `requirements.txt` (ranges in `pyproject.toml`).

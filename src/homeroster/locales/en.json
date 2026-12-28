@@ -37,7 +37,8 @@
     "accounts": "Accounts to link",
     "apps": "Apps",
     "services": "Services",
-    "more_short": "More"
+    "more_short": "More",
+    "announcements": "Announcements"
   },
   "auth": {
     "admin_only": "{owner}'s server · admin only",
@@ -349,7 +350,8 @@
     "login_passkey": "Signed in with fingerprint",
     "passkey_added": "Fingerprint device added",
     "passkey_removed": "Fingerprint device removed",
-    "password_sent": "Password e-mailed"
+    "password_sent": "Password e-mailed",
+    "announcement_sent": "Announcement sent"
   },
   "settings": {
     "title": "Settings",
@@ -546,7 +548,8 @@
     "erase_wait": "Read carefully… {s} s",
     "copied": "Copied",
     "passkey_cancelled": "Cancelled.",
-    "passkey_error": "This device could not use the fingerprint."
+    "passkey_error": "This device could not use the fingerprint.",
+    "image_error": "this picture cannot be used (PNG or JPEG, 3 MB at most)"
   },
   "vpn": {
     "invite_server_key": "Server: {server}\nKey: {secret}",
@@ -622,5 +625,54 @@
     "remove_confirm": "Remove {name}? It will ask for the 2FA code again.",
     "none": "No device yet: the next sign-in with your code offers to add it.",
     "add_here": "Use my fingerprint on this device"
+  },
+  "announce": {
+    "title": "Announcements",
+    "lead": "Write to everybody at once: each person gets their own e-mail.",
+    "new": "New message",
+    "none": "Nothing sent yet",
+    "none_lead": "Tell your people about a new feature, planned maintenance or anything else.",
+    "kind": "Type of message",
+    "kind_news": "New features",
+    "kind_maintenance": "Maintenance",
+    "kind_message": "Message",
+    "subject": "Subject",
+    "body": "Message",
+    "body_hint": "An empty line starts a new paragraph. Pictures can also be pasted or dropped here. {name} becomes each person's first name.",
+    "tool_bold": "Bold",
+    "tool_heading": "Heading",
+    "tool_card": "Card",
+    "tool_list": "List",
+    "tool_note": "Note",
+    "tool_link": "Link",
+    "tool_button": "Button",
+    "tool_name": "First name",
+    "tool_image": "Picture",
+    "preview": "Preview",
+    "recipients": "Recipients",
+    "recipients_lead": "One separate e-mail per person: nobody sees the others or their addresses.",
+    "all": "Everybody",
+    "nobody": "Nobody",
+    "extra": "Other addresses",
+    "extra_hint": "For people who are not in HomeRoster, separated by commas.",
+    "test": "Send me a test",
+    "send": "Send",
+    "confirm": "E-mails to send: {n}. Send now?",
+    "no_smtp": "E-mail is not set up yet: fill in the SMTP settings on this page:",
+    "empty_message": "Write a subject and a message first.",
+    "bad_address": "Not an e-mail address: {items}",
+    "no_recipient": "Choose at least one recipient.",
+    "bad_image": "This picture cannot be used: PNG or JPEG, 3 MB at most.",
+    "already_sent": "This message was already sent.",
+    "missing": "This message does not exist.",
+    "still_sending": "It is still being sent.",
+    "deleted": "Message deleted from the history.",
+    "sent_count": "{sent} of {total} sent",
+    "retry": "Send to those left ({n})",
+    "reuse": "Use again",
+    "delete": "Delete from the history",
+    "delete_confirm": "Delete this message and its list of recipients from the history? The e-mails already sent stay in their mailboxes.",
+    "start_news": "Hi {name},\n\nThere is something new on the server! Here is what changes for you.\n\n### 🎬 First new feature\nWhat it does, and why you will like it.\n\n### 📸 Second new feature\nHow to use it, in one or two sentences.\n\nEnjoy!",
+    "start_maintenance": "Hi {name},\n\nThe server will be down for maintenance:\n\n> 🗓️ **Saturday, from 10 pm to midnight**\n\nThe apps will not open during that time. You have nothing to do: everything will come back by itself."
   }
 }

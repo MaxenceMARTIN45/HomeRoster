@@ -11,6 +11,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from . import __version__
 from .i18n import current_language, languages, localized, t
+from .markup import inline
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -50,7 +51,7 @@ def _tint(name: str) -> str:
     return tints[sum(ord(c) for c in (name or "")) % len(tints)]
 
 
-env.filters.update(date=_date, relative=_relative, initials=_initials, tint=_tint, localized=localized)
+env.filters.update(date=_date, relative=_relative, initials=_initials, tint=_tint, localized=localized, inline=inline)
 def _assets_hash() -> str:
     """Changes with app.css, app.js and the icons, so an update reaches the browsers that cached the previous files."""
     digest = hashlib.sha256()
