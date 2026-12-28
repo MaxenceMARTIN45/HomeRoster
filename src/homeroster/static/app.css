@@ -477,6 +477,14 @@ textarea.prose.dragging { border-color: var(--accent); background: var(--accent-
 .recipients { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); max-height: 420px; overflow-y: auto; }
 .recipient { padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; }
 .recipient:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.saved-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
+.saved-row:last-child { border-bottom: 0; }
+.saved-row > .person-row { flex: 1; min-width: 0; border-bottom: 0; }
+.saved-row .meta .name { overflow-wrap: anywhere; }
+.recipients:has(> .template) { max-height: none; }
+.recipient.template { display: flex; align-items: center; gap: 4px; }
+.recipient.template:hover { border-color: var(--accent); }
+.recipient.template > a.grow { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--text); text-decoration: none; }
 .recipient.unavailable { opacity: .55; cursor: not-allowed; }
 .recipient .avatar { width: 36px; height: 36px; border-radius: 11px; font-size: 13px; }
 .recipient .name, .recipient .faint { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

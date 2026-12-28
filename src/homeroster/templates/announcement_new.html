@@ -1,19 +1,28 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon, avatar %}
-{% block title %}{{ t('announce.new') }}{% endblock %}
+{% set heading = t('announce.template_edit') if edited else t('announce.draft') if draft else t('announce.new') %}
+{% block title %}{{ heading }}{% endblock %}
 {% block content %}
 {# (name, text put before and after the selection, on a line of its own) #}
 {% set tools = [('bold', '**', '**', 0), ('heading', '## ', '', 1), ('card', '### ✨ ', '\n…', 1), ('list', '- ', '', 1),
                 ('note', '> ', '', 1), ('link', '[', '](https://)', 0), ('button', '[', '](https://)', 1)] %}
 <a class="btn ghost sm" href="/announcements">{{ icon('chevron-left', 'sm') }}{{ t('announce.title') }}</a>
-<div class="topbar"><div class="title"><h1>{{ t('announce.new') }}</h1><p class="muted small">{{ t('announce.lead') }}</p></div></div>
+<div class="topbar"><div class="title"><h1>{{ heading }}</h1><p class="muted small">{{ t('announce.template_lead') if edited else t('announce.draft_updated', when=draft.updated_at|relative) if draft else t('announce.lead') }}</p></div></div>
 {% if error %}<div class="flash error" role="alert">{{ icon('alert') }}<span>{{ error }}</span></div>
 {% elif not mail_ready %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.no_smtp') }} <a href="/services">{{ t('nav.services') }}</a></span></div>{% endif %}
 
-<form method="post" action="/announcements" id="announcement" class="stack" data-confirm="" data-confirm-many="{{ t('announce.confirm') }}" {{ 'data-fresh' if fresh }}>
+{# data-saved: a draft or a template, kept on the server and not in the browser #}
+<form method="post" id="announcement" class="stack" {{ 'data-fresh' if fresh }} {{ 'data-saved' if draft or edited }} {{ 'data-unsaved' if error }}
+  {% if edited %}action="/announcements/templates/{{ edited.id }}"{% else %}action="/announcements" data-confirm="" data-confirm-many="{{ t('announce.confirm') }}"{% endif %}>
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
   <div class="composer">
     <div class="card">
+      {% if edited %}
+      <div class="field">
+        <label for="name">{{ t('announce.template_name') }}</label>
+        <input type="text" id="name" name="name" value="{{ edited.name }}" maxlength="{{ max_name }}" required>
+      </div>
+      {% endif %}
       <div class="field">
         <label for="kind">{{ t('announce.kind') }}</label>
         <select id="kind" name="kind">
@@ -24,7 +33,7 @@
       </div>
       <div class="field">
         <label for="subject">{{ t('announce.subject') }}</label>
-        <input type="text" id="subject" name="subject" value="{{ subject }}" maxlength="{{ max_subject }}" required>
+        <input type="text" id="subject" name="subject" value="{{ subject }}" maxlength="{{ max_subject }}" {{ 'required' if not edited }}>
       </div>
       <div class="field">
         <label for="body">{{ t('announce.body') }}</label>
@@ -46,6 +55,7 @@
     </div>
   </div>
 
+  {% if not edited %}
   <div class="card">
     <div class="card-head"><div><h2>{{ t('announce.recipients') }}</h2><p class="faint sub">{{ t('announce.recipients_lead') }}</p></div><span class="chip accent" id="selected"></span></div>
     <div class="tools mb-12">
@@ -69,10 +79,18 @@
     </div>
   </div>
 
+  {% endif %}
+
   <div class="btn-row end">
     <span class="hint grow" id="test-result" role="status"></span>
     <button class="btn" type="button" id="send-test" {{ 'disabled' if not mail_ready }}>{{ icon('mail') }}{{ t('announce.test') }}</button>
+    {% if edited %}
+    <button class="btn primary" type="submit">{{ icon('check') }}{{ t('common.save') }}</button>
+    {% else %}
+    <button class="btn" type="button" id="save-template" data-ask="{{ t('announce.template_name') }}">{{ icon('copy') }}{{ t('announce.template_save') }}</button>
+    <button class="btn" type="submit" formaction="/announcements/drafts" formnovalidate data-draft>{{ icon('edit') }}{{ t('announce.draft_save') }}</button>
     <button class="btn primary" type="submit" {{ 'disabled' if not mail_ready }}>{{ icon('send') }}{{ t('announce.send') }}</button>
+    {% endif %}
   </div>
 </form>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Announcements: the markup, one e-mail per recipient, the choice of recipients, pictures, retries."""
+"""Announcements: the markup, one e-mail per recipient, the choice of recipients, pictures, retries, drafts, templates."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import pytest
 
 from homeroster import db, markup
 from homeroster.core import announcements as core
+from homeroster.i18n import catalogs, current_language, set_language
 from homeroster.providers.mail import smtp
 from test_web import _client, _csrf, _setup
 
@@ -153,3 +154,91 @@ def test_pictures_preview_and_test_email(roster, homelab):
         assert picture.get_content() == PNG and picture["Content-ID"] == f"<img-{image}>"
         html = mail.get_body(("html",)).get_content()
         assert f'src="cid:img-{image}"' in html and 'width="300"' in html
+
+
+def test_a_draft_is_kept_then_sent_once(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        ids = _people()
+        data = _form(client, subject="", people=[ids["sam"]], extra="not finished")
+        assert "Write something first" in client.post("/announcements/drafts", data={**data, "body": " "}).text
+        r = client.post("/announcements/drafts", data=data, follow_redirects=False)              # nothing is checked yet
+        [draft] = db.drafts()
+        assert r.headers["location"].startswith(f"/announcements/drafts/{draft['id']}?saved=1&") and not homelab.mails
+        assert "(no subject)" in client.get("/announcements").text
+
+        page = client.get(f"/announcements/drafts/{draft['id']}").text
+        assert "Hi {name}!" in page and "not finished" in page and data["token"] in page and "data-saved" in page
+        assert page.count(" checked ") == 1
+        data.update(subject="Ready", extra="", people=[ids[n] for n in ("alex", "julia", "sam")])
+        r = client.post("/announcements/drafts", data=data, follow_redirects=False)              # the same one, updated
+        assert "saved=1" not in r.headers["location"] and len(db.drafts()) == 1
+        db.create_person("mia", "Mia", "mia@example.com", "en")                                  # "everybody" includes her
+        assert client.get(f"/announcements/drafts/{draft['id']}").text.count(" checked ") == 4
+
+        failed = client.post("/announcements", data={**data, "people": []})                      # a mistake keeps the draft
+        assert failed.status_code == 400 and data["token"] in failed.text and len(db.drafts()) == 1
+        r = client.post("/announcements", data=data, follow_redirects=False)
+        aid = db.announcements()[0]["id"]
+        assert r.headers["location"] == f"/announcements/{aid}" and not db.drafts()
+        _wait(aid)
+        assert "already sent" in client.post("/announcements", data=data).text and len(homelab.mails) == 3
+
+        client.post("/announcements/drafts", data=data)                                          # back to the old tab: a new draft
+        [draft] = db.drafts()
+        assert draft["token"] != data["token"]
+        client.post(f"/announcements/drafts/{draft['id']}/delete", data={"csrf": "forged"})
+        assert db.drafts()
+        client.post(f"/announcements/drafts/{draft['id']}/delete", data={"csrf": data["csrf"]})
+        assert not db.drafts() and "does not exist" in client.get(f"/announcements/drafts/{draft['id']}").text
+
+
+def test_builtin_templates_in_every_language(roster):
+    media = next(a for a in roster.apps.values() if a.data_kind == "media")
+    before = current_language()
+    try:
+        for language in catalogs():
+            set_language(language)
+            for template_id, template in core.TEMPLATES.items():
+                message = core.from_template(roster, template_id)
+                assert message["subject"] and message["kind"] in core.KINDS and "{name}" in message["body"]
+                types = {b["type"] for b in markup.parse(message["body"])}
+                assert ("button" in types) == (media.public_url in message["body"]) == template.media_button
+                assert types & {"card", "note"}, (language, template_id)
+    finally:
+        set_language(before)
+
+
+def test_own_templates(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        _people()
+        page = client.get("/announcements").text
+        assert "New films of the week" in page and ' style="' not in page
+        page = client.get("/announcements/new?template=films_week").text
+        assert "Film title (year)" in page and "data-fresh" not in page and page.count(" checked ") == 3
+        for unknown in ("nope", "99", "9" * 30, "²"):
+            assert "does not exist" in client.get("/announcements/new", params={"template": unknown}).text
+
+        data = _form(client, subject="Friday films")
+        assert client.post("/announcements/templates", data={**data, "body": ""}).json()["ok"] is False
+        assert client.post("/announcements/templates", data={**data, "name": " <b>Mine</b> "}).json()["ok"]
+        [mine] = db.templates()
+        assert mine["name"] == "<b>Mine</b>" and "&lt;b&gt;Mine" in client.get("/announcements").text
+        url = f"/announcements/templates/{mine['id']}"
+        page = client.get(url).text
+        assert 'name="people"' not in page and 'name="extra"' not in page and "data-confirm" not in page
+        assert client.post(url, data={**data, "name": "Kept", "body": ""}).status_code == 400
+        client.post(url, data={**data, "name": "Films", "body": "Hello {name}"})
+        assert "Hello {name}" in client.get(f"/announcements/new?template={mine['id']}").text
+        client.post(f"{url}/delete", data={"csrf": data["csrf"]})
+        assert not db.templates() and not homelab.mails
+
+
+def test_pictures_of_drafts_and_templates_are_kept(roster):
+    ids = [db.add_image(PNG + bytes([n])) for n in range(4)]
+    db.save_draft("t", "news", "", f"![a](image:{ids[0]})", "", None)
+    db.add_template("t", "news", "", f"![a](image:{ids[1]})")
+    db.run("UPDATE announcement_images SET added_at = 0")
+    db.add_image(PNG)
+    assert [db.image(i) is not None for i in ids] == [True, True, False, False]

@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
   text is on the left and the finished e-mail on the right, updated as you type; pictures are added from the computer,
   pasted or dropped. Each person gets their own e-mail, so nobody sees the other addresses. A test can be sent to
   yourself first, and the page of each message shows who got it and sends it again to those left.
+- Announcement drafts: *Save as draft* keeps the message, its pictures and its recipients on the server, to finish or send
+  it later from any device. Sending it removes the draft.
+- Announcement templates: new films of the week or of the month, new series, new features, maintenance and back to normal are
+  ready to fill in, and *Save as template* keeps your own. Films and series get their own look, and a button opening your media server.
 - `python -m homeroster apply-language <app>` applies each person's language again to their existing accounts in one app.
 - New people get two VPN devices, `phone` and `laptop` (`homeroster.default_devices`): the form has a box
   for `phone`, `laptop` and `tv`, and a field for any other name. A configuration with `default_device: phone` gets both too.

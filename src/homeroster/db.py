@@ -130,6 +130,23 @@ CREATE TABLE IF NOT EXISTS announcement_recipients (  -- one row = one e-mail
     status TEXT NOT NULL DEFAULT 'pending',  -- pending, sent or failed
     error TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS announcement_drafts (  -- messages to finish or send later
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    token TEXT NOT NULL UNIQUE,       -- becomes the announcement's: a draft opened in two tabs is only sent once
+    kind TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    extra TEXT NOT NULL,              -- the other addresses, as typed
+    people TEXT NOT NULL,             -- JSON list of person ids, or null: everybody, also those added meanwhile
+    updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS announcement_templates (  -- the admin's own; the built-in ones are in core/announcements.py
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS announcement_images (  -- pictures added in the editor, in the text as image:<id>
     id TEXT PRIMARY KEY,              -- start of the sha256 of the data
     data BLOB NOT NULL,
@@ -141,7 +158,7 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
 MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
               ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
@@ -365,7 +382,7 @@ def job_get(job_id: str) -> dict | None:
 
 def create_announcement(token: str, kind: str, subject: str, body: str,
                         recipients: list[tuple[str, str, str]]) -> int | None:
-    """``recipients``: (name, e-mail, language). None when this form was already submitted."""
+    """``recipients``: (name, e-mail, language). None when this form was already submitted. Its draft, if any, is over."""
     with transaction() as conn:
         if conn.execute("SELECT 1 FROM announcements WHERE token = ?", (token,)).fetchone():
             return None
@@ -373,6 +390,7 @@ def create_announcement(token: str, kind: str, subject: str, body: str,
                            (token, kind, subject, body, time.time())).lastrowid
         conn.executemany("INSERT INTO announcement_recipients(announcement_id, name, email, language) VALUES(?, ?, ?, ?)",
                          [(aid, *recipient) for recipient in recipients])
+        conn.execute("DELETE FROM announcement_drafts WHERE token = ?", (token,))
     return aid
 
 
@@ -394,12 +412,14 @@ def set_recipient_status(recipient_id: int, status: str, error: str = "") -> Non
 
 
 def add_image(data: bytes) -> str:
-    """Store a picture and return its id. Those no announcement uses are forgotten after a month (drafts may use them)."""
+    """Store a picture and return its id. Those no message uses are forgotten after a month (it may be an unsaved one)."""
     image_id, now = hashlib.sha256(data).hexdigest()[:20], time.time()
     run("INSERT INTO announcement_images(id, data, added_at) VALUES(?, ?, ?) "
         "ON CONFLICT(id) DO UPDATE SET added_at = excluded.added_at", (image_id, data, now))
     run("DELETE FROM announcement_images WHERE added_at < ? AND NOT EXISTS "
-        "(SELECT 1 FROM announcements WHERE instr(body, 'image:' || announcement_images.id))", (now - 30 * 86400,))
+        "(SELECT 1 FROM (SELECT body FROM announcements UNION ALL SELECT body FROM announcement_drafts "
+        "UNION ALL SELECT body FROM announcement_templates) WHERE instr(body, 'image:' || announcement_images.id))",
+        (now - 30 * 86400,))
     return image_id
 
 
@@ -410,3 +430,53 @@ def image(image_id: str) -> bytes | None:
 
 def delete_announcement(announcement_id: int) -> None:
     run("DELETE FROM announcements WHERE id = ?", (announcement_id,))
+
+
+def save_draft(token: str, kind: str, subject: str, body: str, extra: str, people: set[int] | None) -> int | None:
+    """Create or update the draft of the form ``token``. None when that form was already sent."""
+    with transaction() as conn:
+        if conn.execute("SELECT 1 FROM announcements WHERE token = ?", (token,)).fetchone():
+            return None
+        conn.execute("INSERT INTO announcement_drafts(token, kind, subject, body, extra, people, updated_at) "
+                     "VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(token) DO UPDATE SET kind = excluded.kind, "
+                     "subject = excluded.subject, body = excluded.body, extra = excluded.extra, people = excluded.people, "
+                     "updated_at = excluded.updated_at",
+                     (token, kind, subject, body, extra, json.dumps(None if people is None else sorted(people)), time.time()))
+        return conn.execute("SELECT id FROM announcement_drafts WHERE token = ?", (token,)).fetchone()["id"]
+
+
+def drafts() -> list[sqlite3.Row]:
+    return query("SELECT * FROM announcement_drafts ORDER BY updated_at DESC")
+
+
+def draft(draft_id: int) -> sqlite3.Row | None:
+    return one("SELECT * FROM announcement_drafts WHERE id = ?", (draft_id,))
+
+
+def draft_by_token(token: str) -> sqlite3.Row | None:
+    return one("SELECT * FROM announcement_drafts WHERE token = ?", (token,))
+
+
+def delete_draft(draft_id: int) -> None:
+    run("DELETE FROM announcement_drafts WHERE id = ?", (draft_id,))
+
+
+def add_template(name: str, kind: str, subject: str, body: str) -> None:
+    run("INSERT INTO announcement_templates(name, kind, subject, body) VALUES(?, ?, ?, ?)", (name, kind, subject, body))
+
+
+def templates() -> list[sqlite3.Row]:
+    return query("SELECT * FROM announcement_templates ORDER BY name COLLATE NOCASE, id")
+
+
+def template(template_id: int) -> sqlite3.Row | None:
+    return one("SELECT * FROM announcement_templates WHERE id = ?", (template_id,))
+
+
+def update_template(template_id: int, name: str, kind: str, subject: str, body: str) -> None:
+    run("UPDATE announcement_templates SET name = ?, kind = ?, subject = ?, body = ? WHERE id = ?",
+        (name, kind, subject, body, template_id))
+
+
+def delete_template(template_id: int) -> None:
+    run("DELETE FROM announcement_templates WHERE id = ?", (template_id,))

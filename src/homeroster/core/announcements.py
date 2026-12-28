@@ -27,6 +27,7 @@ log = logging.getLogger("homeroster")
 PAUSE = 1.0  # seconds between two e-mails: mail providers take a burst for spam
 MAX_SUBJECT = 150
 MAX_BODY = 20_000
+MAX_NAME = 80  # of a template
 MAX_IMAGE = 3_000_000  # bytes; the editor shrinks pictures well below this before sending them
 CONTENT_WIDTH = 496  # pixels: the widest picture the e-mail's card can hold
 EMAIL_RE = re.compile(r"[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+")
@@ -45,8 +46,30 @@ class Kind:
 
 KINDS = {
     "news": Kind("✨", "#5a43ea", "linear-gradient(135deg,#4630d4 0%,#6647f5 42%,#5579fa 74%,#32b5f2 100%)"),
+    "cinema": Kind("🎬", "#a3154f", "linear-gradient(135deg,#6d0f3c 0%,#a3154f 45%,#d92d58 78%,#f2643d 100%)", starter=False),
     "maintenance": Kind("🛠️", "#b4540a", "linear-gradient(135deg,#8f3d08 0%,#b4540a 50%,#d97a12 100%)"),
     "message": Kind("💬", "#0b7285", "linear-gradient(135deg,#0b5c73 0%,#0b7285 50%,#1098ad 100%)", starter=False),
+}
+
+
+@dataclass(frozen=True)
+class Template:
+    """A message to start from, for what is announced often. To add one: an entry in ``TEMPLATES``, then
+    ``announce.template_<id>`` (its name), ``..._subject`` and ``..._body`` in every locale."""
+
+    emoji: str
+    kind: str
+    media_button: bool = False  # ends with a button opening the media server
+    body: str = ""  # another key than announce.template_<id>_body
+
+
+TEMPLATES = {
+    "films_week": Template("🎬", "cinema", media_button=True),
+    "films_month": Template("🍿", "cinema", media_button=True),
+    "series": Template("📺", "cinema", media_button=True),
+    "features": Template("✨", "news", body="announce.start_news"),
+    "maintenance": Template("🛠️", "maintenance", body="announce.start_maintenance"),
+    "incident": Template("✅", "maintenance"),
 }
 
 #: Announcements being sent right now. Shared by every Roster: the Services page may replace it mid-run.
@@ -58,6 +81,16 @@ class Recipient:
     name: str
     email: str
     language: str
+
+
+def from_template(roster: Roster, template_id: str) -> dict[str, str]:
+    """Kind, subject and body of a built-in template, in the admin's language."""
+    template = TEMPLATES[template_id]
+    body = t(template.body or f"announce.template_{template_id}_body")
+    app = next((a for a in roster.apps.values() if a.data_kind == "media"), None) if template.media_button else None
+    if app:
+        body += f"\n\n[{t('announce.template_open', app=app.label)}]({app.public_url})"
+    return {"kind": template.kind, "subject": t(f"announce.template_{template_id}_subject"), "body": body}
 
 
 def is_sending(announcement_id: int) -> bool:

@@ -1,9 +1,10 @@
-"""Announcements: write an e-mail, choose who gets it, send it (one e-mail per person), see what was sent."""
+"""Announcements: write an e-mail, choose who gets it, send it (one e-mail per person), see what was sent; drafts, templates."""
 
 from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import secrets
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
@@ -45,6 +46,24 @@ def _announcement_or_404(aid: int):
     return row
 
 
+def _draft_or_404(draft_id: int):
+    row = db.draft(draft_id)
+    if not row:
+        raise Redirect("/announcements?" + flash_qs(t("announce.missing"), "error"))
+    return row
+
+
+def _template_or_404(template_id: int):
+    row = db.template(template_id)
+    if not row:
+        raise Redirect("/announcements?" + flash_qs(t("announce.missing"), "error"))
+    return row
+
+
+def _template_name(name: str, subject: str) -> str:
+    return (" ".join(name.split()) or subject)[:core.MAX_NAME]
+
+
 def _send_in_background(r: Roster, aid: int) -> None:
     task = asyncio.create_task(core.deliver(r, aid))
     _tasks.add(task)
@@ -61,27 +80,36 @@ async def _preview_html(r: Roster, kind: str, subject: str, body: str) -> str:
 
 
 def _form(request: Request, s: dict, *, kind: str = "", subject: str = "", body: str = "", extra: str = "",
-          selected: set[int] | None = None, error: str = "", fresh: bool = False) -> HTMLResponse:
-    """``selected`` None: everybody, the default. ``fresh``: a new message, where an unfinished one may be restored."""
+          selected: set[int] | None = None, error: str = "", fresh: bool = False, token: str = "",
+          template: dict | None = None) -> HTMLResponse:
+    """``selected`` None: everybody, the default. ``fresh``: a new message, where an unfinished one may be restored.
+    ``token``: of the draft or form shown again. ``template``: the page edits this template, there is nobody to send to."""
     r = roster(request)
     people = [{"p": p, "apps": list(r.apps) if p["is_admin"] else sorted(db.grants_of(p["id"])),
                "checked": bool(p["email"]) and (selected is None or p["id"] in selected)} for p in db.people()]
     return page(request, "announcement_new.html", s, status=400 if error else 200, people=people, kinds=core.KINDS,
                 kind=kind or next(iter(core.KINDS)), subject=subject, body=body, extra=extra, error=error,
-                token=secrets.token_urlsafe(16), mail_ready=_mail_ready(r), max_subject=core.MAX_SUBJECT,
-                max_body=core.MAX_BODY, fresh=fresh)
+                token=token or secrets.token_urlsafe(16), mail_ready=_mail_ready(r), max_subject=core.MAX_SUBJECT,
+                max_body=core.MAX_BODY, max_name=core.MAX_NAME, fresh=fresh, edited=template,
+                draft=db.draft_by_token(token) if token else None)
 
 
 @router.get("/announcements", response_class=HTMLResponse)
 async def announcements_page(request: Request):
     s = require_admin(request)
     return page(request, "announcements.html", s, rows=db.announcements(), kinds=core.KINDS, is_sending=core.is_sending,
-                mail_ready=_mail_ready(roster(request)))
+                drafts=db.drafts(), builtin=core.TEMPLATES, templates=db.templates(), mail_ready=_mail_ready(roster(request)))
 
 
 @router.get("/announcements/new", response_class=HTMLResponse)
-async def announcement_new(request: Request, reuse: int = 0):
+async def announcement_new(request: Request, reuse: int = 0, template: str = ""):
+    """``template``: the name of a built-in one, or the id of one of the admin's."""
     s = require_admin(request)
+    if template in core.TEMPLATES:
+        return _form(request, s, **core.from_template(roster(request), template))
+    if template:
+        row = _template_or_404(int(template) if template.isdecimal() and len(template) < 19 else 0)
+        return _form(request, s, kind=row["kind"], subject=row["subject"], body=row["body"])
     if reuse:
         row = _announcement_or_404(reuse)
         return _form(request, s, kind=row["kind"], subject=row["subject"], body=row["body"])
@@ -102,12 +130,92 @@ async def announcement_send(request: Request, csrf: str = Form(""), token: str =
              t("announce.bad_address", items=", ".join(invalid)) if invalid else
              t("announce.no_recipient") if not recipients else "")
     if error:
-        return _form(request, s, kind=kind, subject=subject, body=body, extra=extra, selected=set(people), error=error)
+        return _form(request, s, kind=kind, subject=subject, body=body, extra=extra, selected=set(people), error=error,
+                     token=token)
+    was_draft = db.draft_by_token(token) is not None
     aid = db.create_announcement(token, kind, subject, body, [(p.name, p.email, p.language) for p in recipients])
     if aid is None:
         return back("/announcements", t("announce.already_sent"), "warn")
     _send_in_background(r, aid)
-    return back(f"/announcements/{aid}?sent=1")
+    return back(f"/announcements/{aid}" + ("" if was_draft else "?sent=1"))  # sent=1 clears the browser's unsaved text
+
+
+@router.post("/announcements/drafts", response_class=HTMLResponse)
+async def draft_save(request: Request, csrf: str = Form(""), token: str = Form(...), kind: str = Form(""),
+                     subject: str = Form(""), body: str = Form(""), extra: str = Form(""), people: list[int] = Form([])):
+    """Keep the message as it is, unfinished or not: nothing is checked before it is sent."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    kind, subject, body = _clean(kind, subject, body)
+    selected = set(people)
+    if not subject and not body:
+        return _form(request, s, kind=kind, extra=extra, selected=selected, error=t("announce.empty_draft"), token=token)
+    everybody = {p["id"] for p in db.people() if p["email"]}
+    new = db.draft_by_token(token) is None
+    fields = (kind, subject, body, extra.strip(), None if everybody <= selected else selected)
+    draft_id = db.save_draft(token, *fields) or db.save_draft(secrets.token_urlsafe(16), *fields)  # sent meanwhile: a new one
+    return back(f"/announcements/drafts/{draft_id}" + ("?saved=1" if new else ""), t("announce.draft_saved"))
+
+
+@router.get("/announcements/drafts/{draft_id}", response_class=HTMLResponse)
+async def draft_page(request: Request, draft_id: int):
+    s = require_admin(request)
+    row = _draft_or_404(draft_id)
+    people = json.loads(row["people"])
+    return _form(request, s, kind=row["kind"], subject=row["subject"], body=row["body"], extra=row["extra"],
+                 selected=None if people is None else set(people), token=row["token"])
+
+
+@router.post("/announcements/drafts/{draft_id}/delete")
+async def draft_delete(request: Request, draft_id: int, csrf: str = Form("")):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    db.delete_draft(draft_id)
+    return back("/announcements", t("announce.draft_deleted"))
+
+
+@router.post("/announcements/templates")
+async def template_add(request: Request, csrf: str = Form(""), name: str = Form(""), kind: str = Form(""),
+                       subject: str = Form(""), body: str = Form("")):
+    """Called by app.js: the message being written stays on the screen."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    kind, subject, body = _clean(kind, subject, body)
+    name = _template_name(name, subject)
+    if not name or not body:
+        return JSONResponse({"ok": False, "message": t("announce.empty_message")})
+    db.add_template(name, kind, subject, body)
+    return JSONResponse({"ok": True, "message": t("announce.template_saved", name=name)})
+
+
+@router.get("/announcements/templates/{template_id}", response_class=HTMLResponse)
+async def template_page(request: Request, template_id: int):
+    s = require_admin(request)
+    row = _template_or_404(template_id)
+    return _form(request, s, kind=row["kind"], subject=row["subject"], body=row["body"], template=dict(row))
+
+
+@router.post("/announcements/templates/{template_id}", response_class=HTMLResponse)
+async def template_save(request: Request, template_id: int, csrf: str = Form(""), name: str = Form(""),
+                        kind: str = Form(""), subject: str = Form(""), body: str = Form("")):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    _template_or_404(template_id)
+    kind, subject, body = _clean(kind, subject, body)
+    title = _template_name(name, subject)
+    if not title or not body:
+        return _form(request, s, kind=kind, subject=subject, body=body, template={"id": template_id, "name": name},
+                     error=t("announce.empty_message"))
+    db.update_template(template_id, title, kind, subject, body)
+    return back("/announcements", t("announce.template_saved", name=title))
+
+
+@router.post("/announcements/templates/{template_id}/delete")
+async def template_delete(request: Request, template_id: int, csrf: str = Form("")):
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    db.delete_template(template_id)
+    return back("/announcements", t("announce.template_deleted"))
 
 
 @router.get("/announcements/preview", response_class=HTMLResponse)
