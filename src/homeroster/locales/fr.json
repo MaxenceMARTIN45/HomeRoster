@@ -351,7 +351,8 @@
     "passkey_added": "Appareil à empreinte ajouté",
     "passkey_removed": "Appareil à empreinte retiré",
     "password_sent": "Mot de passe envoyé par e-mail",
-    "announcement_sent": "Annonce envoyée"
+    "announcement_sent": "Annonce envoyée",
+    "announcement_missed": "Annonce programmée non envoyée"
   },
   "settings": {
     "title": "Réglages",
@@ -485,7 +486,9 @@
     "footer": "Ouvre HomeRoster, rubrique « État », pour en savoir plus.",
     "test_subject": "Test de HomeRoster",
     "test_body": "Les e-mails de HomeRoster fonctionnent.",
-    "test_sent": "E-mail de test envoyé à {email}."
+    "test_sent": "E-mail de test envoyé à {email}.",
+    "schedule_missed": "Un message programmé n'a pas été envoyé",
+    "schedule_failed": "Un message programmé n'est pas arrivé à tout le monde"
   },
   "errors": {
     "not_configured": "pas encore configuré : renseignez son adresse et sa clé dans la page Services ou Applis",
@@ -711,6 +714,21 @@
     "template_films_week_body": "Salut {name},\n\nVoici les films ajoutés cette semaine.\n\n### 🎬 Titre du film (année)\nDe quoi ça parle, en une ou deux phrases.\n\n### 🍿 Titre du film (année)\nDe quoi ça parle, en une ou deux phrases.\n\n### 🎞️ Titre du film (année)\nDe quoi ça parle, en une ou deux phrases.\n\n> 💡 **Tu cherches un film ou une série ?** Réponds à cet e-mail et je verrai ce que je peux faire.\n\nBon visionnage !",
     "template_films_month_body": "Salut {name},\n\nVoici tous les films arrivés ce mois-ci.\n\n## Le film du mois\n\n### ⭐ Titre du film (année)\nDe quoi ça parle, en une ou deux phrases.\n\n## Et aussi\n\n- **Titre (année)**\n- **Titre (année)**\n- **Titre (année)**\n- **Titre (année)**\n\n> 💡 **Tu cherches un film ou une série ?** Réponds à cet e-mail et je verrai ce que je peux faire.\n\nBon visionnage !",
     "template_series_body": "Salut {name},\n\nDe quoi enchaîner les épisodes : voici les séries et saisons qui viennent d'arriver.\n\n### 📺 Titre de la série, saison 1\nDe quoi ça parle, en une ou deux phrases.\n\n### 🍿 Titre de la série, saison 1\nDe quoi ça parle, en une ou deux phrases.\n\n## Nouvelles saisons\n\n- **Titre de la série, saison 2**\n- **Titre de la série, saison 2**\n\n> 💡 **Tu cherches un film ou une série ?** Réponds à cet e-mail et je verrai ce que je peux faire.\n\nBon visionnage !",
-    "template_incident_body": "Salut {name},\n\nLe serveur a eu un problème et certaines applis ne s'ouvraient plus. C'est réparé : tout refonctionne.\n\n> 🔧 **Ce qui s'est passé :** une phrase simple.\n\nTu n'as rien à faire. Si quelque chose ne marche toujours pas, réponds à cet e-mail.\n\nDésolé pour la gêne !"
+    "template_incident_body": "Salut {name},\n\nLe serveur a eu un problème et certaines applis ne s'ouvraient plus. C'est réparé : tout refonctionne.\n\n> 🔧 **Ce qui s'est passé :** une phrase simple.\n\nTu n'as rien à faire. Si quelque chose ne marche toujours pas, réponds à cet e-mail.\n\nDésolé pour la gêne !",
+    "filter_hint": "Une appli et une langue peuvent se combiner.",
+    "scheduled": "Programmés",
+    "scheduled_one": "Message programmé",
+    "schedule": "Programmer",
+    "schedule_title": "Envoyer plus tard",
+    "schedule_lead": "Envoyé tout seul à cette heure-là (l'heure de cet appareil). HomeRoster doit être allumé à ce moment.",
+    "schedule_saved": "Envoi programmé.",
+    "schedule_invalid": "Choisis une date et une heure dans l'année qui vient.",
+    "schedule_delete_confirm": "Supprimer ce message programmé ? Il ne sera pas envoyé.",
+    "unschedule": "Annuler l'envoi programmé",
+    "unscheduled": "Envoi annulé : le message est gardé dans les brouillons.",
+    "send_now": "Envoyer maintenant",
+    "missed": "Pas envoyé à l'heure prévue",
+    "missed_late": "HomeRoster était éteint à l'heure prévue. Le message est gardé dans les brouillons.",
+    "missed_nobody": "Il ne reste aucun de ses destinataires. Le message est gardé dans les brouillons."
   }
 }

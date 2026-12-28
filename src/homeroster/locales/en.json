@@ -351,7 +351,8 @@
     "passkey_added": "Fingerprint device added",
     "passkey_removed": "Fingerprint device removed",
     "password_sent": "Password e-mailed",
-    "announcement_sent": "Announcement sent"
+    "announcement_sent": "Announcement sent",
+    "announcement_missed": "Scheduled announcement not sent"
   },
   "settings": {
     "title": "Settings",
@@ -485,7 +486,9 @@
     "footer": "Open HomeRoster, Status page, to learn more.",
     "test_subject": "HomeRoster test",
     "test_body": "HomeRoster can send e-mails.",
-    "test_sent": "Test e-mail sent to {email}."
+    "test_sent": "Test e-mail sent to {email}.",
+    "schedule_missed": "A scheduled message was not sent",
+    "schedule_failed": "A scheduled message did not reach everybody"
   },
   "errors": {
     "not_configured": "not configured yet: fill in its address and key on the Services or Apps page",
@@ -711,6 +714,21 @@
     "template_films_week_body": "Hi {name},\n\nHere are the films added this week.\n\n### 🎬 Film title (year)\nWhat it is about, in one or two sentences.\n\n### 🍿 Film title (year)\nWhat it is about, in one or two sentences.\n\n### 🎞️ Film title (year)\nWhat it is about, in one or two sentences.\n\n> 💡 **Looking for a film or a series?** Reply to this e-mail and I will see what I can do.\n\nEnjoy!",
     "template_films_month_body": "Hi {name},\n\nHere is everything that joined the film library this month.\n\n## The film of the month\n\n### ⭐ Film title (year)\nWhat it is about, in one or two sentences.\n\n## Also new\n\n- **Title (year)**\n- **Title (year)**\n- **Title (year)**\n- **Title (year)**\n\n> 💡 **Looking for a film or a series?** Reply to this e-mail and I will see what I can do.\n\nEnjoy!",
     "template_series_body": "Hi {name},\n\nSomething new to binge: here are the series and seasons just added.\n\n### 📺 Series title, season 1\nWhat it is about, in one or two sentences.\n\n### 🍿 Series title, season 1\nWhat it is about, in one or two sentences.\n\n## New seasons\n\n- **Series title, season 2**\n- **Series title, season 2**\n\n> 💡 **Looking for a film or a series?** Reply to this e-mail and I will see what I can do.\n\nEnjoy!",
-    "template_incident_body": "Hi {name},\n\nThe server had a problem and some apps did not open. It is fixed: everything works again.\n\n> 🔧 **What happened:** one simple sentence.\n\nYou have nothing to do. If something still does not work, reply to this e-mail.\n\nSorry for the trouble!"
+    "template_incident_body": "Hi {name},\n\nThe server had a problem and some apps did not open. It is fixed: everything works again.\n\n> 🔧 **What happened:** one simple sentence.\n\nYou have nothing to do. If something still does not work, reply to this e-mail.\n\nSorry for the trouble!",
+    "filter_hint": "An app and a language can be combined.",
+    "scheduled": "Scheduled",
+    "scheduled_one": "Scheduled message",
+    "schedule": "Schedule",
+    "schedule_title": "Send later",
+    "schedule_lead": "Sent by itself at that time (the time of this device). HomeRoster must be running then.",
+    "schedule_saved": "Sending scheduled.",
+    "schedule_invalid": "Choose a date and time in the coming year.",
+    "schedule_delete_confirm": "Delete this scheduled message? It will not be sent.",
+    "unschedule": "Cancel the scheduled sending",
+    "unscheduled": "Sending cancelled: the message is kept in the drafts.",
+    "send_now": "Send now",
+    "missed": "Not sent at the scheduled time",
+    "missed_late": "HomeRoster was not running at the scheduled time. The message is kept in the drafts.",
+    "missed_nobody": "None of its recipients is left. The message is kept in the drafts."
   }
 }

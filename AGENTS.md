@@ -316,6 +316,10 @@ key to **every** locale file. E-mails are rendered with the recipient's language
   those left. It is never resumed by itself after a restart: the admin clicks. Its text is escaped (`markup.inline`).
 * A draft (`announcement_drafts`) and the announcement it becomes share the token of the form: whatever the tabs and double
   clicks, it is sent once. `people` is null for "everybody", so that people added meanwhile are included.
+* A scheduled announcement is a draft with `scheduled_at` (Unix time, worked out by the browser: the server is often in UTC).
+  `web/app.py: schedule_loop` calls `core/announcements.py: send_scheduled`, which looks up the recipients at that moment. More
+  than `LATE` after its time it is not sent: back to the drafts (`missed_at`), and the admin gets an e-mail.
+  `HOMEROSTER_NO_SYNC=1` stops this loop too.
 * The preview frame loads an empty page whose own CSP allows inline styles, and `app.js` fills it: do not loosen the CSP
   of the other pages for it.
 * A new person gets the devices of `homeroster.default_devices` (`[phone, laptop]`; only the first one with an

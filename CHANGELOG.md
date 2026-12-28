@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   yourself first, and the page of each message shows who got it and sends it again to those left.
 - Announcement drafts: *Save as draft* keeps the message, its pictures and its recipients on the server, to finish or send
   it later from any device. Sending it removes the draft.
+- Announcements can be sent later: choose a date and time, and HomeRoster sends the message by itself. A scheduled message can
+  be changed or cancelled until then. If HomeRoster was off for more than an hour at that time, it is not sent: it goes back
+  to the drafts and you get an e-mail.
+- Announcement recipients can be chosen by language, alone or combined with an app.
 - Announcement templates: new films of the week or of the month, new series, new features, maintenance and back to normal are
   ready to fill in, and *Save as template* keeps your own. Films and series get their own look, and a button opening your media server.
 - `python -m homeroster apply-language <app>` applies each person's language again to their existing accounts in one app.

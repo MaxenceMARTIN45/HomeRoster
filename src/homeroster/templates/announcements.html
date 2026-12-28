@@ -14,6 +14,26 @@
 </form>
 {% endmacro %}
 
+{% if scheduled %}
+<div class="card" id="scheduled">
+  <div class="card-head"><h2>{{ t('announce.scheduled') }}</h2><span class="chip">{{ scheduled|length }}</span></div>
+  <div class="people">
+    {% for d in scheduled %}
+    <div class="saved-row">
+      <a class="person-row" href="/announcements/drafts/{{ d.id }}">
+        <span class="device-icon">{{ kinds[d.kind].emoji if d.kind in kinds else '💬' }}</span>
+        <div class="meta">
+          <div class="name">{{ d.subject }}</div>
+          <div class="faint"><time data-time="{{ d.scheduled_at }}">{{ d.scheduled_at|date }}</time></div>
+        </div>
+      </a>
+      {{ remove('/announcements/drafts/%d/delete' % d.id, t('announce.schedule_delete_confirm')) }}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
 {% if drafts %}
 <div class="card" id="drafts">
   <div class="card-head"><h2>{{ t('announce.drafts') }}</h2><span class="chip">{{ drafts|length }}</span></div>
@@ -26,6 +46,7 @@
           <div class="name">{{ d.subject or t('announce.no_subject') }}</div>
           <div class="faint">{{ t('announce.draft_updated', when=d.updated_at|relative) }}</div>
         </div>
+        {% if d.missed_at %}<span class="chip warn">{{ icon('alert') }}{{ t('announce.missed') }}</span>{% endif %}
       </a>
       {{ remove('/announcements/drafts/%d/delete' % d.id, t('announce.draft_delete_confirm')) }}
     </div>

@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import db
 from ..config import Config, load_config
+from ..core.announcements import send_scheduled
 from ..core.roster import Roster
 from ..i18n import set_language
 from .deps import Redirect, ui_language
@@ -52,6 +53,18 @@ async def erase_loop(app: FastAPI) -> None:
         await asyncio.sleep(60)
 
 
+async def schedule_loop(app: FastAPI) -> None:
+    """Sends the scheduled announcements, at most 15 seconds after their time."""
+    while True:
+        await asyncio.sleep(15)
+        roster: Roster = app.state.roster
+        set_language(roster.config.language)
+        try:
+            await send_scheduled(roster)
+        except Exception:
+            log.exception("could not send the scheduled announcements")
+
+
 def create_app(config: Config | None = None, *, roster: Roster | None = None, background_sync: bool | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     roster = roster or Roster(config or load_config())
@@ -61,7 +74,7 @@ def create_app(config: Config | None = None, *, roster: Roster | None = None, ba
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         db.connect(roster.config.db_path)
-        tasks = [asyncio.create_task(loop(app)) for loop in (sync_loop, erase_loop)] if background_sync else []
+        tasks = [asyncio.create_task(loop(app)) for loop in (sync_loop, erase_loop, schedule_loop)] if background_sync else []
         log.info("HomeRoster ready: %d app(s), VPN %s, proxy %s", len(roster.apps), roster.vpn.label, roster.proxy.label)
         yield
         for task in tasks:

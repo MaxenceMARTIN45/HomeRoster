@@ -183,6 +183,8 @@ for recipient in db.announcement_recipients(news):
 set_language(LANGUAGE)
 draft = announcements.from_template(roster, "films_week")
 db.save_draft("demo-draft", draft["kind"], draft["subject"], draft["body"], "", None)
+plan = announcements.from_template(roster, "maintenance")
+db.save_draft("demo-plan", plan["kind"], plan["subject"], plan["body"], "", None, time.time() + 2 * 86400, LANGUAGE)
 
 app = create_app(roster=roster, background_sync=False)
 

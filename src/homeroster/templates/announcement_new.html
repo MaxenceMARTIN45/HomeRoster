@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon, avatar %}
-{% set heading = t('announce.template_edit') if edited else t('announce.draft') if draft else t('announce.new') %}
+{% set planned = draft and draft.scheduled_at %}
+{% set heading = t('announce.template_edit') if edited else t('announce.scheduled_one') if planned else t('announce.draft') if draft else t('announce.new') %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
 {# (name, text put before and after the selection, on a line of its own) #}
@@ -10,6 +11,7 @@
 <div class="topbar"><div class="title"><h1>{{ heading }}</h1><p class="muted small">{{ t('announce.template_lead') if edited else t('announce.draft_updated', when=draft.updated_at|relative) if draft else t('announce.lead') }}</p></div></div>
 {% if error %}<div class="flash error" role="alert">{{ icon('alert') }}<span>{{ error }}</span></div>
 {% elif not mail_ready %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.no_smtp') }} <a href="/services">{{ t('nav.services') }}</a></span></div>{% endif %}
+{% if draft and draft.missed_at %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.missed') }} (<time data-time="{{ draft.missed_at }}">{{ draft.missed_at|date }}</time>)</span></div>{% endif %}
 
 {# data-saved: a draft or a template, kept on the server and not in the browser #}
 <form method="post" id="announcement" class="stack" {{ 'data-fresh' if fresh }} {{ 'data-saved' if draft or edited }} {{ 'data-unsaved' if error }}
@@ -58,17 +60,24 @@
   {% if not edited %}
   <div class="card">
     <div class="card-head"><div><h2>{{ t('announce.recipients') }}</h2><p class="faint sub">{{ t('announce.recipients_lead') }}</p></div><span class="chip accent" id="selected"></span></div>
-    <div class="tools mb-12">
+    <div class="tools">
       <button class="btn sm" type="button" data-pick="*">{{ t('announce.all') }}</button>
       <button class="btn sm" type="button" data-pick="">{{ t('announce.nobody') }}</button>
-      {% for app in apps.values() %}<button class="btn sm" type="button" data-pick="{{ app.id }}">{{ app.label }}</button>{% endfor %}
+      {% for app in apps.values() %}<button class="btn sm" type="button" data-pick="{{ app.id }}" aria-pressed="false">{{ app.label }}</button>{% endfor %}
     </div>
+    {% if used_languages|length > 1 %}
+    <div class="tools mt-8">
+      {% for code in used_languages %}<button class="btn sm" type="button" data-pick-language="{{ code }}" aria-pressed="false">{{ icon('globe', 'sm') }}{{ languages.get(code, code) }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <p class="hint mb-12">{{ t('announce.filter_hint') }}</p>
     <div class="recipients">
       {% for r in people %}
       <label class="check recipient {{ 'unavailable' if not r.p.email }}">
-        <input type="checkbox" name="people" value="{{ r.p.id }}" data-apps="{{ r.apps|join(' ') }}" {{ 'checked' if r.checked }} {{ 'disabled' if not r.p.email }}>
+        <input type="checkbox" name="people" value="{{ r.p.id }}" data-apps="{{ r.apps|join(' ') }}" data-language="{{ r.p.language }}" {{ 'checked' if r.checked }} {{ 'disabled' if not r.p.email }}>
         {{ avatar((r.p.display_name ~ ' ' ~ r.p.last_name)|trim) }}
         <span class="grow"><span class="name">{{ r.p.display_name }} {{ r.p.last_name }}</span><span class="faint">{{ r.p.email or t('errors.no_email') }}</span></span>
+        <span class="chip" title="{{ languages.get(r.p.language, r.p.language) }}">{{ r.p.language|upper }}</span>
       </label>
       {% endfor %}
     </div>
@@ -76,6 +85,15 @@
       <label for="extra">{{ t('announce.extra') }}</label>
       <input type="text" id="extra" name="extra" value="{{ extra }}" autocapitalize="off" spellcheck="false" placeholder="julia@example.com, Sam &lt;sam@example.com&gt;">
       <span class="hint">{{ t('announce.extra_hint') }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><h2>{{ t('announce.schedule_title') }}</h2><p class="faint sub">{{ t('announce.schedule_lead') }}</p></div></div>
+    <div class="schedule">
+      <input type="datetime-local" id="when" aria-label="{{ t('announce.schedule_title') }}" data-time="{{ send_at or '' }}">
+      <input type="hidden" name="send_at" value="{{ send_at|int or '' }}">
+      <button class="btn" type="submit" id="schedule" formaction="/announcements/schedule" data-no-confirm {{ 'disabled' if not mail_ready }}>{{ icon('check' if planned else 'send') }}{{ t('common.save') if planned else t('announce.schedule') }}</button>
     </div>
   </div>
 
@@ -88,8 +106,8 @@
     <button class="btn primary" type="submit">{{ icon('check') }}{{ t('common.save') }}</button>
     {% else %}
     <button class="btn" type="button" id="save-template" data-ask="{{ t('announce.template_name') }}">{{ icon('copy') }}{{ t('announce.template_save') }}</button>
-    <button class="btn" type="submit" formaction="/announcements/drafts" formnovalidate data-draft>{{ icon('edit') }}{{ t('announce.draft_save') }}</button>
-    <button class="btn primary" type="submit" {{ 'disabled' if not mail_ready }}>{{ icon('send') }}{{ t('announce.send') }}</button>
+    <button class="btn" type="submit" formaction="/announcements/drafts" formnovalidate data-no-confirm>{{ icon('x' if planned else 'edit') }}{{ t('announce.unschedule') if planned else t('announce.draft_save') }}</button>
+    <button class="btn primary" type="submit" {{ 'disabled' if not mail_ready }}>{{ icon('send') }}{{ t('announce.send_now') if planned else t('announce.send') }}</button>
     {% endif %}
   </div>
 </form>

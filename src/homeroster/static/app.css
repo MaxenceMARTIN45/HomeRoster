@@ -192,7 +192,7 @@ form { margin: 0; }
 label, .label { font-size: 14px; font-weight: 600; color: var(--text-2); }
 .hint { font-size: 13px; color: var(--text-3); }
 .error-text { font-size: 13px; color: var(--err); font-weight: 550; }
-input[type=text], input[type=email], input[type=password], input[type=search], input[type=number], textarea {
+input[type=text], input[type=email], input[type=password], input[type=search], input[type=number], input[type=datetime-local], textarea {
   width: 100%; height: 48px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border-2);
   background: var(--bg-elev); color: var(--text); font: inherit; font-size: 16px; transition: border-color .15s;
 }
@@ -477,6 +477,10 @@ textarea.prose.dragging { border-color: var(--accent); background: var(--accent-
 .recipients { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); max-height: 420px; overflow-y: auto; }
 .recipient { padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; }
 .recipient:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.tools .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tools + .hint { margin-top: 8px; }
+.schedule { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.schedule input { width: auto; flex: 0 1 260px; }
 .saved-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); }
 .saved-row:last-child { border-bottom: 0; }
 .saved-row > .person-row { flex: 1; min-width: 0; border-bottom: 0; }
