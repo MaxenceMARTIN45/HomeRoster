@@ -273,6 +273,9 @@ user write their own language (Home Assistant) can set it inside `create`, signe
 
 * **A look** (colours, emoji, starting text): an entry in `core/announcements.py: KINDS`, then `announce.kind_<id>` and
   `announce.start_<id>` in every locale.
+* **A built-in template**: an entry in `core/announcements.py: TEMPLATES`, then `announce.template_<id>`,
+  `announce.template_<id>_subject` and `announce.template_<id>_body` in every locale. The admin's own are in the
+  `announcement_templates` table.
 * **A block** (what the text can contain): recognise it in `markup.parse`, draw it in `templates/emails/_blocks.html`
   (tables and inline styles only) and write it in `markup.plain`; add its button to `tools` in `announcement_new.html`.
 
@@ -311,6 +314,8 @@ key to **every** locale file. E-mails are rendered with the recipient's language
 * An announcement is sent as **one e-mail per recipient** (`core/announcements.py: deliver`): a single address in `To`,
   never Cc nor Bcc, so nobody sees who else got it. `announcement_recipients` keeps what was sent: a retry only goes to
   those left. It is never resumed by itself after a restart: the admin clicks. Its text is escaped (`markup.inline`).
+* A draft (`announcement_drafts`) and the announcement it becomes share the token of the form: whatever the tabs and double
+  clicks, it is sent once. `people` is null for "everybody", so that people added meanwhile are included.
 * The preview frame loads an empty page whose own CSP allows inline styles, and `app.js` fills it: do not loosen the CSP
   of the other pages for it.
 * A new person gets the devices of `homeroster.default_devices` (`[phone, laptop]`; only the first one with an

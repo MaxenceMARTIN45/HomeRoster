@@ -7,7 +7,53 @@
   <a class="btn primary" href="/announcements/new">{{ icon('edit') }}<span>{{ t('announce.new') }}</span></a>
 </div>
 {% if not mail_ready %}<div class="flash warn">{{ icon('alert') }}<span>{{ t('announce.no_smtp') }} <a href="/services">{{ t('nav.services') }}</a></span></div>{% endif %}
+{% macro remove(url, question) %}
+<form method="post" action="{{ url }}" data-confirm="{{ question }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="btn ghost sm" type="submit" title="{{ t('announce.remove') }}" aria-label="{{ t('announce.remove') }}">{{ icon('trash', 'sm') }}</button>
+</form>
+{% endmacro %}
+
+{% if drafts %}
+<div class="card" id="drafts">
+  <div class="card-head"><h2>{{ t('announce.drafts') }}</h2><span class="chip">{{ drafts|length }}</span></div>
+  <div class="people">
+    {% for d in drafts %}
+    <div class="saved-row">
+      <a class="person-row" href="/announcements/drafts/{{ d.id }}">
+        <span class="device-icon">{{ kinds[d.kind].emoji if d.kind in kinds else '💬' }}</span>
+        <div class="meta">
+          <div class="name">{{ d.subject or t('announce.no_subject') }}</div>
+          <div class="faint">{{ t('announce.draft_updated', when=d.updated_at|relative) }}</div>
+        </div>
+      </a>
+      {{ remove('/announcements/drafts/%d/delete' % d.id, t('announce.draft_delete_confirm')) }}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card" id="templates">
+  <div class="card-head"><div><h2>{{ t('announce.templates') }}</h2><p class="faint sub">{{ t('announce.templates_lead') }}</p></div></div>
+  <div class="recipients">
+    {% for m in templates %}
+    <div class="recipient template">
+      <a class="grow" href="/announcements/new?template={{ m.id }}"><span class="device-icon">{{ kinds[m.kind].emoji if m.kind in kinds else '💬' }}</span><span class="name">{{ m.name }}</span></a>
+      <a class="btn ghost sm" href="/announcements/templates/{{ m.id }}" title="{{ t('announce.template_edit') }}" aria-label="{{ t('announce.template_edit') }}">{{ icon('edit', 'sm') }}</a>
+      {{ remove('/announcements/templates/%d/delete' % m.id, t('announce.template_delete_confirm')) }}
+    </div>
+    {% endfor %}
+    {% for id, m in builtin.items() %}
+    <div class="recipient template">
+      <a class="grow" href="/announcements/new?template={{ id }}"><span class="device-icon">{{ m.emoji }}</span><span class="name">{{ t('announce.template_' ~ id) }}</span></a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
 <div class="card">
+  <div class="card-head"><h2>{{ t('announce.history') }}</h2></div>
   {% if rows %}
   <div class="people">
     {% for a in rows %}

@@ -223,7 +223,10 @@
   }
 
   /* --- Simple confirmations ------------------------------------------------------------------------------------ */
-  $$("form[data-confirm]").forEach((f) => f.addEventListener("submit", (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+  $$("form[data-confirm]").forEach((f) => f.addEventListener("submit", (e) => {
+    if (e.submitter && e.submitter.hasAttribute("data-draft")) return;  // saving a draft sends nothing
+    if (!confirm(f.dataset.confirm)) e.preventDefault();
+  }));
 
   /* --- Permanent deletion: a red screen whose button only works after a 10-second countdown ---------------- */
   const ERASE_SECONDS = 10;
@@ -470,7 +473,9 @@
   const DRAFT = "homeroster-announcement";
   const composer = $("#announcement");
   if (composer) {
-    const { kind, subject, body, extra, csrf } = composer.elements;
+    const { kind, subject, body, extra, csrf } = composer.elements;  // no extra when editing a template
+    const saved = composer.hasAttribute("data-saved");
+    let unsaved = saved && composer.hasAttribute("data-unsaved");
     const frame = $("#preview"), send = (url, fields) => {
       const data = new FormData();
       Object.entries({ csrf: csrf.value, ...fields }).forEach(([k, v]) => data.append(k, v));
@@ -492,7 +497,10 @@
       if (html !== null) frame.contentDocument.documentElement.innerHTML = html;
     };
     const changed = () => {
-      try { localStorage.setItem(DRAFT, JSON.stringify({ ...message(), extra: extra.value })); } catch (_) { /* storage blocked */ }
+      unsaved = saved;
+      if (!saved) {
+        try { localStorage.setItem(DRAFT, JSON.stringify({ ...message(), extra: extra.value })); } catch (_) { /* storage blocked */ }
+      }
       clearTimeout(timer);
       timer = setTimeout(preview, 250);
     };
@@ -504,7 +512,11 @@
         if (draft && (draft.subject || draft.body)) ["kind", "subject", "body", "extra"].forEach((k) => { composer.elements[k].value = draft[k]; });
       } catch (_) { /* none, or storage blocked */ }
     }
-    [subject, body, extra].forEach((field) => field.addEventListener("input", changed));
+    // A draft or a template is kept on the server: the browser asks before losing the changes.
+    window.addEventListener("beforeunload", (e) => { if (unsaved) e.preventDefault(); });
+    composer.addEventListener("submit", (e) => { if (!e.defaultPrevented) unsaved = false; });
+    composer.addEventListener("change", () => { unsaved = saved; });
+    [subject, body, extra].filter(Boolean).forEach((field) => field.addEventListener("input", changed));
     const starters = Array.from(kind.options, (o) => o.dataset.starter.trim());
     kind.addEventListener("change", () => {
       const starter = kind.selectedOptions[0].dataset.starter;
@@ -583,6 +595,7 @@
 
     const boxes = $$("input[name=people]", composer);
     const count = () => {
+      if (!extra) return;
       const n = boxes.filter((b) => b.checked).length + extra.value.split(/[,;]/).filter((a) => a.trim()).length;
       $("#selected").textContent = n;
       composer.dataset.confirm = composer.dataset.confirmMany.replace("{n}", n);
@@ -590,22 +603,29 @@
     $$("[data-pick]", composer).forEach((btn) => btn.addEventListener("click", () => {
       const app = btn.dataset.pick;
       boxes.forEach((b) => { b.checked = !b.disabled && (app === "*" || (!!app && b.dataset.apps.split(" ").includes(app))); });
+      unsaved = saved;
       count();
     }));
     boxes.forEach((b) => b.addEventListener("change", count));
-    extra.addEventListener("input", count);
+    if (extra) extra.addEventListener("input", count);
     count();
 
     const test = $("#send-test"), result = $("#test-result");
-    test.addEventListener("click", async () => {
-      test.disabled = true;
+    const ask = async (btn, url, fields) => {
+      btn.disabled = true;
       result.textContent = t("running");
-      try { result.textContent = (await (await send("/announcements/test", message())).json()).message; }
+      try { result.textContent = (await (await send(url, fields)).json()).message; }
       catch (_) { result.textContent = t("load_error"); }
-      test.disabled = false;
+      btn.disabled = false;
+    };
+    test.addEventListener("click", () => ask(test, "/announcements/test", message()));
+    const save = $("#save-template");
+    if (save) save.addEventListener("click", () => {
+      const name = prompt(save.dataset.ask, subject.value);
+      if (name !== null) ask(save, "/announcements/templates", { ...message(), name });
     });
   }
-  if (new URLSearchParams(location.search).get("sent") === "1") {  // sent: the draft is no longer needed
+  if (["sent", "saved"].some((k) => new URLSearchParams(location.search).get(k) === "1")) {  // no longer only in the browser
     try { localStorage.removeItem(DRAFT); } catch (_) { /* storage blocked */ }
     history.replaceState(null, "", location.pathname);
   }

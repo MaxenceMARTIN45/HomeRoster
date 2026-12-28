@@ -38,7 +38,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse  # noqa: E402
 from homeroster import db  # noqa: E402
 from homeroster import security as sec  # noqa: E402
 from homeroster.config import Config  # noqa: E402
+from homeroster.core import announcements  # noqa: E402
 from homeroster.core.roster import Roster  # noqa: E402
+from homeroster.i18n import set_language  # noqa: E402
 from homeroster.providers import base  # noqa: E402
 from homeroster.providers.mail import smtp  # noqa: E402
 from homeroster.web.app import create_app  # noqa: E402
@@ -178,6 +180,9 @@ news = db.create_announcement("demo", "news", news_subject, news_body.replace("I
                               [(p["display_name"], p["email"], p["language"]) for p in db.people()])
 for recipient in db.announcement_recipients(news):
     db.set_recipient_status(recipient["id"], "sent")
+set_language(LANGUAGE)
+draft = announcements.from_template(roster, "films_week")
+db.save_draft("demo-draft", draft["kind"], draft["subject"], draft["body"], "", None)
 
 app = create_app(roster=roster, background_sync=False)
 
