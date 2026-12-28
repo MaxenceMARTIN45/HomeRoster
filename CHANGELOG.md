@@ -88,6 +88,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- E-mails now carry their date: it was missing, and some mail servers refuse an e-mail without it.
+- When a mail server refuses an e-mail, HomeRoster shows the server's answer (a quota, a spam filter...) instead of only
+  `SMTPDataError`.
 - Gmail no longer folds parts of an e-mail behind "..." when the same one is sent again: each e-mail stays out of the
   previous ones' conversation.
 - New icons show at once after an update (the copy button of the password was blank): `icons.svg` is now loaded with a
