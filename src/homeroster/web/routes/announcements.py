@@ -6,6 +6,7 @@ import asyncio
 import base64
 import json
 import secrets
+import time
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
@@ -60,6 +61,20 @@ def _template_or_404(template_id: int):
     return row
 
 
+def _error(r: Roster, subject: str, body: str, people: set[int], extra: str) -> str:
+    """Why this message cannot be sent, or an empty text."""
+    found, invalid = core.recipients(people, extra, current_language())
+    return (t("announce.no_smtp") if not _mail_ready(r) else
+            t("announce.empty_message") if not subject or not body else
+            t("announce.bad_address", items=", ".join(invalid)) if invalid else
+            t("announce.no_recipient") if not found else "")
+
+
+def _to_store(people: set[int]) -> set[int] | None:
+    """The people of a draft. None when everybody is chosen: those added meanwhile will be too."""
+    return None if {p["id"] for p in db.people() if p["email"]} <= people else people
+
+
 def _template_name(name: str, subject: str) -> str:
     return (" ".join(name.split()) or subject)[:core.MAX_NAME]
 
@@ -81,24 +96,29 @@ async def _preview_html(r: Roster, kind: str, subject: str, body: str) -> str:
 
 def _form(request: Request, s: dict, *, kind: str = "", subject: str = "", body: str = "", extra: str = "",
           selected: set[int] | None = None, error: str = "", fresh: bool = False, token: str = "",
-          template: dict | None = None) -> HTMLResponse:
+          template: dict | None = None, send_at: float = 0) -> HTMLResponse:
     """``selected`` None: everybody, the default. ``fresh``: a new message, where an unfinished one may be restored.
-    ``token``: of the draft or form shown again. ``template``: the page edits this template, there is nobody to send to."""
+    ``token``: of the draft or form shown again. ``template``: the page edits this template, there is nobody to send to.
+    ``send_at``: the date shown in the "send later" field."""
     r = roster(request)
     people = [{"p": p, "apps": list(r.apps) if p["is_admin"] else sorted(db.grants_of(p["id"])),
                "checked": bool(p["email"]) and (selected is None or p["id"] in selected)} for p in db.people()]
     return page(request, "announcement_new.html", s, status=400 if error else 200, people=people, kinds=core.KINDS,
                 kind=kind or next(iter(core.KINDS)), subject=subject, body=body, extra=extra, error=error,
                 token=token or secrets.token_urlsafe(16), mail_ready=_mail_ready(r), max_subject=core.MAX_SUBJECT,
-                max_body=core.MAX_BODY, max_name=core.MAX_NAME, fresh=fresh, edited=template,
+                max_body=core.MAX_BODY, max_name=core.MAX_NAME, fresh=fresh, edited=template, send_at=send_at,
+                used_languages=sorted({p["p"]["language"] for p in people if p["p"]["email"]}),
                 draft=db.draft_by_token(token) if token else None)
 
 
 @router.get("/announcements", response_class=HTMLResponse)
 async def announcements_page(request: Request):
     s = require_admin(request)
+    drafts = db.drafts()
     return page(request, "announcements.html", s, rows=db.announcements(), kinds=core.KINDS, is_sending=core.is_sending,
-                drafts=db.drafts(), builtin=core.TEMPLATES, templates=db.templates(), mail_ready=_mail_ready(roster(request)))
+                scheduled=sorted((d for d in drafts if d["scheduled_at"]), key=lambda d: d["scheduled_at"]),
+                drafts=[d for d in drafts if not d["scheduled_at"]], builtin=core.TEMPLATES, templates=db.templates(),
+                mail_ready=_mail_ready(roster(request)))
 
 
 @router.get("/announcements/new", response_class=HTMLResponse)
@@ -124,14 +144,10 @@ async def announcement_send(request: Request, csrf: str = Form(""), token: str =
     check_csrf(s, csrf)
     r = roster(request)
     kind, subject, body = _clean(kind, subject, body)
-    recipients, invalid = core.recipients(set(people), extra, current_language())
-    error = (t("announce.no_smtp") if not _mail_ready(r) else
-             t("announce.empty_message") if not subject or not body else
-             t("announce.bad_address", items=", ".join(invalid)) if invalid else
-             t("announce.no_recipient") if not recipients else "")
-    if error:
+    if error := _error(r, subject, body, set(people), extra):
         return _form(request, s, kind=kind, subject=subject, body=body, extra=extra, selected=set(people), error=error,
                      token=token)
+    recipients, _ = core.recipients(set(people), extra, current_language())
     was_draft = db.draft_by_token(token) is not None
     aid = db.create_announcement(token, kind, subject, body, [(p.name, p.email, p.language) for p in recipients])
     if aid is None:
@@ -150,11 +166,33 @@ async def draft_save(request: Request, csrf: str = Form(""), token: str = Form(.
     selected = set(people)
     if not subject and not body:
         return _form(request, s, kind=kind, extra=extra, selected=selected, error=t("announce.empty_draft"), token=token)
-    everybody = {p["id"] for p in db.people() if p["email"]}
-    new = db.draft_by_token(token) is None
-    fields = (kind, subject, body, extra.strip(), None if everybody <= selected else selected)
+    old = db.draft_by_token(token)
+    fields = (kind, subject, body, extra.strip(), _to_store(selected))
     draft_id = db.save_draft(token, *fields) or db.save_draft(secrets.token_urlsafe(16), *fields)  # sent meanwhile: a new one
-    return back(f"/announcements/drafts/{draft_id}" + ("?saved=1" if new else ""), t("announce.draft_saved"))
+    return back(f"/announcements/drafts/{draft_id}" + ("" if old else "?saved=1"),
+                t("announce.unscheduled") if old and old["scheduled_at"] else t("announce.draft_saved"))
+
+
+@router.post("/announcements/schedule", response_class=HTMLResponse)
+async def draft_schedule(request: Request, csrf: str = Form(""), token: str = Form(...), kind: str = Form(""),
+                         subject: str = Form(""), body: str = Form(""), extra: str = Form(""), people: list[int] = Form([]),
+                         send_at: str = Form("")):
+    """Send it later, by itself (``core.send_scheduled``). ``send_at``: a Unix time, worked out by app.js from the date typed
+    in the browser's time zone, which may not be the server's."""
+    s = require_admin(request)
+    check_csrf(s, csrf)
+    kind, subject, body = _clean(kind, subject, body)
+    when = int(send_at) if send_at.isascii() and send_at.isdecimal() and len(send_at) < 12 else 0
+    error = _error(roster(request), subject, body, set(people), extra)
+    if not error and not 0 < when - time.time() <= core.MAX_SCHEDULE:
+        error = t("announce.schedule_invalid")
+    if error:
+        return _form(request, s, kind=kind, subject=subject, body=body, extra=extra, selected=set(people), error=error,
+                     token=token, send_at=when)
+    new = db.draft_by_token(token) is None
+    if db.save_draft(token, kind, subject, body, extra.strip(), _to_store(set(people)), when, current_language()) is None:
+        return back("/announcements", t("announce.already_sent"), "warn")
+    return back("/announcements" + ("?saved=1" if new else ""), t("announce.schedule_saved"))
 
 
 @router.get("/announcements/drafts/{draft_id}", response_class=HTMLResponse)
@@ -163,7 +201,7 @@ async def draft_page(request: Request, draft_id: int):
     row = _draft_or_404(draft_id)
     people = json.loads(row["people"])
     return _form(request, s, kind=row["kind"], subject=row["subject"], body=row["body"], extra=row["extra"],
-                 selected=None if people is None else set(people), token=row["token"])
+                 selected=None if people is None else set(people), token=row["token"], send_at=row["scheduled_at"])
 
 
 @router.post("/announcements/drafts/{draft_id}/delete")

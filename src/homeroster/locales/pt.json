@@ -351,7 +351,8 @@
     "passkey_added": "Dispositivo com impressão digital adicionado",
     "passkey_removed": "Dispositivo com impressão digital removido",
     "password_sent": "Senha enviada por e-mail",
-    "announcement_sent": "Anúncio enviado"
+    "announcement_sent": "Anúncio enviado",
+    "announcement_missed": "Anúncio agendado não enviado"
   },
   "settings": {
     "title": "Configurações",
@@ -485,7 +486,9 @@
     "footer": "Abra o HomeRoster, página Estado, para saber mais.",
     "test_subject": "Teste do HomeRoster",
     "test_body": "O HomeRoster consegue enviar e-mails.",
-    "test_sent": "E-mail de teste enviado para {email}."
+    "test_sent": "E-mail de teste enviado para {email}.",
+    "schedule_missed": "Uma mensagem agendada não foi enviada",
+    "schedule_failed": "Uma mensagem agendada não chegou a todos"
   },
   "errors": {
     "not_configured": "ainda não configurado: indique o endereço e a chave na página Serviços ou Apps",
@@ -711,6 +714,21 @@
     "template_films_week_body": "Olá {name},\n\nEstes são os filmes adicionados esta semana.\n\n### 🎬 Título do filme (ano)\nDe que se trata, em uma ou duas frases.\n\n### 🍿 Título do filme (ano)\nDe que se trata, em uma ou duas frases.\n\n### 🎞️ Título do filme (ano)\nDe que se trata, em uma ou duas frases.\n\n> 💡 **Procura um filme ou uma série?** Responda a este e-mail e verei o que posso fazer.\n\nBom filme!",
     "template_films_month_body": "Olá {name},\n\nEstes são todos os filmes que chegaram este mês.\n\n## O filme do mês\n\n### ⭐ Título do filme (ano)\nDe que se trata, em uma ou duas frases.\n\n## E também\n\n- **Título (ano)**\n- **Título (ano)**\n- **Título (ano)**\n- **Título (ano)**\n\n> 💡 **Procura um filme ou uma série?** Responda a este e-mail e verei o que posso fazer.\n\nBom filme!",
     "template_series_body": "Olá {name},\n\nPara ver episódios sem parar: estas são as séries e temporadas que acabaram de chegar.\n\n### 📺 Título da série, temporada 1\nDe que se trata, em uma ou duas frases.\n\n### 🍿 Título da série, temporada 1\nDe que se trata, em uma ou duas frases.\n\n## Novas temporadas\n\n- **Título da série, temporada 2**\n- **Título da série, temporada 2**\n\n> 💡 **Procura um filme ou uma série?** Responda a este e-mail e verei o que posso fazer.\n\nBom filme!",
-    "template_incident_body": "Olá {name},\n\nO servidor teve um problema e algumas aplicações não abriam. Está resolvido: tudo volta a funcionar.\n\n> 🔧 **O que aconteceu:** uma frase simples.\n\nNão tem de fazer nada. Se algo ainda não funcionar, responda a este e-mail.\n\nDesculpe o incómodo!"
+    "template_incident_body": "Olá {name},\n\nO servidor teve um problema e algumas aplicações não abriam. Está resolvido: tudo volta a funcionar.\n\n> 🔧 **O que aconteceu:** uma frase simples.\n\nNão tem de fazer nada. Se algo ainda não funcionar, responda a este e-mail.\n\nDesculpe o incómodo!",
+    "filter_hint": "É possível combinar uma aplicação e um idioma.",
+    "scheduled": "Agendados",
+    "scheduled_one": "Mensagem agendada",
+    "schedule": "Agendar",
+    "schedule_title": "Enviar mais tarde",
+    "schedule_lead": "Enviada automaticamente a essa hora (a hora deste dispositivo). O HomeRoster tem de estar ligado nesse momento.",
+    "schedule_saved": "Envio agendado.",
+    "schedule_invalid": "Escolha uma data e uma hora no próximo ano.",
+    "schedule_delete_confirm": "Eliminar esta mensagem agendada? Não será enviada.",
+    "unschedule": "Cancelar o envio agendado",
+    "unscheduled": "Envio cancelado: a mensagem fica nos rascunhos.",
+    "send_now": "Enviar agora",
+    "missed": "Não enviada à hora prevista",
+    "missed_late": "O HomeRoster não estava ligado à hora prevista. A mensagem fica nos rascunhos.",
+    "missed_nobody": "Já não resta nenhum dos destinatários. A mensagem fica nos rascunhos."
   }
 }

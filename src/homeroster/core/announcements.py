@@ -8,8 +8,10 @@ it. The text is the same for everybody, except ``{name}`` (the recipient's first
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
+import time
 from dataclasses import dataclass
 from email.utils import parseaddr
 
@@ -25,6 +27,8 @@ from .roster import Roster
 log = logging.getLogger("homeroster")
 
 PAUSE = 1.0  # seconds between two e-mails: mail providers take a burst for spam
+LATE = 3600  # seconds: later than that (HomeRoster was off), a scheduled message may be out of date and is not sent
+MAX_SCHEDULE = 366 * 86400
 MAX_SUBJECT = 150
 MAX_BODY = 20_000
 MAX_NAME = 80  # of a template
@@ -174,3 +178,30 @@ async def deliver(roster: Roster, announcement_id: int) -> None:
                  t("announce.sent_count", sent=len(left) - failed, total=len(left)), not failed)
     finally:
         _sending.discard(announcement_id)
+
+
+async def send_scheduled(roster: Roster) -> None:
+    """Send the drafts whose time has come. The recipients are looked up now: someone deleted since then gets nothing.
+    One that cannot be sent stays in the drafts, and the admin gets an e-mail."""
+    now = time.time()
+    while draft := db.due_draft(now):  # read again after each one: the next may have been changed during the sending
+        people = json.loads(draft["people"])
+        ids = {p["id"] for p in db.people()} if people is None else set(people)
+        found, _ = recipients(ids, draft["extra"], draft["language"] or roster.config.language)
+        reason = (t("announce.missed_late") if now - draft["scheduled_at"] > LATE else
+                  t("announce.missed_nobody") if not found else "")
+        if reason:
+            db.miss_draft(draft["id"])
+            db.audit("announcement_missed", draft["subject"], reason, False)
+            await roster.alert_admin(t("alerts.schedule_missed"), f"{draft['subject']}: {reason}")
+            continue
+        aid = db.create_announcement(draft["token"], draft["kind"], draft["subject"], draft["body"],
+                                     [(r.name, r.email, r.language) for r in found])  # also removes the draft
+        if aid is None:  # already sent
+            db.delete_draft(draft["id"])
+            continue
+        await deliver(roster, aid)
+        sent = sum(r["status"] == "sent" for r in db.announcement_recipients(aid))
+        if sent < len(found):
+            await roster.alert_admin(t("alerts.schedule_failed"),
+                                     f"{draft['subject']}: {t('announce.sent_count', sent=sent, total=len(found))}")

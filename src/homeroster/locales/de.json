@@ -351,7 +351,8 @@
     "passkey_added": "Fingerabdruck-Gerät hinzugefügt",
     "passkey_removed": "Fingerabdruck-Gerät entfernt",
     "password_sent": "Passwort per E-Mail gesendet",
-    "announcement_sent": "Ankündigung gesendet"
+    "announcement_sent": "Ankündigung gesendet",
+    "announcement_missed": "Geplante Ankündigung nicht gesendet"
   },
   "settings": {
     "title": "Einstellungen",
@@ -485,7 +486,9 @@
     "footer": "Öffne HomeRoster, Seite Status, für mehr Details.",
     "test_subject": "HomeRoster-Test",
     "test_body": "HomeRoster kann E-Mails senden.",
-    "test_sent": "Test-E-Mail an {email} gesendet."
+    "test_sent": "Test-E-Mail an {email} gesendet.",
+    "schedule_missed": "Eine geplante Nachricht wurde nicht gesendet",
+    "schedule_failed": "Eine geplante Nachricht hat nicht alle erreicht"
   },
   "errors": {
     "not_configured": "noch nicht eingerichtet: Adresse und Schlüssel auf der Seite Dienste oder Apps eintragen",
@@ -711,6 +714,21 @@
     "template_films_week_body": "Hallo {name},\n\ndas sind die Filme, die diese Woche dazugekommen sind.\n\n### 🎬 Filmtitel (Jahr)\nWorum es geht, in ein oder zwei Sätzen.\n\n### 🍿 Filmtitel (Jahr)\nWorum es geht, in ein oder zwei Sätzen.\n\n### 🎞️ Filmtitel (Jahr)\nWorum es geht, in ein oder zwei Sätzen.\n\n> 💡 **Suchst du einen Film oder eine Serie?** Antworte auf diese E-Mail und ich schaue, was ich tun kann.\n\nViel Spaß!",
     "template_films_month_body": "Hallo {name},\n\ndas sind alle Filme, die diesen Monat dazugekommen sind.\n\n## Der Film des Monats\n\n### ⭐ Filmtitel (Jahr)\nWorum es geht, in ein oder zwei Sätzen.\n\n## Außerdem neu\n\n- **Titel (Jahr)**\n- **Titel (Jahr)**\n- **Titel (Jahr)**\n- **Titel (Jahr)**\n\n> 💡 **Suchst du einen Film oder eine Serie?** Antworte auf diese E-Mail und ich schaue, was ich tun kann.\n\nViel Spaß!",
     "template_series_body": "Hallo {name},\n\nNachschub für den Serienabend: Diese Serien und Staffeln sind gerade dazugekommen.\n\n### 📺 Serientitel, Staffel 1\nWorum es geht, in ein oder zwei Sätzen.\n\n### 🍿 Serientitel, Staffel 1\nWorum es geht, in ein oder zwei Sätzen.\n\n## Neue Staffeln\n\n- **Serientitel, Staffel 2**\n- **Serientitel, Staffel 2**\n\n> 💡 **Suchst du einen Film oder eine Serie?** Antworte auf diese E-Mail und ich schaue, was ich tun kann.\n\nViel Spaß!",
-    "template_incident_body": "Hallo {name},\n\nder Server hatte ein Problem und einige Apps ließen sich nicht öffnen. Es ist behoben: Alles funktioniert wieder.\n\n> 🔧 **Was passiert ist:** ein einfacher Satz.\n\nDu musst nichts tun. Falls etwas noch nicht funktioniert, antworte auf diese E-Mail.\n\nEntschuldige die Störung!"
+    "template_incident_body": "Hallo {name},\n\nder Server hatte ein Problem und einige Apps ließen sich nicht öffnen. Es ist behoben: Alles funktioniert wieder.\n\n> 🔧 **Was passiert ist:** ein einfacher Satz.\n\nDu musst nichts tun. Falls etwas noch nicht funktioniert, antworte auf diese E-Mail.\n\nEntschuldige die Störung!",
+    "filter_hint": "Eine App und eine Sprache lassen sich kombinieren.",
+    "scheduled": "Geplant",
+    "scheduled_one": "Geplante Nachricht",
+    "schedule": "Planen",
+    "schedule_title": "Später senden",
+    "schedule_lead": "Wird zu dieser Zeit automatisch gesendet (Uhrzeit dieses Geräts). HomeRoster muss dann laufen.",
+    "schedule_saved": "Versand geplant.",
+    "schedule_invalid": "Wähle Datum und Uhrzeit innerhalb des nächsten Jahres.",
+    "schedule_delete_confirm": "Diese geplante Nachricht löschen? Sie wird nicht gesendet.",
+    "unschedule": "Geplanten Versand abbrechen",
+    "unscheduled": "Versand abgebrochen: Die Nachricht bleibt in den Entwürfen.",
+    "send_now": "Jetzt senden",
+    "missed": "Nicht zur geplanten Zeit gesendet",
+    "missed_late": "HomeRoster lief zur geplanten Zeit nicht. Die Nachricht bleibt in den Entwürfen.",
+    "missed_nobody": "Keiner der Empfänger ist mehr vorhanden. Die Nachricht bleibt in den Entwürfen."
   }
 }

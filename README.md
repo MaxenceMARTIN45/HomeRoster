@@ -273,6 +273,8 @@ Until HomeRoster has written that middleware, Traefik keeps the router disabled:
 | Send a device its VPN config | Their page → *VPN devices* → ✉️ → its `.conf` file by e-mail (it holds the private key: only send it to a mailbox you trust) |
 | Tell everybody something new | *Announcements* → write it, watch the e-mail take shape next to it, choose who gets it → **Send** (one separate e-mail per person: nobody sees the others) |
 | Finish a message later | *Announcements* → **Save as draft**; it waits at the top of the page |
+| Send a message at a given time | *Announcements* → *Send later* → pick the date and time → **Schedule** |
+| Write only to those who speak a language | *Announcements* → *Recipients* → pick the language, and an app too if needed |
 | Send the same kind of message often | *Announcements* → *Templates*: new films of the week or month, new series, maintenance… or **Save as template** for your own |
 | Send someone their password | Their page → *Password* → ✉️ (in clear text: only send it to a mailbox you trust) |
 | Reset a password | Their page → *Password* → pick the apps, type it, confirm with your 2FA code |

@@ -224,7 +224,7 @@
 
   /* --- Simple confirmations ------------------------------------------------------------------------------------ */
   $$("form[data-confirm]").forEach((f) => f.addEventListener("submit", (e) => {
-    if (e.submitter && e.submitter.hasAttribute("data-draft")) return;  // saving a draft sends nothing
+    if (e.submitter && e.submitter.hasAttribute("data-no-confirm")) return;  // a draft or a scheduled message: nothing is sent now
     if (!confirm(f.dataset.confirm)) e.preventDefault();
   }));
 
@@ -469,6 +469,11 @@
   openTarget();
   window.addEventListener("hashchange", openTarget);
 
+  /* --- Dates and times in the browser's time zone: the server's is often UTC ------------------------------------ */
+  $$("time[data-time]").forEach((el) => {
+    el.textContent = new Date(el.dataset.time * 1000).toLocaleString(document.documentElement.lang, { dateStyle: "full", timeStyle: "short" });
+  });
+
   /* --- Announcements: live preview, formatting buttons, pictures, recipients -------------------------------------------- */
   const DRAFT = "homeroster-announcement";
   const composer = $("#announcement");
@@ -600,12 +605,43 @@
       $("#selected").textContent = n;
       composer.dataset.confirm = composer.dataset.confirmMany.replace("{n}", n);
     };
-    $$("[data-pick]", composer).forEach((btn) => btn.addEventListener("click", () => {
-      const app = btn.dataset.pick;
-      boxes.forEach((b) => { b.checked = !b.disabled && (app === "*" || (!!app && b.dataset.apps.split(" ").includes(app))); });
+    // One app and one language at a time, combined: "Jellyfin" then "English" keeps the English speakers of Jellyfin.
+    let app = "", language = "";
+    const pick = (nobody) => {
+      boxes.forEach((b) => {
+        b.checked = !nobody && !b.disabled && (!app || b.dataset.apps.split(" ").includes(app)) && (!language || b.dataset.language === language);
+      });
+      $$("[data-pick][aria-pressed]", composer).forEach((b) => b.setAttribute("aria-pressed", b.dataset.pick === app));
+      $$("[data-pick-language]", composer).forEach((b) => b.setAttribute("aria-pressed", b.dataset.pickLanguage === language));
       unsaved = saved;
       count();
+    };
+    $$("[data-pick]", composer).forEach((btn) => btn.addEventListener("click", () => {
+      const id = btn.dataset.pick, all = id === "*" || !id;
+      if (all) language = "";
+      app = all || app === id ? "" : id;
+      pick(!id);
     }));
+    $$("[data-pick-language]", composer).forEach((btn) => btn.addEventListener("click", () => {
+      language = language === btn.dataset.pickLanguage ? "" : btn.dataset.pickLanguage;
+      pick(false);
+    }));
+
+    const when = $("#when");
+    if (when) {
+      if (when.dataset.time) {
+        const d = new Date(when.dataset.time * 1000);
+        when.value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+      when.addEventListener("input", () => {
+        unsaved = saved;
+        composer.elements.send_at.value = when.value ? Math.floor(new Date(when.value).getTime() / 1000) : "";
+      });
+      // The date is only required by its own button (the form is checked right after the click).
+      $("#schedule").addEventListener("click", () => { when.required = true; setTimeout(() => { when.required = false; }); });
+      // Enter would press the first button of the form: scheduling or sending must be a choice.
+      composer.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) e.preventDefault(); });
+    }
     boxes.forEach((b) => b.addEventListener("change", count));
     if (extra) extra.addEventListener("input", count);
     count();

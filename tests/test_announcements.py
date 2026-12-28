@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import sqlite3
 import time
 
 import pytest
@@ -242,3 +244,104 @@ def test_pictures_of_drafts_and_templates_are_kept(roster):
     db.run("UPDATE announcement_images SET added_at = 0")
     db.add_image(PNG)
     assert [db.image(i) is not None for i in ids] == [True, True, False, False]
+
+
+def _schedule(client, data: dict, delay: float, **fields):
+    return client.post("/announcements/schedule", data={**data, "send_at": int(time.time() + delay), **fields}, follow_redirects=False)
+
+
+def test_recipients_can_be_picked_by_language(roster):
+    with _client(roster) as client:
+        _setup(client)
+        db.create_person("alex", "Alex", "alex@example.com", "en")
+        assert "data-pick-language" not in client.get("/announcements/new").text                 # one language: nothing to pick
+        db.create_person("kenji", "Kenji", "", "zh")
+        db.create_person("julia", "Julia", "julia@example.com", "fr")
+        page = client.get("/announcements/new").text
+        assert page.count("data-pick-language=") == 2 and 'data-pick-language="fr"' in page and 'data-language="fr"' in page
+
+
+def test_a_scheduled_message_is_sent_at_its_time(roster, homelab, monkeypatch):
+    with _client(roster) as client:
+        _setup(client)
+        ids = _people()
+        data = _form(client, people=[ids["julia"], ids["sam"]], extra="mia@example.org")
+        for delay, fields in ((-60, {}), (400 * 86400, {}), (60, {"send_at": ""}), (60, {"send_at": "nan"}), (60, {"send_at": "9" * 40})):
+            r = _schedule(client, data, delay, **fields)
+            assert r.status_code == 400 and "in the coming year" in r.text and "Hi {name}!" in r.text
+        assert "Write a subject" in _schedule(client, data, 60, subject="").text
+        assert "at least one recipient" in _schedule(client, data, 60, people=[], extra="").text and not db.drafts()
+
+        assert _schedule(client, data, 3000).headers["location"].startswith("/announcements?saved=1&")
+        [draft] = db.drafts()
+        page = client.get("/announcements").text
+        assert 'id="scheduled"' in page and 'id="drafts"' not in page
+        assert "Cancel the scheduled sending" in client.get(f"/announcements/drafts/{draft['id']}").text
+        asyncio.run(core.send_scheduled(roster))
+        assert not homelab.mails                                                                    # too early
+
+        db.delete_person(ids["sam"], [], 0)                                                         # gone meanwhile
+        now = time.time()
+        with monkeypatch.context() as later:
+            later.setattr(core.time, "time", lambda: now + 3010)
+            asyncio.run(core.send_scheduled(roster))
+            asyncio.run(core.send_scheduled(roster))
+        assert [m["To"] for m in homelab.mails] == ["julia@example.com", "mia@example.org"] and not db.drafts()
+        assert "2 of 2 sent" in client.get(f"/announcements/{db.announcements()[0]['id']}").text
+        assert "already+sent" in _schedule(client, data, 60).headers["location"].replace("%20", "+") and not db.drafts()
+
+
+def test_a_scheduled_message_can_be_cancelled(roster, homelab):
+    with _client(roster) as client:
+        _setup(client)
+        data = _form(client, people=[_people()["sam"]])
+        _schedule(client, data, 60)
+        r = client.post("/announcements/drafts", data=data, follow_redirects=False)
+        assert "cancelled" in r.headers["location"] and db.drafts()[0]["scheduled_at"] == 0
+        assert db.due_draft(time.time() + 100) is None
+
+
+def test_a_scheduled_message_that_cannot_be_sent(roster, homelab, monkeypatch):
+    with _client(roster) as client:
+        _setup(client)
+        sam = _people()["sam"]
+        admin = roster.mail.admin_address
+        base = ("news", "Maintenance", "Tonight", "", {sam})
+        db.save_draft("late", *base, time.time() - core.LATE - 60)                                   # HomeRoster was off
+        asyncio.run(core.send_scheduled(roster))
+        assert [m["To"] for m in homelab.mails] == [admin] and "was not sent" in homelab.mails[0]["Subject"]
+        [draft] = db.drafts()
+        assert draft["missed_at"] and not draft["scheduled_at"] and not db.announcements()
+        assert "Not sent at the scheduled time" in client.get("/announcements").text
+        assert "Not sent at the scheduled time" in client.get(f"/announcements/drafts/{draft['id']}").text
+        asyncio.run(core.send_scheduled(roster))
+        assert len(homelab.mails) == 1                                                               # told once
+        db.delete_draft(draft["id"])
+
+        db.save_draft("nobody", "news", "Hello", "Hi", "", {9999}, time.time() - 5)
+        asyncio.run(core.send_scheduled(roster))
+        assert db.drafts()[0]["missed_at"] and not db.announcements()
+
+        def sender(message):
+            if message["To"] == "sam@example.com":
+                raise OSError("mailbox")
+            homelab.mails.append(message)
+        monkeypatch.setattr(smtp, "SENDER", sender)
+        db.save_draft("fails", *base, time.time() - 5)
+        asyncio.run(core.send_scheduled(roster))
+        assert "did not reach everybody" in homelab.mails[-1]["Subject"] and db.announcements()[0]["sent"] == 0
+
+
+def test_drafts_saved_before_scheduling_existed_are_kept(tmp_path):
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE announcement_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, "
+                "subject TEXT NOT NULL, body TEXT NOT NULL, extra TEXT NOT NULL, people TEXT NOT NULL, updated_at REAL NOT NULL)")
+    old.execute("INSERT INTO announcement_drafts VALUES(1, 't', 'news', 'Old', 'Hi', '', 'null', 1)")
+    old.commit()
+    old.close()
+    db.connect(path)
+    try:
+        assert db.drafts()[0]["subject"] == "Old" and db.due_draft(time.time()) is None
+    finally:
+        db.connect(":memory:")

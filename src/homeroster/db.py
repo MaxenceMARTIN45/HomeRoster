@@ -138,7 +138,10 @@ CREATE TABLE IF NOT EXISTS announcement_drafts (  -- messages to finish or send 
     body TEXT NOT NULL,
     extra TEXT NOT NULL,              -- the other addresses, as typed
     people TEXT NOT NULL,             -- JSON list of person ids, or null: everybody, also those added meanwhile
-    updated_at REAL NOT NULL
+    updated_at REAL NOT NULL,
+    scheduled_at REAL NOT NULL DEFAULT 0,  -- when to send it by itself; 0 = never
+    missed_at REAL NOT NULL DEFAULT 0,     -- the time it was scheduled for, when it could not be sent then
+    language TEXT NOT NULL DEFAULT ''      -- of the admin who scheduled it, for the other addresses
 );
 CREATE TABLE IF NOT EXISTS announcement_templates (  -- the admin's own; the built-in ones are in core/announcements.py
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -158,12 +161,15 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 """
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 #: Columns added after a table was first created: (table, column, definition). Applied on start when missing.
 MIGRATIONS = (("people", "last_name", "TEXT NOT NULL DEFAULT ''"),
               ("sessions", "code_at", "REAL NOT NULL DEFAULT 0"),
               ("sessions", "challenge", "TEXT NOT NULL DEFAULT ''"),
-              ("accounts", "password", "TEXT NOT NULL DEFAULT ''"))
+              ("accounts", "password", "TEXT NOT NULL DEFAULT ''"),
+              ("announcement_drafts", "scheduled_at", "REAL NOT NULL DEFAULT 0"),
+              ("announcement_drafts", "missed_at", "REAL NOT NULL DEFAULT 0"),
+              ("announcement_drafts", "language", "TEXT NOT NULL DEFAULT ''"))
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -432,21 +438,35 @@ def delete_announcement(announcement_id: int) -> None:
     run("DELETE FROM announcements WHERE id = ?", (announcement_id,))
 
 
-def save_draft(token: str, kind: str, subject: str, body: str, extra: str, people: set[int] | None) -> int | None:
-    """Create or update the draft of the form ``token``. None when that form was already sent."""
+def save_draft(token: str, kind: str, subject: str, body: str, extra: str, people: set[int] | None,
+               scheduled_at: float = 0, language: str = "") -> int | None:
+    """Create or update the draft of the form ``token``. None when that form was already sent. Without ``scheduled_at``,
+    a draft that was scheduled no longer is."""
     with transaction() as conn:
         if conn.execute("SELECT 1 FROM announcements WHERE token = ?", (token,)).fetchone():
             return None
-        conn.execute("INSERT INTO announcement_drafts(token, kind, subject, body, extra, people, updated_at) "
-                     "VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(token) DO UPDATE SET kind = excluded.kind, "
-                     "subject = excluded.subject, body = excluded.body, extra = excluded.extra, people = excluded.people, "
-                     "updated_at = excluded.updated_at",
-                     (token, kind, subject, body, extra, json.dumps(None if people is None else sorted(people)), time.time()))
+        conn.execute("INSERT INTO announcement_drafts(token, kind, subject, body, extra, people, updated_at, "
+                     "scheduled_at, language) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                     "ON CONFLICT(token) DO UPDATE SET kind = excluded.kind, subject = excluded.subject, "
+                     "body = excluded.body, extra = excluded.extra, people = excluded.people, "
+                     "updated_at = excluded.updated_at, scheduled_at = excluded.scheduled_at, language = excluded.language, "
+                     "missed_at = 0",
+                     (token, kind, subject, body, extra, json.dumps(None if people is None else sorted(people)), time.time(),
+                      scheduled_at, language))
         return conn.execute("SELECT id FROM announcement_drafts WHERE token = ?", (token,)).fetchone()["id"]
 
 
 def drafts() -> list[sqlite3.Row]:
     return query("SELECT * FROM announcement_drafts ORDER BY updated_at DESC")
+
+
+def due_draft(now: float) -> sqlite3.Row | None:
+    """The next scheduled message whose time has come."""
+    return one("SELECT * FROM announcement_drafts WHERE scheduled_at > 0 AND scheduled_at <= ? ORDER BY scheduled_at, id", (now,))
+
+
+def miss_draft(draft_id: int) -> None:
+    run("UPDATE announcement_drafts SET missed_at = scheduled_at, scheduled_at = 0 WHERE id = ?", (draft_id,))
 
 
 def draft(draft_id: int) -> sqlite3.Row | None:

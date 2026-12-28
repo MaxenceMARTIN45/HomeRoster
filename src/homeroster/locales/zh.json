@@ -351,7 +351,8 @@
     "passkey_added": "已添加指纹设备",
     "passkey_removed": "已移除指纹设备",
     "password_sent": "已通过邮件发送密码",
-    "announcement_sent": "公告已发送"
+    "announcement_sent": "公告已发送",
+    "announcement_missed": "已计划的公告未发送"
   },
   "settings": {
     "title": "设置",
@@ -485,7 +486,9 @@
     "footer": "打开 HomeRoster 的状态页面了解详情。",
     "test_subject": "HomeRoster 测试",
     "test_body": "HomeRoster 可以发送邮件。",
-    "test_sent": "测试邮件已发送至 {email}。"
+    "test_sent": "测试邮件已发送至 {email}。",
+    "schedule_missed": "一条已计划的消息未发送",
+    "schedule_failed": "一条已计划的消息未送达所有人"
   },
   "errors": {
     "not_configured": "尚未配置：请在“服务”或“应用”页面填写其地址和密钥",
@@ -711,6 +714,21 @@
     "template_films_week_body": "{name},你好!\n\n以下是本周新增的电影。\n\n### 🎬 电影名称(年份)\n用一两句话介绍剧情。\n\n### 🍿 电影名称(年份)\n用一两句话介绍剧情。\n\n### 🎞️ 电影名称(年份)\n用一两句话介绍剧情。\n\n> 💡 **想找某部电影或剧集?** 回复此邮件,我会看看能否添加。\n\n祝观影愉快!",
     "template_films_month_body": "{name},你好!\n\n以下是本月新增的所有电影。\n\n## 本月推荐\n\n### ⭐ 电影名称(年份)\n用一两句话介绍剧情。\n\n## 还有这些\n\n- **名称(年份)**\n- **名称(年份)**\n- **名称(年份)**\n- **名称(年份)**\n\n> 💡 **想找某部电影或剧集?** 回复此邮件,我会看看能否添加。\n\n祝观影愉快!",
     "template_series_body": "{name},你好!\n\n又有新剧可追:以下是刚刚新增的剧集和新一季。\n\n### 📺 剧集名称,第 1 季\n用一两句话介绍剧情。\n\n### 🍿 剧集名称,第 1 季\n用一两句话介绍剧情。\n\n## 新一季\n\n- **剧集名称,第 2** 季\n- **剧集名称,第 2** 季\n\n> 💡 **想找某部电影或剧集?** 回复此邮件,我会看看能否添加。\n\n祝观影愉快!",
-    "template_incident_body": "{name},你好!\n\n服务器之前出现故障,部分应用无法打开。现已修复,一切恢复正常。\n\n> 🔧 **发生了什么:** 用一句话简单说明。\n\n你无需做任何事。如果仍有问题,请回复此邮件。\n\n抱歉给你带来不便!"
+    "template_incident_body": "{name},你好!\n\n服务器之前出现故障,部分应用无法打开。现已修复,一切恢复正常。\n\n> 🔧 **发生了什么:** 用一句话简单说明。\n\n你无需做任何事。如果仍有问题,请回复此邮件。\n\n抱歉给你带来不便!",
+    "filter_hint": "可以同时按应用和语言筛选。",
+    "scheduled": "已计划",
+    "scheduled_one": "已计划的消息",
+    "schedule": "计划发送",
+    "schedule_title": "稍后发送",
+    "schedule_lead": "到时自动发送(以此设备的时间为准)。届时 HomeRoster 必须正在运行。",
+    "schedule_saved": "已计划发送。",
+    "schedule_invalid": "请选择未来一年内的日期和时间。",
+    "schedule_delete_confirm": "删除这条已计划的消息?它将不会发送。",
+    "unschedule": "取消计划发送",
+    "unscheduled": "已取消发送:消息保留在草稿中。",
+    "send_now": "立即发送",
+    "missed": "未按计划时间发送",
+    "missed_late": "计划时间 HomeRoster 未在运行。消息保留在草稿中。",
+    "missed_nobody": "收件人已全部不存在。消息保留在草稿中。"
   }
 }
