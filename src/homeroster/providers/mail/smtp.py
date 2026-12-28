@@ -12,7 +12,7 @@ import ssl
 import uuid
 from collections.abc import Callable
 from email.message import EmailMessage
-from email.utils import formataddr, make_msgid
+from email.utils import formataddr, localtime, make_msgid
 from typing import Any
 
 from ..base import Health, ServiceError
@@ -21,6 +21,18 @@ from .base import Attachment, InlineImage, Mailer
 
 # The tests replace this with a function that captures messages instead of sending them.
 SENDER: Callable[[EmailMessage], None] | None = None
+
+
+def _reason(error: Exception) -> str:
+    """What the server answered (code and text, e.g. a quota or a spam filter), or the kind of failure when it said nothing."""
+    if isinstance(error, smtplib.SMTPRecipientsRefused) and error.recipients:
+        code, answer = next(iter(error.recipients.values()))
+    elif isinstance(error, smtplib.SMTPResponseException):
+        code, answer = error.smtp_code, error.smtp_error
+    else:
+        return error.__class__.__name__
+    text = answer.decode("utf-8", "replace") if isinstance(answer, bytes) else str(answer)
+    return f"{code} {' '.join(text.split())}"[:400]
 
 
 @register_mail("smtp")
@@ -68,6 +80,7 @@ class SmtpMailer(Mailer):
         message["Subject"] = subject
         message["From"] = formataddr((self.from_name or sender or "HomeRoster", self.from_address))
         message["To"] = to
+        message["Date"] = localtime()  # required (RFC 5322): some servers refuse an e-mail without it
         domain = self.from_address.rsplit("@", 1)[-1] or None
         message["Message-ID"] = make_msgid(domain=domain)
         # Gmail groups e-mails with the same subject into a conversation, then folds what they have in common behind
@@ -98,7 +111,7 @@ class SmtpMailer(Mailer):
         except smtplib.SMTPAuthenticationError as e:
             raise ServiceError(self.label, "errors.smtp_auth") from e
         except (smtplib.SMTPException, OSError) as e:
-            raise ServiceError(self.label, "errors.smtp_send", kind=e.__class__.__name__) from e
+            raise ServiceError(self.label, "errors.smtp_send", kind=_reason(e)) from e
 
     async def health(self) -> Health:
         if not self.configured():
@@ -111,4 +124,4 @@ class SmtpMailer(Mailer):
         except smtplib.SMTPAuthenticationError:
             return Health.from_error(ServiceError(self.label, "errors.smtp_auth"))
         except (smtplib.SMTPException, OSError) as e:
-            return Health.from_error(ServiceError(self.label, "errors.smtp_send", kind=e.__class__.__name__))
+            return Health.from_error(ServiceError(self.label, "errors.smtp_send", kind=_reason(e)))
